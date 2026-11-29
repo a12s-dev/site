@@ -92,11 +92,38 @@
     animation-timeline: scroll();
     animation-range: 0 64px;
   }
+
+  /* M3 scroll-driven reading progress indicator along the docs header bottom edge. */
+  :root:not([data-motion='lite']) .page > .header::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    block-size: 3px;
+    border-radius: 0 var(--shape-full) var(--shape-full) 0;
+    background-color: var(--md-sys-color-primary);
+    transform-origin: left center;
+    pointer-events: none;
+    animation-name: vf-read-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll();
+  }
 }
 
 @keyframes vf-header-lift {
   to {
     background-color: var(--md-sys-color-surface-container);
+  }
+}
+
+@keyframes vf-read-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
@@ -249,8 +276,8 @@
   transition:
     background-color var(--spring-default-effects),
     color var(--spring-default-effects),
-    translate var(--spring-fast-spatial),
-    scale var(--spring-fast-spatial);
+    translate var(--spring-std-fast-spatial),
+    scale var(--spring-std-fast-spatial);
 }
 
 .sidebar-content a.large {
@@ -428,6 +455,8 @@
 }
 
 .pagination-links a {
+  position: relative;
+  isolation: isolate;
   border: 0;
   border-radius: var(--shape-xl);
   background-color: var(--md-sys-color-surface-container-low);
@@ -479,7 +508,7 @@ starlight-toc a {
   transition:
     background-color var(--spring-default-effects),
     color var(--spring-default-effects),
-    translate var(--spring-fast-spatial);
+    translate var(--spring-std-fast-spatial);
 }
 
 starlight-toc a:hover {
@@ -593,6 +622,8 @@ mobile-starlight-toc .dropdown a[aria-current='true'] {
 
 .sl-link-card,
 .sl-markdown-content .card {
+  position: relative;
+  isolation: isolate;
   border: 0;
   border-radius: var(--shape-xl);
   background-color: var(--md-sys-color-surface-container-low);

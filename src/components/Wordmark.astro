@@ -95,7 +95,7 @@ const letters: [string, number, number, number, number, number, number, number][
    * Google Sans Flex mix.
    */
   @supports (animation-timeline: view()) {
-    :global(:root[data-motion='full']) .wordmark {
+    :global(:root:not([data-motion='lite'])) .wordmark {
       /* Longhands on purpose: the minifier folds a shorthand plus timeline into one invalid declaration. */
       animation-name: wordmark-grow;
       animation-timing-function: linear;
@@ -104,7 +104,7 @@ const letters: [string, number, number, number, number, number, number, number][
       animation-range: entry 0% cover 42%;
     }
 
-    :global(:root[data-motion='full']) .letter {
+    :global(:root:not([data-motion='lite'])) .letter {
       animation-name: wordmark-font-morph;
       animation-timing-function: linear;
       animation-fill-mode: backwards;

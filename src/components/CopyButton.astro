@@ -38,25 +38,31 @@ const { text, label = 'Copy' } = Astro.props;
     grid-area: 1 / 1;
     transition:
       scale var(--spring-fast-spatial),
+      rotate var(--spring-fast-spatial),
       opacity var(--spring-fast-effects);
   }
 
   .copy :global(.done) {
     scale: 0;
+    rotate: -30deg;
     opacity: 0;
   }
 
   .copy[data-copied] {
-    --btn-fg: var(--md-sys-color-primary);
+    --btn-bg: var(--md-sys-color-primary-container);
+    --btn-fg: var(--md-sys-color-on-primary-container);
+    --btn-radius: var(--btn-square);
   }
 
   .copy[data-copied] :global(.idle) {
     scale: 0;
+    rotate: 20deg;
     opacity: 0;
   }
 
   .copy[data-copied] :global(.done) {
     scale: 1;
+    rotate: 0deg;
     opacity: 1;
   }
 </style>

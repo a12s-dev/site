@@ -124,11 +124,13 @@
   --elevation-3: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.3);
   --elevation-4: 0 6px 10px 4px rgb(0 0 0 / 0.15), 0 2px 3px rgb(0 0 0 / 0.3);
 
-  /* State layer opacities */
+  /* State layer opacities (M3 interaction/states spec) */
   --state-hover: 0.08;
   --state-focus: 0.1;
   --state-pressed: 0.1;
   --state-dragged: 0.16;
+  --state-disabled-content: 0.38;
+  --state-disabled-container: 0.12;
 
   /* Layout */
   --page-max: 75rem;

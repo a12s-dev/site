@@ -148,25 +148,25 @@ const langColors = [
 
       <ul class="facts" aria-label="GitHub numbers">
         <li>
-          <a class="fact" href={`${profile.htmlUrl}?tab=repositories`}>
+          <a class="fact state" href={`${profile.htmlUrl}?tab=repositories`}>
             <span class="fact-num">{stats.totalRepos}</span>
             <span class="fact-label">public repos</span>
           </a>
         </li>
         <li>
-          <a class="fact" href={url('/changelog/')}>
+          <a class="fact state" href={url('/changelog/')}>
             <span class="fact-num">{builds.length}</span>
             <span class="fact-label">builds shipped</span>
           </a>
         </li>
         <li>
-          <a class="fact" href={url('/projects/')}>
+          <a class="fact state" href={url('/projects/')}>
             <span class="fact-num">{stats.orgCount}</span>
             <span class="fact-label">orgs</span>
           </a>
         </li>
         <li>
-          <a class="fact" href={profile.htmlUrl}>
+          <a class="fact state" href={profile.htmlUrl}>
             <span class="fact-num">{joined}</span>
             <span class="fact-label">on GitHub since</span>
           </a>
