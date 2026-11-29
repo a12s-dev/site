@@ -1,5 +1,6 @@
 ---
 import BrandIcon from './BrandIcon.astro';
+import FooterBlob from './FooterBlob.astro';
 import Icon from './Icon.astro';
 import MotionToggle from './MotionToggle.astro';
 import Wordmark from './Wordmark.astro';
@@ -17,7 +18,10 @@ const handles: Record<string, string> = {
   <div class="page">
     <div class="top">
       <div class="about">
-        <Wordmark />
+        <div class="stage">
+          <FooterBlob />
+          <Wordmark />
+        </div>
         <p>ROMs, recoveries and kernels for phones that deserve a second life. Built by Varifocal.</p>
       </div>
 
@@ -68,6 +72,14 @@ const handles: Record<string, string> = {
     padding-block: 3.5rem calc(var(--toolbar-height) + 4rem);
     border-block-start: 1px solid var(--md-sys-color-outline-variant);
     color: var(--md-sys-color-on-surface-variant);
+    overflow-x: clip;
+  }
+
+  .stage {
+    position: relative;
+    isolation: isolate;
+    inline-size: fit-content;
+    max-inline-size: 100%;
   }
 
   .top {
