@@ -5,7 +5,7 @@ import starlight from '@astrojs/starlight';
 // The Pages workflow passes these from actions/configure-pages, so a custom
 // domain later on only needs to be set in the repo settings.
 const site = process.env.SITE_URL || 'https://themiddlezone.github.io';
-const base = process.env.BASE_PATH ?? '/Help-me-out';
+const base = process.env.BASE_PATH ?? '/o/';
 
 export default defineConfig({
   site,
