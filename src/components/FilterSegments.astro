@@ -1,0 +1,30 @@
+---
+/**
+ * Connected button group used as a filter. Pair it with an ancestor that has
+ * [data-filter-scope] and items carrying data-filter-value; the script in
+ * src/scripts/filter.ts animates items out and back in.
+ */
+interface Props {
+  name: string;
+  label: string;
+  options: { value: string; label: string }[];
+}
+
+const { name, label, options } = Astro.props;
+---
+
+<fieldset class="connected-group">
+  <legend class="sr-only">{label}</legend>
+  {
+    options.map((option, i) => (
+      <label class="segment">
+        <input type="radio" name={name} value={option.value} checked={i === 0} data-filter-input />
+        {option.label}
+      </label>
+    ))
+  }
+</fieldset>
+
+<script>
+  import '../scripts/filter';
+</script>

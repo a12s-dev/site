@@ -1,52 +1,51 @@
 /*
- * Design tokens. Material 3 naming so the values line up with the spec and
- * the Figma file.
- *
- * Colour roles are a hand-tuned neutral grey dark scheme taken from the
- * Varifocal avatar (#000, #3b3b3b, #5c5c5c). The site is dark only. The
- * page background is #1a1a1a so the pure-black avatar shape in the footer
- * stays visible against it.
- *
- * Spring tokens are not in here, they are computed at build time from
- * src/lib/motion.ts and inlined by SharedHead.astro.
+ * Design tokens following the Material 3 Expressive specification:
+ *   - Color system: dark-red M3 tonal palette (surface containers + vibrant
+ *     primary/secondary/tertiary containers) across the whole site, paired
+ *     with the neutral avatar-grey footer (#000, #3b3b3b, #5c5c5c).
+ *   - Typography: full 30-style M3 Expressive scale (15 baseline + 15
+ *     emphasized styles) plus official M3 tracking tokens.
+ *   - Shape: M3 corner scale (none -> full).
+ *   - Motion: M3 Expressive spring physics are computed at build time from
+ *     src/lib/motion.ts and inlined by SharedHead.astro.
  */
 
 :root {
   color-scheme: dark;
 
-  /* Colour */
-  --md-sys-color-background: #1a1a1a;
-  --md-sys-color-on-background: #e6e6e6;
-  --md-sys-color-surface: #1a1a1a;
-  --md-sys-color-surface-dim: #1a1a1a;
-  --md-sys-color-surface-bright: #424242;
-  --md-sys-color-surface-container-lowest: #121212;
-  --md-sys-color-surface-container-low: #202020;
-  --md-sys-color-surface-container: #262626;
-  --md-sys-color-surface-container-high: #303030;
-  --md-sys-color-surface-container-highest: #3b3b3b;
-  --md-sys-color-on-surface: #e6e6e6;
-  --md-sys-color-on-surface-variant: #c6c6c6;
-  --md-sys-color-outline: #8e8e8e;
-  --md-sys-color-outline-variant: #474747;
-  --md-sys-color-inverse-surface: #e6e6e6;
-  --md-sys-color-inverse-on-surface: #2f2f2f;
-  --md-sys-color-inverse-primary: #5c5c5c;
-  --md-sys-color-primary: #c4c4c4;
-  --md-sys-color-on-primary: #1f1f1f;
-  --md-sys-color-primary-container: #4a4a4a;
-  --md-sys-color-on-primary-container: #ececec;
-  --md-sys-color-primary-fixed: #ececec;
-  --md-sys-color-primary-fixed-dim: #c4c4c4;
-  --md-sys-color-secondary: #b4b4b4;
-  --md-sys-color-on-secondary: #262626;
-  --md-sys-color-secondary-container: #3b3b3b;
-  --md-sys-color-on-secondary-container: #e0e0e0;
-  --md-sys-color-tertiary: #f2f2f2;
-  --md-sys-color-on-tertiary: #202020;
-  --md-sys-color-tertiary-container: #5c5c5c;
-  --md-sys-color-on-tertiary-container: #f2f2f2;
-  --md-sys-color-tertiary-fixed: #e0e0e0;
+  /* Color roles (M3 dark-red scheme) */
+  --md-sys-color-background: #1a1313;
+  --md-sys-color-on-background: #eae0e0;
+  --md-sys-color-surface: #1a1313;
+  --md-sys-color-surface-dim: #1a1313;
+  --md-sys-color-surface-bright: #413a39;
+  --md-sys-color-surface-container-lowest: #150c0c;
+  --md-sys-color-surface-container-low: #201a1a;
+  --md-sys-color-surface-container: #261f1f;
+  --md-sys-color-surface-container-high: #2f2828;
+  --md-sys-color-surface-container-highest: #3a3333;
+  --md-sys-color-on-surface: #eae0e0;
+  --md-sys-color-on-surface-variant: #d5c2c2;
+  --md-sys-color-outline: #9e8d8c;
+  --md-sys-color-outline-variant: #524343;
+  --md-sys-color-inverse-surface: #eae0e0;
+  --md-sys-color-inverse-on-surface: #362f2f;
+  --md-sys-color-inverse-primary: #973b42;
+  --md-sys-color-primary: #e37e81;
+  --md-sys-color-on-primary: #430811;
+  --md-sys-color-primary-container: #691f27;
+  --md-sys-color-on-primary-container: #fedad9;
+  --md-sys-color-primary-fixed: #fedad9;
+  --md-sys-color-primary-fixed-dim: #e37e81;
+  --md-sys-color-secondary: #d3aea7;
+  --md-sys-color-on-secondary: #371c18;
+  --md-sys-color-secondary-container: #543631;
+  --md-sys-color-on-secondary-container: #fbd4cd;
+  --md-sys-color-tertiary: #ceb0a0;
+  --md-sys-color-on-tertiary: #341f13;
+  --md-sys-color-tertiary-container: #50382b;
+  --md-sys-color-on-tertiary-container: #f7d6c6;
+  --md-sys-color-tertiary-fixed: #f7d6c6;
   --md-sys-color-error: #ffb4ab;
   --md-sys-color-on-error: #690005;
   --md-sys-color-error-container: #93000a;
@@ -54,13 +53,13 @@
   --md-sys-color-scrim: #000000;
   --md-sys-color-shadow: #000000;
 
-  /* Type */
+  /* Font families */
   --font-sans: 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', Roboto,
     sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas,
     monospace;
 
-  /* size / line-height / weight / tracking, emphasized styles add weight */
+  /* M3 Baseline type scale (15 styles) */
   --type-display-l: 400 3.5625rem / 4rem var(--font-sans);
   --type-display-m: 400 2.8125rem / 3.25rem var(--font-sans);
   --type-display-s: 400 2.25rem / 2.75rem var(--font-sans);
@@ -76,6 +75,36 @@
   --type-label-l: 500 0.875rem / 1.25rem var(--font-sans);
   --type-label-m: 500 0.75rem / 1rem var(--font-sans);
   --type-label-s: 500 0.6875rem / 1rem var(--font-sans);
+
+  /* M3 Expressive Emphasized type scale (15 styles) */
+  --type-display-l-em: 700 3.5625rem / 4rem var(--font-sans);
+  --type-display-m-em: 700 2.8125rem / 3.25rem var(--font-sans);
+  --type-display-s-em: 700 2.25rem / 2.75rem var(--font-sans);
+  --type-headline-l-em: 680 2rem / 2.5rem var(--font-sans);
+  --type-headline-m-em: 680 1.75rem / 2.25rem var(--font-sans);
+  --type-headline-s-em: 650 1.5rem / 2rem var(--font-sans);
+  --type-title-l-em: 650 1.375rem / 1.75rem var(--font-sans);
+  --type-title-m-em: 650 1rem / 1.5rem var(--font-sans);
+  --type-title-s-em: 650 0.875rem / 1.25rem var(--font-sans);
+  --type-body-l-em: 550 1rem / 1.5rem var(--font-sans);
+  --type-body-m-em: 550 0.875rem / 1.25rem var(--font-sans);
+  --type-body-s-em: 550 0.75rem / 1rem var(--font-sans);
+  --type-label-l-em: 680 0.875rem / 1.25rem var(--font-sans);
+  --type-label-m-em: 680 0.75rem / 1rem var(--font-sans);
+  --type-label-s-em: 680 0.6875rem / 1rem var(--font-sans);
+
+  /* M3 Tracking tokens */
+  --track-display-l: -0.015625rem;
+  --track-display: 0rem;
+  --track-headline: 0rem;
+  --track-title-m: 0.009375rem;
+  --track-title-s: 0.00625rem;
+  --track-body-l: 0.03125rem;
+  --track-body-m: 0.015625rem;
+  --track-body-s: 0.025rem;
+  --track-label-l: 0.00625rem;
+  --track-label-m: 0.03125rem;
+  --track-label-s: 0.03125rem;
 
   /* Shape, the M3 corner scale */
   --shape-none: 0;
@@ -106,4 +135,11 @@
   --page-gutter: clamp(1rem, 4vw, 3rem);
   --top-bar-height: 4.5rem;
   --toolbar-height: 4rem;
+}
+
+@media (max-width: 42rem) {
+  :root {
+    --page-gutter: 1rem;
+    --top-bar-height: 4rem;
+  }
 }

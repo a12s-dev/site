@@ -1,0 +1,134 @@
+---
+import Base from '../../../layouts/Base.astro';
+import DeviceCard from '../../../components/DeviceCard.astro';
+import Icon from '../../../components/Icon.astro';
+import { getBuilds, getDevices } from '../../../lib/data';
+import { socials } from '../../../lib/site';
+
+const [devices, builds] = await Promise.all([getDevices(), getBuilds()]);
+const telegram = socials.find((social) => social.icon === 'telegram')!;
+---
+
+<Base
+  title="Android ROMs & Kernels"
+  description="Download LineageOS, custom kernels and recoveries built by Varifocal, with install guides and SHA-256 checksums."
+  searchTitle="Android ROM Downloads"
+  trail={[
+    { label: 'Projects', href: '/projects/', transitionName: 'section-projects' },
+    { label: 'Android', sub: 'ROMs & kernels', icon: 'android', chip: true, transitionName: 'section-android' },
+  ]}
+>
+  <section class="page intro">
+    <p class="eyebrow">Phone stuff · ROMs &amp; kernels</p>
+    <h1 class="display">Pick your phone.</h1>
+    <p class="lede">ROMs, kernels, guides, and SHA-256 hashes all in one spot. Grab what you need.</p>
+  </section>
+
+  <section class="page" aria-label="Devices">
+    <ul class="push-grid push-stretch devices" style="--push-basis: 22rem; --push-gap: 16px">
+      {
+        devices.map((device, i) => (
+          <li class="rise" style={`--i: ${i}`}>
+            <DeviceCard
+              device={device}
+              buildCount={builds.filter((build) => build.data.device === device.id).length}
+            />
+          </li>
+        ))
+      }
+      <li class="rise" style={`--i: ${devices.length}`}>
+        <a class="soon state" href={telegram.href} rel="noopener">
+          <span class="soon-icon" aria-hidden="true">
+            <Icon name="add" />
+          </span>
+          <span class="soon-copy">
+            <span class="soon-title">More phones later</span>
+            <span class="soon-text">Want yours here? Hit me up on Telegram.</span>
+          </span>
+          <Icon name="arrow_outward" class="soon-arrow" />
+        </a>
+      </li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    gap: 12px;
+    padding-block: clamp(1.25rem, 3.5vw, 2.25rem) clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .soon {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    block-size: 100%;
+    min-block-size: 7.5rem;
+    padding: 18px 22px;
+    border: 2px dashed var(--md-sys-color-outline-variant);
+    border-radius: var(--shape-xl);
+    color: var(--md-sys-color-on-surface);
+    transition:
+      border-color var(--spring-default-effects),
+      background-color var(--spring-default-effects),
+      scale var(--spring-fast-spatial);
+  }
+
+  .soon:hover {
+    border-color: var(--md-sys-color-outline);
+    background-color: var(--md-sys-color-surface-container-low);
+  }
+
+  .soon:active {
+    scale: 0.985;
+  }
+
+  .soon-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 56px;
+    block-size: 56px;
+    border-radius: 28px;
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+    --icon-size: 26px;
+    transition:
+      border-radius var(--spring-fast-spatial),
+      rotate var(--spring-fast-spatial);
+  }
+
+  .soon:hover .soon-icon {
+    border-radius: var(--shape-l);
+    rotate: 90deg;
+  }
+
+  .soon-copy {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .soon-title {
+    font: var(--type-title-l-em);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .soon-text {
+    font: var(--type-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .soon-arrow {
+    color: var(--md-sys-color-outline);
+    transition:
+      translate var(--spring-fast-spatial),
+      color var(--spring-default-effects);
+  }
+
+  .soon:hover .soon-arrow {
+    color: var(--md-sys-color-primary);
+    translate: 3px -3px;
+  }
+</style>

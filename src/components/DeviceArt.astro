@@ -2,23 +2,23 @@
 import { shapePath } from '../lib/shapes';
 
 /**
- * Stand-in device artwork: a phone outline over two Material shapes. The
- * shapes drift and the phone tilts when the parent .device-card is hovered.
+ * Stand-in device artwork: a phone outline over two Material shapes inside a
+ * 1:1 square viewBox so it never clips or stretches at any card width.
  */
 ---
 
-<svg class="art" viewBox="0 0 360 348" aria-hidden="true">
-  <rect class="bg" width="360" height="348"></rect>
+<svg class="art" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <rect class="bg" width="360" height="360"></rect>
   <g class="sun">
-    <path d={shapePath('Cookie12Sided')} transform="translate(-60 -70) scale(200)"></path>
+    <path d={shapePath('Cookie12Sided')} transform="translate(-55 -60) scale(195)"></path>
   </g>
   <g class="blob">
-    <circle cx="300" cy="360" r="240"></circle>
+    <circle cx="305" cy="365" r="225"></circle>
   </g>
   <g class="phone">
-    <rect x="114" y="34" width="132" height="278" rx="26" class="body"></rect>
-    <rect x="120" y="40" width="120" height="266" rx="20" class="screen"></rect>
-    <circle cx="180" cy="56" r="5" class="camera"></circle>
+    <rect x="114" y="41" width="132" height="278" rx="26" class="body"></rect>
+    <rect x="120" y="47" width="120" height="266" rx="20" class="screen"></rect>
+    <circle cx="180" cy="63" r="5" class="camera"></circle>
   </g>
 </svg>
 
@@ -35,10 +35,17 @@ import { shapePath } from '../lib/shapes';
 
   .sun {
     fill: var(--md-sys-color-tertiary);
+    animation: device-sun-spin 14s linear infinite paused;
+  }
+
+  :global(.device-card:is(:hover, :focus-visible)) .sun {
+    animation-play-state: running;
+    scale: 1.1;
   }
 
   .blob {
     fill: var(--md-sys-color-primary);
+    animation: device-blob-alive 12s ease-in-out infinite;
   }
 
   .body {
@@ -55,6 +62,40 @@ import { shapePath } from '../lib/shapes';
     fill: var(--md-sys-color-surface-container-lowest);
   }
 
+  .phone {
+    animation: device-phone-alive 9s ease-in-out infinite;
+  }
+
+  @keyframes device-sun-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @keyframes device-blob-alive {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    50% {
+      transform: translate(-8px, -6px) scale(1.04);
+    }
+  }
+
+  @keyframes device-phone-alive {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-5px) rotate(1.5deg);
+    }
+  }
+
+  :global(:root[data-motion='lite']) :is(.sun, .blob, .phone) {
+    animation: none;
+  }
+
   .sun,
   .blob,
   .phone {
@@ -66,11 +107,6 @@ import { shapePath } from '../lib/shapes';
       scale var(--spring-slow-spatial);
   }
 
-  :global(.device-card:is(:hover, :focus-visible)) .sun {
-    rotate: 40deg;
-    scale: 1.12;
-  }
-
   :global(.device-card:is(:hover, :focus-visible)) .blob {
     translate: -10px -14px;
     scale: 1.06;
@@ -79,5 +115,10 @@ import { shapePath } from '../lib/shapes';
   :global(.device-card:is(:hover, :focus-visible)) .phone {
     rotate: -6deg;
     translate: 0 -6px;
+  }
+
+  :global(.device-card:active) .phone {
+    rotate: 4deg;
+    scale: 0.94;
   }
 </style>

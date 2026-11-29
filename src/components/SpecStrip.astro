@@ -40,28 +40,30 @@ const { codename, model, soc, guide } = Astro.props.device.data;
     flex-wrap: wrap;
     gap: 20px clamp(2rem, 5vw, 4rem);
     margin: 0;
-    padding: 28px 32px;
-    border-radius: var(--shape-xl-plus);
+    padding: 24px 28px;
+    border-radius: var(--shape-xl);
     background-color: var(--md-sys-color-surface-container-low);
   }
 
   dt {
-    font: var(--type-label-m);
+    font: var(--type-label-l);
+    letter-spacing: var(--track-label-l);
     color: var(--md-sys-color-on-surface-variant);
   }
 
   dd {
     margin: 4px 0 0;
-    font: var(--type-title-l);
+    font: var(--type-title-l-em);
     color: var(--md-sys-color-on-surface);
   }
 
   a {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     border-radius: var(--shape-xs);
     --icon-size: 20px;
+    transition: color var(--spring-default-effects);
   }
 
   a:hover {

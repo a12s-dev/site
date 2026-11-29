@@ -1,0 +1,948 @@
+---
+import Base from '../layouts/Base.astro';
+import Avatar from '../components/Avatar.astro';
+import BrandIcon from '../components/BrandIcon.astro';
+import ExpandCard from '../components/ExpandCard.astro';
+import Icon from '../components/Icon.astro';
+import { categories } from '../lib/categories';
+import { buildPath, getBuilds, getDevices, getEnrichedProjects, getPortfolio } from '../lib/data';
+import { formatDate } from '../lib/format';
+import { orgInfo } from '../lib/projects';
+import { morphStyle } from '../lib/shapes';
+import { socials } from '../lib/site';
+import { url } from '../lib/url';
+
+const [portfolio, projects, builds, devices] = await Promise.all([
+  getPortfolio(),
+  getEnrichedProjects(),
+  getBuilds(),
+  getDevices(),
+]);
+
+const { profile, stats, languages, commits } = portfolio;
+const orgProjects = projects.filter((project) => project.noteworthyOrg);
+const latest = builds[0];
+const device = devices[0];
+const lastCommit = commits[0];
+
+const firstCommits = commits.slice(0, 5);
+const moreCommits = commits.slice(5);
+
+const joined = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+  new Date(profile.createdAt),
+);
+
+const langColors = [
+  'var(--md-sys-color-primary)',
+  'var(--md-sys-color-secondary)',
+  'var(--md-sys-color-tertiary)',
+  'var(--md-sys-color-primary-fixed)',
+  'var(--md-sys-color-outline)',
+  'var(--md-sys-color-surface-bright)',
+];
+---
+
+<Base
+  title="About"
+  description="Yo, I'm Vari (Varifocal). Student dev building Android ROMs and Exynos 850 kernels, plus some web stuff."
+  searchTitle="About Varifocal"
+  trail={[{ label: 'About', sub: '@varifocal', brandIcon: 'user', chip: true, transitionName: 'section-about' }]}
+>
+  <section class="page about-hero" aria-labelledby="about-title">
+    <div class="hero rise">
+      <span
+        class="hero-shape morph"
+        style={`${morphStyle('Cookie12Sided', 'SoftBurst')}; --spin: 48s`}
+        aria-hidden="true"></span>
+
+      <div class="who">
+        <a class="pfp morph-host" href={profile.htmlUrl} aria-label="Vari on GitHub">
+          <span class="pfp-ring morph" style={`${morphStyle('Cookie12Sided', 'Sunny')}; --spin: 14s`} aria-hidden="true"
+          ></span>
+          <span class="pfp-frame">
+            <Avatar />
+            <img
+              class="pfp-photo"
+              src={profile.avatarUrl}
+              alt="Varifocal profile picture"
+              width="200"
+              height="200"
+              loading="eager"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              onerror="this.remove()"
+            />
+          </span>
+        </a>
+
+        <div class="who-copy">
+          <p class="who-kicker">@{profile.login} · student dev</p>
+          <h1 id="about-title" class="who-name">Yo, I'm Vari.</h1>
+          <p class="who-line">
+            I build Android ROMs and kernels for the Exynos 850. Mostly LineageOS 23.2 on the Galaxy A12 with SukiSU on
+            top, plus web stuff when I need a break from Makefiles.
+          </p>
+        </div>
+      </div>
+
+      <ul class="list-group now" aria-label="What I'm up to">
+        {
+          latest && (
+            <li>
+              <a class="list-row morph-host" href={url(buildPath(latest))}>
+                <span class="shape-icon" style={`${morphStyle('Cookie9Sided', 'Sunny')}; --i: 0`} aria-hidden="true">
+                  <Icon name="download" />
+                </span>
+                <span class="now-text">
+                  <span class="now-kicker">Latest {categories[latest.data.category].singular.toLowerCase()} build</span>
+                  <span class="now-title">{latest.data.title}</span>
+                  <span class="now-meta">
+                    {latest.data.subtitle ? `${latest.data.subtitle} · ` : ''}
+                    {formatDate(latest.data.publishedAt)}
+                  </span>
+                </span>
+                <Icon name="arrow_forward" class="list-row-arrow" />
+              </a>
+            </li>
+          )
+        }
+        {
+          device && (
+            <li>
+              <a class="list-row morph-host" href={url(`/projects/android/${device.id}/`)}>
+                <span class="shape-icon" style={`${morphStyle('Gem', 'Cookie4Sided')}; --i: 1`} aria-hidden="true">
+                  <Icon name="smartphone" />
+                </span>
+                <span class="now-text">
+                  <span class="now-kicker">Main device</span>
+                  <span class="now-title">
+                    {device.data.brand} {device.data.name} · {device.data.model}
+                  </span>
+                  <span class="now-meta">{device.data.soc} · codename {device.data.codename}</span>
+                </span>
+                <Icon name="arrow_forward" class="list-row-arrow" />
+              </a>
+            </li>
+          )
+        }
+        {
+          lastCommit && (
+            <li>
+              <a class="list-row morph-host" href={lastCommit.url}>
+                <span class="shape-icon" style={`${morphStyle('Clover4Leaf', 'Cookie12Sided')}; --i: 2`} aria-hidden="true">
+                  <BrandIcon name="commit" />
+                </span>
+                <span class="now-text">
+                  <span class="now-kicker">Last commit</span>
+                  <span class="now-title">{lastCommit.message}</span>
+                  <span class="now-meta">
+                    {lastCommit.repo} · {formatDate(new Date(lastCommit.date))}
+                  </span>
+                </span>
+                <Icon name="arrow_outward" class="list-row-arrow" />
+              </a>
+            </li>
+          )
+        }
+      </ul>
+
+      <ul class="facts" aria-label="GitHub numbers">
+        <li>
+          <a class="fact" href={`${profile.htmlUrl}?tab=repositories`}>
+            <span class="fact-num">{stats.totalRepos}</span>
+            <span class="fact-label">public repos</span>
+          </a>
+        </li>
+        <li>
+          <a class="fact" href={url('/changelog/')}>
+            <span class="fact-num">{builds.length}</span>
+            <span class="fact-label">builds shipped</span>
+          </a>
+        </li>
+        <li>
+          <a class="fact" href={url('/projects/')}>
+            <span class="fact-num">{stats.orgCount}</span>
+            <span class="fact-label">orgs</span>
+          </a>
+        </li>
+        <li>
+          <a class="fact" href={profile.htmlUrl}>
+            <span class="fact-num">{joined}</span>
+            <span class="fact-label">on GitHub since</span>
+          </a>
+        </li>
+      </ul>
+
+      <ul class="button-group fill socials" aria-label="Find me">
+        {
+          socials.map((social) => (
+            <li>
+              <a class="btn social" href={social.href} rel={social.icon === 'mail' ? undefined : 'me noopener'}>
+                {social.icon === 'mail' ? <Icon name="mail" /> : <BrandIcon name={social.icon} />}
+                {social.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="page section" aria-labelledby="me-heading">
+    <div class="section-head">
+      <h2 id="me-heading">More about me</h2>
+      <p class="section-sub">Click any card to open it up.</p>
+    </div>
+
+    <ul class="push-grid push-stretch" style="--push-basis: 15.5rem">
+      <li class="rise" style="--i: 1">
+        <ExpandCard
+          id="me-now"
+          icon="android"
+          shape="Cookie9Sided"
+          kicker="Current focus"
+          title="Right now"
+          summary="LineageOS 23.2 + SukiSU on the Galaxy A12."
+          note="Half my week is kernel panic logs, the other half is celebrating when Wi-Fi and sensors finally come up."
+          index={0}
+        >
+          <p class="xcard-desc">Most of my time goes into getting Android 16 to feel stock-solid on the A12s.</p>
+          <ul class="xcard-list">
+            <li>Device tree: common VINTF manifest, keymaster back on, GNSS cleanup</li>
+            <li>Kernel: touch firmware for non-BOE panels, DTBOs built in Actions</li>
+            <li>Vendor: audio and sensor blobs, virtual proximity HAL</li>
+          </ul>
+          <div class="button-group">
+            <a class="btn btn-m btn-tonal" href={url('/projects/android/')}>
+              <Icon name="android" />
+              Android hub
+            </a>
+            <a class="btn btn-m btn-outlined" href={url('/changelog/')}>
+              <Icon name="history" />
+              Changelog
+            </a>
+          </div>
+        </ExpandCard>
+      </li>
+      <li class="rise" style="--i: 2">
+        <ExpandCard
+          id="me-tools"
+          icon="terminal"
+          shape="Gem"
+          role="secondary"
+          kicker="Daily stack"
+          title="What I use"
+          summary="C and Makefiles, kernel trees, plus Astro, TypeScript and Go."
+          note="If it doesn't compile from a terminal, I'm probably already looking for an alternative."
+          index={1}
+        >
+          <p class="xcard-subhead">Android &amp; low-level</p>
+          <ul class="xcard-stack">
+            <li>C</li>
+            <li>Makefiles</li>
+            <li>Linux kernel</li>
+            <li>SELinux</li>
+            <li>HAL shims</li>
+            <li>repo manifests</li>
+          </ul>
+          <p class="xcard-subhead">Web &amp; tooling</p>
+          <ul class="xcard-stack">
+            <li>Astro</li>
+            <li>TypeScript</li>
+            <li>Go</li>
+            <li>GitHub Actions</li>
+            <li>Termux</li>
+            <li>Heimdall</li>
+          </ul>
+        </ExpandCard>
+      </li>
+      <li class="rise" style="--i: 3">
+        <ExpandCard
+          id="me-learning"
+          icon="memory"
+          shape="Sunny"
+          role="tertiary"
+          kicker="Next up"
+          title="Figuring out"
+          summary="Kernel tuning, GKI 5.10, and uni prep."
+          note="Trying to balance exam prep with debugging a 5.10 GKI kernel at 1 AM — somehow making both work."
+          index={2}
+        >
+          <p class="xcard-desc">
+            Learning how to actually tune a kernel instead of just making it boot, and poking at a 5.10 GKI tree to see
+            how far the Exynos 850 can go. Outside of that, locking in on school so I can get into a good uni.
+          </p>
+        </ExpandCard>
+      </li>
+      <li class="rise" style="--i: 4">
+        <ExpandCard
+          id="me-off"
+          icon="bolt"
+          shape="Clover4Leaf"
+          kicker="Real life"
+          title="Off the keyboard"
+          summary="Drawing, ball sports, two martial arts."
+          note="Turns out throwing punches at training is great stress relief after a 4-hour AOSP build fails at 98%."
+          index={3}
+        >
+          <p class="xcard-desc">
+            I draw, play volleyball, basketball and football, and train in two martial arts: a traditional style and
+            kung fu.
+          </p>
+        </ExpandCard>
+      </li>
+    </ul>
+  </section>
+
+  <section class="page section" aria-labelledby="org-heading">
+    <div class="section-head">
+      <h2 id="org-heading">The good stuff</h2>
+      <p class="section-sub">Only the org projects actually worth opening.</p>
+      <a class="btn btn-text head-link" href={url('/projects/')}>
+        Everything
+        <Icon name="arrow_forward" />
+      </a>
+    </div>
+
+    <ul class="push-grid push-stretch" style="--push-basis: 19rem">
+      {
+        orgProjects.map((project, i) => (
+          <li class="rise" style={`--i: ${i}`}>
+            <ExpandCard
+              id={`org-${project.id}`}
+              icon={project.icon}
+              shape={project.shape}
+              role={project.role}
+              kicker={orgInfo[project.org].label}
+              title={project.name}
+              summary={project.summary}
+              note={project.note}
+              pills={[project.language]}
+              index={i}
+            >
+              <p class="xcard-desc">{project.description}</p>
+              <ul class="xcard-stack">
+                {project.stack.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+              <p class="xcard-meta">
+                <span>
+                  <BrandIcon name="star" />
+                  {project.stars} stars
+                </span>
+                <span>
+                  <BrandIcon name="fork" />
+                  {project.forks} forks
+                </span>
+                {project.pushedAt && (
+                  <span>
+                    <Icon name="schedule" />
+                    {formatDate(new Date(project.pushedAt))}
+                  </span>
+                )}
+              </p>
+              <div class="button-group">
+                {project.internalHref && (
+                  <a class="btn btn-m btn-tonal" href={url(project.internalHref)}>
+                    <Icon name="arrow_forward" />
+                    {project.internalLabel ?? 'Open'}
+                  </a>
+                )}
+                <a class="btn btn-m btn-outlined" href={project.htmlUrl}>
+                  <BrandIcon name="github" />
+                  Code
+                </a>
+              </div>
+            </ExpandCard>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="page section" aria-labelledby="lang-heading">
+    <div class="section-head">
+      <h2 id="lang-heading">What it's written in</h2>
+      <p class="section-sub">Main language of each of my {stats.totalRepos} repos.</p>
+    </div>
+
+    <div class="langs">
+      <div class="lang-bar" role="img" aria-label="Language split across repositories">
+        {
+          languages.map((lang, i) => (
+            <span class="lang-seg" style={`--share: ${lang.share}; --color: ${langColors[i % langColors.length]}`} />
+          ))
+        }
+      </div>
+      <ul class="lang-legend">
+        {
+          languages.map((lang, i) => (
+            <li class="lang-chip">
+              <span class="swatch" style={`background-color: ${langColors[i % langColors.length]}`} aria-hidden="true" />
+              {lang.name}
+              <span class="lang-pct">{lang.share}%</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="page section" aria-labelledby="commits-heading" data-commits>
+    <div class="section-head">
+      <h2 id="commits-heading">Recent commits</h2>
+      <p class="section-sub">Pulled from GitHub when the site builds.</p>
+    </div>
+
+    {
+      commits.length > 0 ? (
+        <>
+          <ol class="list-group commits">
+            {firstCommits.map((commit, i) => (
+              <li>
+                <a class="list-row morph-host" href={commit.url}>
+                  <span class="shape-icon" style={`${morphStyle('Circle', 'Cookie9Sided')}; --i: ${i}`} aria-hidden="true">
+                    <BrandIcon name="commit" />
+                  </span>
+                  <span class="commit-text">
+                    <span class="commit-msg">{commit.message}</span>
+                    <span class="commit-meta">
+                      {commit.repo} · <code>{commit.shortSha}</code> · {formatDate(new Date(commit.date))}
+                    </span>
+                  </span>
+                  <Icon name="arrow_outward" class="list-row-arrow" />
+                </a>
+              </li>
+            ))}
+          </ol>
+
+          {moreCommits.length > 0 && (
+            <>
+              <div class="expander more" id="more-commits">
+                <div>
+                  <ol class="list-group commits" start={6}>
+                    {moreCommits.map((commit, i) => (
+                      <li>
+                        <a class="list-row morph-host" href={commit.url}>
+                          <span
+                            class="shape-icon"
+                            style={`${morphStyle('Circle', 'Cookie9Sided')}; --i: ${i + 5}`}
+                            aria-hidden="true"
+                          >
+                            <BrandIcon name="commit" />
+                          </span>
+                          <span class="commit-text">
+                            <span class="commit-msg">{commit.message}</span>
+                            <span class="commit-meta">
+                              {commit.repo} · <code>{commit.shortSha}</code> · {formatDate(new Date(commit.date))}
+                            </span>
+                          </span>
+                          <Icon name="arrow_outward" class="list-row-arrow" />
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-tonal more-toggle"
+                aria-expanded="false"
+                aria-controls="more-commits"
+                data-more-toggle
+              >
+                <Icon name="expand_more" class="more-icon" />
+                <span data-more-label>Show {moreCommits.length} more</span>
+              </button>
+            </>
+          )}
+        </>
+      ) : (
+        <a class="btn btn-outlined" href={profile.htmlUrl}>
+          <BrandIcon name="github" />
+          Nothing synced yet, check GitHub
+        </a>
+      )
+    }
+  </section>
+</Base>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-commits]');
+  const toggle = section?.querySelector<HTMLButtonElement>('[data-more-toggle]');
+  const more = section?.querySelector<HTMLElement>('#more-commits');
+  const label = toggle?.querySelector<HTMLElement>('[data-more-label]');
+  const count = more?.querySelectorAll('li').length ?? 0;
+  if (more) more.inert = true;
+
+  toggle?.addEventListener('click', () => {
+    const open = !more!.hasAttribute('data-expanded');
+    more!.toggleAttribute('data-expanded', open);
+    more!.inert = !open;
+    section!.toggleAttribute('data-more-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (label) label.textContent = open ? 'Show less' : `Show ${count} more`;
+  });
+</script>
+
+<style>
+  /* Hero -------------------------------------------------------------------- */
+
+  .about-hero {
+    padding-block-start: clamp(1.5rem, 4vw, 2.75rem);
+  }
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'who now'
+      'facts facts'
+      'socials socials';
+    gap: 28px clamp(24px, 4vw, 40px);
+    padding: clamp(24px, 4.5vw, 44px);
+    overflow: hidden;
+    border-radius: var(--shape-xxl);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'who' 'now' 'facts' 'socials';
+    }
+  }
+
+  .hero-shape {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: -38%;
+    inset-inline-end: -14%;
+    inline-size: min(36rem, 70%);
+    aspect-ratio: 1;
+    background-color: var(--md-sys-color-primary);
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  .hero:hover .hero-shape {
+    animation-play-state: running;
+  }
+
+  .who {
+    grid-area: who;
+    display: grid;
+    align-content: center;
+    gap: 22px;
+  }
+
+  .pfp {
+    --pfp-size: clamp(136px, 18vw, 180px);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    inline-size: var(--pfp-size);
+    block-size: var(--pfp-size);
+    flex-shrink: 0;
+  }
+
+  .pfp-ring {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: #707070;
+    animation-play-state: running, running;
+  }
+
+  .pfp-frame {
+    position: relative;
+    z-index: 2;
+    display: block;
+    inline-size: 76%;
+    block-size: 76%;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #5c5c5c;
+    box-shadow: 0 0 0 4px var(--md-sys-color-primary-container);
+    transition: scale var(--spring-fast-spatial);
+  }
+
+  .pfp-photo {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .pfp:is(:hover, :focus-visible) .pfp-frame {
+    scale: 1.06;
+  }
+
+  .pfp:active .pfp-frame {
+    scale: 0.93;
+  }
+
+  .who-copy {
+    display: grid;
+    gap: 10px;
+  }
+
+  .who-kicker {
+    font: var(--type-title-s-em);
+    letter-spacing: var(--track-title-s);
+    opacity: 0.85;
+  }
+
+  .who-name {
+    font: var(--type-display-l-em);
+    font-size: clamp(2.6rem, 1.7rem + 3.8vw, 4.4rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'ROND' 70;
+  }
+
+  .who-line {
+    font: var(--type-body-l);
+    letter-spacing: var(--track-body-l);
+    max-inline-size: 48ch;
+    opacity: 0.92;
+  }
+
+  .now {
+    grid-area: now;
+    align-content: center;
+  }
+
+  .now .shape-icon {
+    --shape-bg: var(--md-sys-color-primary-container);
+    --shape-fg: var(--md-sys-color-on-primary-container);
+  }
+
+  .now .list-row:hover .shape-icon {
+    --shape-bg: var(--md-sys-color-primary);
+    --shape-fg: var(--md-sys-color-on-primary);
+  }
+
+  .now-text {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .now-kicker {
+    font: var(--type-label-l-em);
+    letter-spacing: var(--track-label-l);
+    color: var(--md-sys-color-primary);
+  }
+
+  .now-title {
+    font: var(--type-title-l-em);
+    overflow-wrap: anywhere;
+  }
+
+  .now-meta {
+    font: var(--type-body-m);
+    letter-spacing: var(--track-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+    overflow-wrap: anywhere;
+  }
+
+  /* Facts: hovering one widens it and squeezes the rest of the row. */
+  .facts {
+    grid-area: facts;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts > li {
+    display: grid;
+    flex: 1 1 9rem;
+    transition: flex-grow var(--spring-default-spatial);
+  }
+
+  @media (hover: hover) {
+    .facts > li:hover {
+      flex-grow: 1.6;
+    }
+  }
+
+  .facts > li:has(:focus-visible) {
+    flex-grow: 1.6;
+  }
+
+  .fact {
+    display: grid;
+    align-content: end;
+    gap: 2px;
+    min-block-size: 6.5rem;
+    padding: 16px 20px;
+    border-radius: var(--shape-xl);
+    background-color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 9%, transparent);
+    color: inherit;
+    transition:
+      background-color var(--spring-default-effects),
+      scale var(--spring-fast-spatial);
+  }
+
+  .fact:hover {
+    background-color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 15%, transparent);
+  }
+
+  .fact:active {
+    scale: 0.98;
+  }
+
+  .fact-num {
+    font: var(--type-headline-l-em);
+    font-variation-settings: 'ROND' 80;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .fact-label {
+    font: var(--type-label-l);
+    letter-spacing: var(--track-label-l);
+    opacity: 0.85;
+  }
+
+  .socials {
+    grid-area: socials;
+  }
+
+  .social {
+    --btn-height: 48px;
+    --btn-pad: 20px;
+    --btn-bg: var(--md-sys-color-surface-container-low);
+    --btn-fg: var(--md-sys-color-on-surface);
+  }
+
+  .social:hover {
+    --btn-bg: var(--md-sys-color-primary);
+    --btn-fg: var(--md-sys-color-on-primary);
+  }
+
+  /* Sections ---------------------------------------------------------------- */
+
+  .section {
+    display: grid;
+    gap: 20px;
+    margin-block-start: clamp(3rem, 7vw, 4.5rem);
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+  }
+
+  .section-head h2 {
+    font: var(--type-headline-m-em);
+    letter-spacing: var(--track-headline);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .section-sub {
+    font: var(--type-body-l);
+    letter-spacing: var(--track-body-l);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .head-link {
+    margin-inline-start: auto;
+  }
+
+  /* Languages: hovering a chip or a slice widens that slice. */
+  .langs {
+    display: grid;
+    gap: 16px;
+    padding: 24px;
+    border-radius: var(--shape-xl);
+    background-color: var(--md-sys-color-surface-container-low);
+  }
+
+  .lang-bar {
+    display: flex;
+    gap: 3px;
+    block-size: 16px;
+    border-radius: var(--shape-full);
+    overflow: hidden;
+  }
+
+  .lang-seg {
+    flex: var(--share) 1 0;
+    background-color: var(--color);
+    transition: flex-grow var(--spring-default-spatial);
+  }
+
+  .lang-seg:hover {
+    flex-grow: calc(var(--share) * 2);
+  }
+
+  .lang-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lang-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 10px;
+    border-radius: var(--shape-full);
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font: var(--type-label-l);
+    letter-spacing: var(--track-label-l);
+    cursor: default;
+    transition:
+      padding-inline var(--spring-fast-spatial),
+      background-color var(--spring-default-effects);
+  }
+
+  .lang-chip:hover {
+    padding-inline: 14px 18px;
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  .langs:has(.lang-chip:nth-child(1):hover) .lang-seg:nth-child(1),
+  .langs:has(.lang-chip:nth-child(2):hover) .lang-seg:nth-child(2),
+  .langs:has(.lang-chip:nth-child(3):hover) .lang-seg:nth-child(3),
+  .langs:has(.lang-chip:nth-child(4):hover) .lang-seg:nth-child(4),
+  .langs:has(.lang-chip:nth-child(5):hover) .lang-seg:nth-child(5),
+  .langs:has(.lang-chip:nth-child(6):hover) .lang-seg:nth-child(6) {
+    flex-grow: calc(var(--share) * 2);
+  }
+
+  .swatch {
+    inline-size: 14px;
+    block-size: 8px;
+    border-radius: var(--shape-full);
+  }
+
+  .lang-pct {
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Commits ----------------------------------------------------------------- */
+
+  .commits .shape-icon {
+    --shape-icon-size: 40px;
+    --shape-bg: var(--md-sys-color-surface-container-highest);
+    --shape-fg: var(--md-sys-color-on-surface);
+  }
+
+  .commits .list-row:hover .shape-icon {
+    --shape-bg: var(--md-sys-color-primary-container);
+    --shape-fg: var(--md-sys-color-on-primary-container);
+  }
+
+  .commit-text {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .commit-msg {
+    font: var(--type-title-l-em);
+    overflow-wrap: anywhere;
+  }
+
+  .commit-meta {
+    font: var(--type-body-m);
+    letter-spacing: var(--track-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+    overflow-wrap: anywhere;
+  }
+
+  .commit-meta code {
+    padding: 1px 6px;
+    border-radius: var(--shape-xs);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  /* The extra commits join the first list when opened. */
+  .more .list-group {
+    padding-block-start: 2px;
+  }
+
+  [data-more-open] > .commits > li:last-child > .list-row {
+    border-end-start-radius: var(--shape-xs);
+    border-end-end-radius: var(--shape-xs);
+  }
+
+  .more .list-group > li:first-child > .list-row {
+    border-start-start-radius: var(--shape-xs);
+    border-start-end-radius: var(--shape-xs);
+  }
+
+  .more-toggle {
+    justify-self: start;
+  }
+
+  .more-icon {
+    transition: rotate var(--spring-default-spatial);
+  }
+
+  [data-more-open] .more-icon {
+    rotate: 180deg;
+  }
+
+  @media (max-width: 42rem) {
+    .hero {
+      gap: 20px;
+      padding: 20px;
+      border-radius: var(--shape-xl);
+    }
+
+    .who {
+      gap: 16px;
+    }
+
+    .pfp {
+      --pfp-size: 124px;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .fact {
+      min-block-size: 5.25rem;
+      padding: 14px 16px;
+      border-radius: var(--shape-l-plus);
+    }
+
+    .fact-num {
+      font: var(--type-headline-s-em);
+    }
+
+    .socials {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .langs {
+      padding: 18px;
+    }
+  }
+</style>

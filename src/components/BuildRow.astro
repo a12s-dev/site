@@ -3,6 +3,7 @@ import BuildBadges from './BuildBadges.astro';
 import Icon from './Icon.astro';
 import { buildPath, primaryAsset, type Build } from '../lib/data';
 import { formatBytes, formatDate } from '../lib/format';
+import { morphStyle } from '../lib/shapes';
 import { url, vtName } from '../lib/url';
 
 interface Props {
@@ -13,14 +14,16 @@ interface Props {
 const { build, latest } = Astro.props;
 const { title, subtitle, prerelease, publishedAt, tag, device, category } = build.data;
 const asset = primaryAsset(build);
+const leadShape = prerelease ? morphStyle('Clover4Leaf', 'Gem') : morphStyle('Cookie9Sided', 'Sunny');
 ---
 
 <li
-  class="build-row state"
+  class="build-row state morph-host"
   data-channel={prerelease ? 'test' : 'official'}
+  data-filter-value={prerelease ? 'test' : 'official'}
   style={`view-transition-name: ${vtName('build', device, category, tag)}`}
 >
-  <span class:list={['lead', prerelease ? 'test' : 'official']} aria-hidden="true">
+  <span class:list={['shape-icon', prerelease ? 'test' : 'official']} style={leadShape} aria-hidden="true">
     <Icon name={prerelease ? 'science' : 'verified'} fill />
   </span>
   <div class="text">
@@ -43,58 +46,60 @@ const asset = primaryAsset(build);
 
 <style>
   .build-row {
+    --row-pad: 16px;
     view-transition-class: morph;
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 16px 20px 16px 16px;
-    border-radius: var(--shape-s);
+    padding: var(--row-pad) 20px var(--row-pad) 16px;
+    border-radius: var(--shape-xs);
     background-color: var(--md-sys-color-surface-container-low);
     transition:
+      padding-block var(--spring-default-spatial),
       border-radius var(--spring-default-spatial),
       background-color var(--spring-default-effects);
   }
 
-  .build-row:first-child {
+  .build-row:nth-child(1 of :not([data-filtered-out])) {
     border-start-start-radius: var(--shape-xl);
     border-start-end-radius: var(--shape-xl);
   }
 
-  .build-row:last-child {
+  .build-row:nth-last-child(1 of :not([data-filtered-out])) {
     border-end-start-radius: var(--shape-xl);
     border-end-end-radius: var(--shape-xl);
   }
 
-  .build-row:hover {
+  @media (hover: hover) {
+    .build-row:hover {
+      --row-pad: 22px;
+      border-radius: var(--shape-xl);
+      background-color: var(--md-sys-color-surface-container);
+    }
+  }
+
+  .build-row:has(:focus-visible) {
+    --row-pad: 22px;
     border-radius: var(--shape-xl);
     background-color: var(--md-sys-color-surface-container);
   }
 
-  .lead {
-    display: grid;
-    place-items: center;
-    inline-size: 56px;
-    block-size: 56px;
+  .build-row:active {
     border-radius: var(--shape-l);
-    flex-shrink: 0;
-    transition:
-      border-radius var(--spring-fast-spatial),
-      rotate var(--spring-fast-spatial);
   }
 
-  .build-row:hover .lead {
-    border-radius: 28px;
-    rotate: -8deg;
+  .build-row .shape-icon {
+    --shape-icon-size: 56px;
   }
 
   .official {
-    background-color: var(--md-sys-color-tertiary-container);
-    color: var(--md-sys-color-on-tertiary-container);
+    --shape-bg: var(--md-sys-color-tertiary-container);
+    --shape-fg: var(--md-sys-color-on-tertiary-container);
   }
 
   .test {
-    background-color: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    --shape-bg: var(--md-sys-color-secondary-container);
+    --shape-fg: var(--md-sys-color-on-secondary-container);
   }
 
   .text {
@@ -105,8 +110,7 @@ const asset = primaryAsset(build);
   }
 
   .title {
-    font: var(--type-title-l);
-    font-weight: 600;
+    font: var(--type-title-l-em);
     color: var(--md-sys-color-on-surface);
   }
 
@@ -141,7 +145,7 @@ const asset = primaryAsset(build);
   }
 
   @media (max-width: 30rem) {
-    .lead {
+    .build-row .shape-icon {
       display: none;
     }
   }

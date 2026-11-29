@@ -1,15 +1,14 @@
 ---
 import { render } from 'astro:content';
-import Base from '../../../layouts/Base.astro';
-import BuildBadges from '../../../components/BuildBadges.astro';
-import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import CopyButton from '../../../components/CopyButton.astro';
-import Icon from '../../../components/Icon.astro';
-import { categories, type CategoryId } from '../../../lib/categories';
-import { getBuilds, getDevices, guideFor, latestOfficial, primaryAsset, type Build, type Device } from '../../../lib/data';
-import { formatBytes, formatDate } from '../../../lib/format';
-import { morphStyle } from '../../../lib/shapes';
-import { url, vtName } from '../../../lib/url';
+import Base from '../../../../../layouts/Base.astro';
+import BuildBadges from '../../../../../components/BuildBadges.astro';
+import CopyButton from '../../../../../components/CopyButton.astro';
+import Icon from '../../../../../components/Icon.astro';
+import { categories, type CategoryId } from '../../../../../lib/categories';
+import { getBuilds, getDevices, guideFor, latestOfficial, primaryAsset, type Build, type Device } from '../../../../../lib/data';
+import { formatBytes, formatDate } from '../../../../../lib/format';
+import { morphStyle } from '../../../../../lib/shapes';
+import { url, vtName } from '../../../../../lib/url';
 
 export async function getStaticPaths() {
   const devices = await getDevices();
@@ -49,24 +48,31 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
 <Base
   title={`${title} | ${info.title} for ${name}`}
   description={`${build.data.name}. Download for the ${brand} ${name} (${codename}) with SHA-256 checksums.`}
-  device={{ id: device.id, name, codename }}
+  trail={[
+    { label: 'Android', href: '/projects/android/', transitionName: 'section-android' },
+    {
+      label: name,
+      sub: codename,
+      href: `/projects/android/${device.id}/`,
+      icon: 'smartphone',
+      chip: true,
+      transitionName: vtName('device', device.id),
+    },
+    {
+      label: info.title,
+      href: `/projects/android/${device.id}/${category}/`,
+      icon: info.icon,
+      transitionName: vtName('crumb-cat', device.id, category),
+    },
+  ]}
   searchTitle={`${title}${title.toLowerCase().includes(info.singular.toLowerCase()) ? '' : ` ${info.singular}`} for ${brand} ${name}`}
 >
   <article class="page release">
-    <Breadcrumbs
-      items={[
-        { label: 'Devices', href: '/' },
-        { label: name, href: `/${device.id}/` },
-        { label: info.title, href: `/${device.id}/${category}/` },
-        { label: title },
-      ]}
-    />
-
     <header
       class:list={['hero', `role-${info.role}`, 'morph-host']}
       style={`view-transition-name: ${vtName('build', device.id, category, tag)}`}
     >
-      <span class="decor morph" style={morphStyle('Cookie4Sided', info.shape, 30)} aria-hidden="true"></span>
+      <span class="decor morph" style={`${morphStyle('Cookie4Sided', info.shape)}; --spin: 36s`} aria-hidden="true"></span>
       <p class="badges">
         <BuildBadges prerelease={prerelease} latest={latest} />
       </p>
@@ -82,8 +88,8 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
           <div class="warning" role="note">
             <Icon name="warning" fill />
             <p>
-              <strong>This is a test build.</strong> It can have bugs the official builds do not. Back up anything you
-              care about before flashing it.
+              <strong>Heads up — this is a test build.</strong> Stuff might break. Back up anything you care about
+              before flashing.
             </p>
           </div>
         )
@@ -140,15 +146,15 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
 
         {
           guide && (
-            <a class="card guide state" href={url(guide)}>
-              <span class="guide-icon" aria-hidden="true">
+            <a class="card guide state morph-host" href={url(guide)}>
+              <span class="shape-icon" style={morphStyle('Cookie9Sided', 'Sunny')} aria-hidden="true">
                 <Icon name="menu_book" fill />
               </span>
               <span class="guide-text">
                 <span class="guide-title">How to install</span>
                 <span class="guide-sub">Step by step, from an unlocked bootloader</span>
               </span>
-              <Icon name="arrow_forward" />
+              <Icon name="arrow_forward" class="guide-arrow" />
             </a>
           )
         }
@@ -253,9 +259,8 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
   }
 
   h1 {
-    font: var(--type-display-m);
+    font: var(--type-display-m-em);
     font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
-    font-weight: 700;
     letter-spacing: -0.02em;
   }
 
@@ -375,8 +380,7 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
   }
 
   h2 {
-    font: var(--type-title-l);
-    font-weight: 600;
+    font: var(--type-title-l-em);
     color: var(--md-sys-color-on-surface);
   }
 
@@ -420,13 +424,13 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
   }
 
   .file-text a {
-    font: var(--type-label-l);
+    font: var(--type-title-s-em);
     color: var(--md-sys-color-on-surface);
     overflow-wrap: anywhere;
   }
 
   .file-meta {
-    font: var(--type-body-s);
+    font: var(--type-body-m);
     color: var(--md-sys-color-on-surface-variant);
   }
 
@@ -446,35 +450,42 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
     gap: 16px;
     background-color: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-secondary-container);
-    transition: border-radius var(--spring-default-spatial);
+    transition: scale var(--spring-fast-spatial);
   }
 
-  .guide:hover {
-    border-radius: var(--shape-xxl);
+  .guide:active {
+    scale: 0.985;
   }
 
-  .guide-icon {
-    display: grid;
-    place-items: center;
-    inline-size: 48px;
-    block-size: 48px;
-    border-radius: 50%;
-    background-color: var(--md-sys-color-secondary);
-    color: var(--md-sys-color-on-secondary);
-    flex-shrink: 0;
+  .guide .shape-icon {
+    --shape-icon-size: 52px;
+    --shape-bg: var(--md-sys-color-secondary);
+    --shape-fg: var(--md-sys-color-on-secondary);
   }
 
   .guide-text {
     display: grid;
+    gap: 2px;
     flex: 1;
+    min-inline-size: 0;
   }
 
   .guide-title {
-    font: var(--type-title-m);
+    font: var(--type-title-l-em);
   }
 
   .guide-sub {
-    font: var(--type-body-s);
+    font: var(--type-body-m);
+    opacity: 0.9;
+  }
+
+  .guide :global(.guide-arrow) {
+    flex-shrink: 0;
+    transition: translate var(--spring-fast-spatial);
+  }
+
+  .guide:hover :global(.guide-arrow) {
+    translate: 4px 0;
   }
 
   .verify {
@@ -514,8 +525,8 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
   }
 
   .notes > h2 {
-    font: var(--type-headline-s);
-    font-weight: 650;
+    font: var(--type-headline-m-em);
+    letter-spacing: var(--track-headline);
   }
 
   .none {
@@ -525,5 +536,20 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
   .github {
     justify-self: start;
     margin-inline-start: -12px;
+  }
+
+  @media (max-width: 40rem) {
+    .hero {
+      padding: 20px;
+      border-radius: var(--shape-xl);
+    }
+
+    .card {
+      padding: 18px;
+    }
+
+    .download {
+      inline-size: 100%;
+    }
   }
 </style>

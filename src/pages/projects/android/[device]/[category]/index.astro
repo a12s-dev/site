@@ -1,13 +1,13 @@
 ---
-import Base from '../../../layouts/Base.astro';
-import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import BuildRow from '../../../components/BuildRow.astro';
-import Icon from '../../../components/Icon.astro';
-import { categories, categoryIds, type CategoryId } from '../../../lib/categories';
-import { getBuilds, getDevices, guideFor, latestOfficial, type Device } from '../../../lib/data';
-import { plural } from '../../../lib/format';
-import { morphStyle } from '../../../lib/shapes';
-import { url, vtName } from '../../../lib/url';
+import Base from '../../../../../layouts/Base.astro';
+import BuildRow from '../../../../../components/BuildRow.astro';
+import FilterSegments from '../../../../../components/FilterSegments.astro';
+import Icon from '../../../../../components/Icon.astro';
+import { categories, categoryIds, type CategoryId } from '../../../../../lib/categories';
+import { getBuilds, getDevices, guideFor, latestOfficial, type Device } from '../../../../../lib/data';
+import { plural } from '../../../../../lib/format';
+import { morphStyle } from '../../../../../lib/shapes';
+import { url, vtName } from '../../../../../lib/url';
 
 export async function getStaticPaths() {
   const devices = await getDevices();
@@ -36,18 +36,27 @@ const repo = device.data.categories[category].repo;
 <Base
   title={`${info.title} for ${name}`}
   description={`${info.title} for the ${brand} ${name} (${codename}). ${info.blurb}`}
-  device={{ id: device.id, name, codename }}
+  trail={[
+    { label: 'Android', href: '/projects/android/', transitionName: 'section-android' },
+    {
+      label: name,
+      sub: codename,
+      href: `/projects/android/${device.id}/`,
+      icon: 'smartphone',
+      chip: true,
+      transitionName: vtName('device', device.id),
+    },
+    { label: info.title, icon: info.icon, transitionName: vtName('crumb-cat', device.id, category) },
+  ]}
   searchTitle={`${info.title} for ${brand} ${name}`}
 >
   <section class="page intro">
-    <Breadcrumbs items={[{ label: 'Devices', href: '/' }, { label: name, href: `/${device.id}/` }, { label: info.title }]} />
-
     <header
       class:list={['panel', `role-${info.role}`, 'morph-host']}
       style={`view-transition-name: ${vtName('cat', device.id, category)}`}
     >
-      <span class="decor morph" style={morphStyle('Circle', info.shape, 45)} aria-hidden="true"></span>
-      <span class="icon-box" aria-hidden="true">
+      <span class="decor morph" style={`${morphStyle('Circle', info.shape)}; --spin: 36s`} aria-hidden="true"></span>
+      <span class="shape-icon" style={morphStyle(info.shape, 'Sunny')} aria-hidden="true">
         <Icon name={info.icon} fill />
       </span>
       <div class="panel-text">
@@ -65,45 +74,36 @@ const repo = device.data.categories[category].repo;
     </header>
   </section>
 
-  <section class="page builds" aria-label="Builds">
+  <section class="page builds" aria-label="Builds" data-filter-scope>
     {
       tests > 0 && tests < builds.length && (
-        <fieldset class="filters">
-          <legend class="sr-only">Show</legend>
-          <label class="chip">
-            <input type="radio" name="channel" value="all" checked />
-            <Icon name="check" />
-            All
-          </label>
-          <label class="chip">
-            <input type="radio" name="channel" value="official" />
-            <Icon name="check" />
-            Official
-          </label>
-          <label class="chip">
-            <input type="radio" name="channel" value="test" />
-            <Icon name="check" />
-            Test
-          </label>
-        </fieldset>
+        <FilterSegments
+          name="channel"
+          label="Show builds"
+          options={[
+            { value: 'all', label: `All (${builds.length})` },
+            { value: 'official', label: 'Official' },
+            { value: 'test', label: 'Test' },
+          ]}
+        />
       )
     }
 
     {
       builds.length > 0 ? (
-        <ul class="list">
+        <ul class="list-group">
           {builds.map((build) => (
             <BuildRow build={build} latest={build === latest} />
           ))}
         </ul>
       ) : (
-        <p class="empty">No builds yet. Check back soon.</p>
+        <p class="empty">Nothing here yet — check back soon.</p>
       )
     }
 
     <p class="legend">
-      <strong>Official</strong> builds are the recommended releases. <strong>Test</strong> builds are early previews
-      with the newest changes, for people who can live with a few bugs.
+      <strong>Official</strong> = daily-driver safe. <strong>Test</strong> = fresh changes, might have bugs — flash if
+      you don't mind messing around.
     </p>
     {
       repo && (
@@ -170,15 +170,10 @@ const repo = device.data.categories[category].repo;
     opacity: 0.22;
   }
 
-  .icon-box {
-    display: grid;
-    place-items: center;
-    inline-size: 80px;
-    block-size: 80px;
-    border-radius: var(--shape-xl);
-    background-color: var(--accent);
-    color: var(--on-accent);
-    --icon-size: 40px;
+  .panel .shape-icon {
+    --shape-icon-size: 80px;
+    --shape-bg: var(--accent);
+    --shape-fg: var(--on-accent);
   }
 
   .panel-text {
@@ -187,9 +182,8 @@ const repo = device.data.categories[category].repo;
   }
 
   h1 {
-    font: var(--type-display-s);
+    font: var(--type-display-s-em);
     font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
-    font-weight: 700;
     letter-spacing: -0.015em;
   }
 
@@ -206,41 +200,6 @@ const repo = device.data.categories[category].repo;
   .builds {
     display: grid;
     gap: 16px;
-  }
-
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .list {
-    display: grid;
-    gap: 2px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .builds:has(input[value='official']:checked) :global(.build-row[data-channel='test']),
-  .builds:has(input[value='test']:checked) :global(.build-row[data-channel='official']) {
-    display: none;
-  }
-
-  /* Keep the rounded ends on whichever rows are left after filtering. */
-  .builds:has(input[value='official']:checked) :global(.build-row:nth-child(1 of [data-channel='official'])),
-  .builds:has(input[value='test']:checked) :global(.build-row:nth-child(1 of [data-channel='test'])) {
-    border-start-start-radius: var(--shape-xl);
-    border-start-end-radius: var(--shape-xl);
-  }
-
-  .builds:has(input[value='official']:checked) :global(.build-row:nth-last-child(1 of [data-channel='official'])),
-  .builds:has(input[value='test']:checked) :global(.build-row:nth-last-child(1 of [data-channel='test'])) {
-    border-end-start-radius: var(--shape-xl);
-    border-end-end-radius: var(--shape-xl);
   }
 
   .empty {
@@ -266,5 +225,17 @@ const repo = device.data.categories[category].repo;
   .source {
     justify-self: start;
     margin-inline-start: -12px;
+  }
+
+  @media (max-width: 40rem) {
+    .panel {
+      gap: 16px;
+      padding: 20px;
+      border-radius: var(--shape-xl);
+    }
+
+    .panel .shape-icon {
+      --shape-icon-size: 60px;
+    }
   }
 </style>

@@ -1,0 +1,353 @@
+---
+import Base from '../../layouts/Base.astro';
+import BrandIcon from '../../components/BrandIcon.astro';
+import ExpandCard from '../../components/ExpandCard.astro';
+import FilterSegments from '../../components/FilterSegments.astro';
+import Icon from '../../components/Icon.astro';
+import { getBuilds, getDevices, getEnrichedProjects } from '../../lib/data';
+import { formatDate, plural } from '../../lib/format';
+import { orgInfo } from '../../lib/projects';
+import { morphStyle } from '../../lib/shapes';
+import { url } from '../../lib/url';
+
+const [projects, devices, builds] = await Promise.all([getEnrichedProjects(), getDevices(), getBuilds()]);
+
+const filterOptions = [
+  { value: 'all', label: `All (${projects.length})` },
+  { value: 'a12s-dev', label: 'a12s-dev' },
+  { value: 'themiddlezone', label: 'TheMiddleZone' },
+  { value: 'varifocal', label: 'Personal' },
+];
+---
+
+<Base
+  title="Projects"
+  description="ROM trees, kernels, server apps, and tools across a12s-dev, TheMiddleZone, and varifocal."
+  searchTitle="Projects"
+  trail={[{ label: 'Projects', sub: 'GitHub repos', icon: 'deployed_code', chip: true, transitionName: 'section-projects' }]}
+>
+  <section class="page intro">
+    <p class="eyebrow">GitHub · Open source</p>
+    <h1 class="display">Everything I'm building.</h1>
+    <p class="lede">
+      Tap any project to open the full breakdown, stack, and links. Phone ROM &amp; kernel downloads live under Android.
+    </p>
+  </section>
+
+  <section class="page hub-section" aria-label="Android ROM development">
+    <div class="android-hub morph-host rise" style="--i: 0; view-transition-name: section-android">
+      <span
+        class="hub-decor morph"
+        style={`${morphStyle('Cookie12Sided', 'SoftBurst')}; --spin: 40s`}
+        aria-hidden="true"></span>
+
+      <div class="hub-head">
+        <span class="shape-icon" style={`${morphStyle('Cookie9Sided', 'Sunny')}; --i: 0`} aria-hidden="true">
+          <Icon name="android" fill />
+        </span>
+        <div class="hub-copy">
+          <p class="hub-kicker">Phone ROM dev · /projects/android</p>
+          <h2>Android ROMs &amp; Kernels</h2>
+          <p>
+            LineageOS 23.2 zips, SukiSU Ultra kernels, install guides, and SHA-256 hashes for{' '}
+            {devices.map((d) => `${d.data.name} (${d.data.codename})`).join(', ')} ({plural(builds.length, 'build')}).
+          </p>
+        </div>
+      </div>
+
+      <div class="button-group hub-actions">
+        <a class="btn btn-m hub-primary" href={url('/projects/android/')}>
+          <Icon name="download" />
+          Grab a build
+        </a>
+        <a class="btn btn-m btn-tonal" href={url('/docs/')}>
+          <Icon name="menu_book" />
+          Read the guides
+        </a>
+        <a class="btn btn-text hub-ext" href={orgInfo['a12s-dev'].href}>
+          <BrandIcon name="github" />
+          a12s-dev
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="page directory" aria-labelledby="all-projects" data-filter-scope>
+    <div class="dir-head">
+      <div>
+        <h2 id="all-projects">The full list</h2>
+        <p class="dir-sub">Filter by org, tap any card to open it.</p>
+      </div>
+      <FilterSegments name="org" label="Filter projects by owner" options={filterOptions} />
+    </div>
+
+    <ul class="push-grid push-stretch" style="--push-basis: 20rem">
+      {
+        projects.map((project, i) => (
+          <li class="rise" data-filter-value={project.org} style={`--i: ${Math.min(i, 6)}`}>
+            <ExpandCard
+              id={`proj-${project.id}`}
+              icon={project.icon}
+              shape={project.shape}
+              role={project.role}
+              kicker={orgInfo[project.org].label}
+              title={project.name}
+              summary={project.summary}
+              note={project.note}
+              pills={[project.language]}
+              index={i}
+            >
+              <p class="xcard-desc">{project.description}</p>
+              <p class="repo-slug">
+                <BrandIcon name="github" />
+                <code>{project.repo}</code>
+              </p>
+              <ul class="xcard-stack" aria-label="Built with">
+                {project.stack.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+              <p class="xcard-meta">
+                <span>
+                  <BrandIcon name="star" />
+                  {project.stars} stars
+                </span>
+                <span>
+                  <BrandIcon name="fork" />
+                  {project.forks} forks
+                </span>
+                {project.pushedAt && (
+                  <span>
+                    <Icon name="schedule" />
+                    {formatDate(new Date(project.pushedAt))}
+                  </span>
+                )}
+              </p>
+              <div class="button-group">
+                {project.internalHref && (
+                  <a class="btn btn-m btn-tonal" href={url(project.internalHref)}>
+                    <Icon name="arrow_forward" />
+                    {project.internalLabel ?? 'Open'}
+                  </a>
+                )}
+                <a class="btn btn-m btn-outlined" href={project.htmlUrl}>
+                  <BrandIcon name="github" />
+                  Code
+                </a>
+              </div>
+            </ExpandCard>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="page orgs" aria-labelledby="orgs-heading">
+    <h2 id="orgs-heading">Where they live</h2>
+    <ul class="list-group">
+      {
+        (['a12s-dev', 'themiddlezone'] as const).map((key, i) => (
+          <li>
+            <a class="list-row morph-host" href={orgInfo[key].href}>
+              <span
+                class="shape-icon"
+                style={`${morphStyle(i === 0 ? 'Cookie9Sided' : 'Clover4Leaf', 'Sunny')}; --i: ${i}`}
+                aria-hidden="true"
+              >
+                <BrandIcon name="github" />
+              </span>
+              <span class="org-copy">
+                <span class="org-name">{orgInfo[key].label}</span>
+                <span class="org-desc">{orgInfo[key].tagline}</span>
+              </span>
+              <Icon name="arrow_outward" class="list-row-arrow" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    gap: 16px;
+    padding-block: clamp(2rem, 6vw, 4rem) 2rem;
+  }
+
+  /* Android ROM hub banner ------------------------------------------------ */
+
+  .hub-section {
+    margin-block-end: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .android-hub {
+    view-transition-class: morph;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 24px;
+    padding: clamp(24px, 5vw, 44px);
+    overflow: hidden;
+    border-radius: var(--shape-xxl);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .hub-decor {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: -35%;
+    inset-inline-end: -10%;
+    inline-size: min(30rem, 58%);
+    aspect-ratio: 1;
+    background-color: var(--md-sys-color-primary);
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  .hub-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 20px 24px;
+  }
+
+  .hub-head .shape-icon {
+    --shape-icon-size: 72px;
+    --shape-bg: var(--md-sys-color-primary);
+    --shape-fg: var(--md-sys-color-on-primary);
+  }
+
+  .hub-copy {
+    display: grid;
+    gap: 8px;
+    flex: 1;
+    min-inline-size: min(100%, 16rem);
+    max-inline-size: 46rem;
+  }
+
+  .hub-kicker {
+    font: var(--type-label-l-em);
+    letter-spacing: var(--track-label-l);
+    opacity: 0.85;
+  }
+
+  .hub-copy h2 {
+    font: var(--type-headline-l-em);
+    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+    letter-spacing: var(--track-headline);
+  }
+
+  .hub-copy p:last-child {
+    font: var(--type-body-l);
+    letter-spacing: var(--track-body-l);
+    opacity: 0.92;
+  }
+
+  .hub-primary {
+    --btn-bg: var(--md-sys-color-primary);
+    --btn-fg: var(--md-sys-color-on-primary);
+  }
+
+  .hub-ext {
+    --btn-fg: var(--md-sys-color-on-primary-container);
+  }
+
+  /* Directory ------------------------------------------------------------- */
+
+  .directory {
+    display: grid;
+    gap: 24px;
+  }
+
+  .dir-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+
+  .dir-head h2,
+  .orgs h2 {
+    font: var(--type-headline-m-em);
+    letter-spacing: var(--track-headline);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .dir-sub {
+    margin-block-start: 4px;
+    font: var(--type-body-l);
+    letter-spacing: var(--track-body-l);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .repo-slug {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    --icon-size: 18px;
+    font: var(--type-body-m);
+    letter-spacing: var(--track-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .repo-slug code {
+    overflow-wrap: anywhere;
+  }
+
+  /* Orgs ------------------------------------------------------------------ */
+
+  .orgs {
+    display: grid;
+    gap: 16px;
+    margin-block-start: clamp(3rem, 7vw, 4.5rem);
+  }
+
+  .orgs .shape-icon {
+    --shape-bg: var(--md-sys-color-secondary-container);
+    --shape-fg: var(--md-sys-color-on-secondary-container);
+  }
+
+  .org-copy {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .org-name {
+    font: var(--type-title-l-em);
+  }
+
+  .org-desc {
+    font: var(--type-body-m);
+    letter-spacing: var(--track-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  @media (max-width: 42rem) {
+    .intro {
+      padding-block: 1.25rem 1.5rem;
+    }
+
+    .android-hub {
+      gap: 18px;
+      padding: 20px;
+      border-radius: var(--shape-xl);
+    }
+
+    .hub-head {
+      gap: 14px 16px;
+    }
+
+    .hub-head .shape-icon {
+      --shape-icon-size: 56px;
+    }
+
+    .dir-head {
+      align-items: stretch;
+    }
+  }
+</style>

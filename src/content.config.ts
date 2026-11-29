@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { docsLoader } from '@astrojs/starlight/loaders';
 import { docsSchema } from '@astrojs/starlight/schema';
+import { githubPortfolio } from './lib/github';
 import { githubReleases } from './lib/releases';
 
 const category = z.object({
@@ -56,8 +57,71 @@ const builds = defineCollection({
   }),
 });
 
+const portfolio = defineCollection({
+  loader: githubPortfolio(),
+  schema: z.object({
+    profile: z.object({
+      login: z.string(),
+      name: z.string(),
+      bio: z.string(),
+      company: z.string(),
+      avatarUrl: z.url(),
+      htmlUrl: z.url(),
+      publicRepos: z.number(),
+      followers: z.number(),
+      following: z.number(),
+      createdAt: z.string(),
+    }),
+    stats: z.object({
+      totalRepos: z.number(),
+      orgRepos: z.number(),
+      totalStars: z.number(),
+      totalForks: z.number(),
+      orgCount: z.number(),
+    }),
+    languages: z.array(
+      z.object({
+        name: z.string(),
+        count: z.number(),
+        share: z.number(),
+      }),
+    ),
+    repos: z.array(
+      z.object({
+        fullName: z.string(),
+        name: z.string(),
+        owner: z.string(),
+        htmlUrl: z.url(),
+        homepage: z.string().nullable(),
+        description: z.string().nullable(),
+        fork: z.boolean(),
+        archived: z.boolean(),
+        language: z.string().nullable(),
+        stars: z.number(),
+        forks: z.number(),
+        topics: z.array(z.string()),
+        pushedAt: z.string(),
+        defaultBranch: z.string(),
+      }),
+    ),
+    commits: z.array(
+      z.object({
+        sha: z.string(),
+        shortSha: z.string(),
+        message: z.string(),
+        repo: z.string(),
+        org: z.string(),
+        date: z.string(),
+        url: z.url(),
+      }),
+    ),
+    fetchedAt: z.string(),
+  }),
+});
+
 export const collections = {
   docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
   devices,
   builds,
+  portfolio,
 };

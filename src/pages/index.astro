@@ -1,38 +1,108 @@
 ---
 import Base from '../layouts/Base.astro';
-import DeviceCard from '../components/DeviceCard.astro';
+import BrandIcon from '../components/BrandIcon.astro';
 import Icon from '../components/Icon.astro';
-import { getDevices } from '../lib/data';
-import { site, socials } from '../lib/site';
+import { getBuilds, getDevices, getEnrichedProjects } from '../lib/data';
+import { formatDate, plural } from '../lib/format';
+import { morphStyle } from '../lib/shapes';
+import { url } from '../lib/url';
 
-const devices = await getDevices();
-const telegram = socials.find((social) => social.icon === 'telegram')!;
+const [devices, builds, projects] = await Promise.all([
+  getDevices(),
+  getBuilds(),
+  getEnrichedProjects(),
+]);
+
+const latest = builds[0];
+const device = devices[0];
+const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 3);
 ---
 
-<Base searchTitle="Downloads">
+<Base searchTitle="Varifocal">
   <section class="page intro">
-    <p class="eyebrow">{site.tagline}</p>
-    <h1 class="display">Pick your device.</h1>
-    <p class="lede">Builds, install guides and changelogs in one place. Every file comes with its SHA-256 checksum.</p>
+    <p class="eyebrow">varifocal · a12s-dev · themiddlezone</p>
+    <h1 class="display">ROMs, kernels, and whatever I'm cooking.</h1>
+    <p class="lede">
+      Flashable LineageOS and SukiSU builds for the Galaxy A12, the repos behind them, and a bit about me.
+    </p>
   </section>
 
-  <section class="page" aria-label="Devices">
-    <ul class="grid">
-      {
-        devices.map((device, i) => (
-          <li class="rise" style={`--i: ${i}`}>
-            <DeviceCard device={device} />
-          </li>
-        ))
-      }
-      <li class="rise" style={`--i: ${devices.length}`}>
-        <div class="soon">
-          <a class="btn btn-icon btn-m btn-standard" href={telegram.href} aria-label="Suggest a device on Telegram">
-            <Icon name="add" />
-          </a>
-          <p class="soon-title">More devices soon</p>
-          <p class="soon-text">Want your phone here? Say hi on Telegram.</p>
-        </div>
+  <section class="page" aria-label="Where to go">
+    <ul class="browse">
+      <li class="rise" style="--i: 0">
+        <a
+          class="tile role-primary morph-host"
+          href={url('/projects/android/')}
+          style="view-transition-name: section-android"
+        >
+          <span class="shape-icon" style={`${morphStyle('Cookie9Sided', 'Sunny')}; --i: 0`} aria-hidden="true">
+            <Icon name="android" fill />
+          </span>
+          <span class="tile-kicker">Phone stuff</span>
+          <span class="tile-title">Android ROMs</span>
+          {
+            latest && (
+              <span class="tile-detail">
+                Newest: <strong>{latest.data.name}</strong>, out {formatDate(latest.data.publishedAt)}.
+              </span>
+            )
+          }
+          <span class="tile-foot">
+            <span>
+              {plural(builds.length, 'build')}
+              {device && ` for the ${device.data.name}`}
+            </span>
+            <span class="go" aria-hidden="true">
+              <Icon name="arrow_forward" />
+            </span>
+          </span>
+        </a>
+      </li>
+
+      <li class="rise" style="--i: 1">
+        <a
+          class="tile role-secondary morph-host"
+          href={url('/projects/')}
+          style="view-transition-name: section-projects"
+        >
+          <span class="shape-icon" style={`${morphStyle('Gem', 'Cookie12Sided')}; --i: 1`} aria-hidden="true">
+            <Icon name="deployed_code" fill />
+          </span>
+          <span class="tile-kicker">On GitHub</span>
+          <span class="tile-title">Projects</span>
+          <span class="tile-detail">
+            <span class="tile-list">
+              {highlights.map((project) => <span>{project.name}</span>)}
+            </span>
+          </span>
+          <span class="tile-foot">
+            <span>{projects.length} repos, explained</span>
+            <span class="go" aria-hidden="true">
+              <Icon name="arrow_forward" />
+            </span>
+          </span>
+        </a>
+      </li>
+
+      <li class="rise" style="--i: 2">
+        <a
+          class="tile role-tertiary morph-host"
+          href={url('/about/')}
+          style="view-transition-name: section-about"
+        >
+          <span class="shape-icon" style={`${morphStyle('Cookie12Sided', 'Sunny')}; --i: 2`} aria-hidden="true">
+            <BrandIcon name="user" />
+          </span>
+          <span class="tile-kicker">Who's behind this</span>
+          <span class="tile-title">About me</span>
+          <span class="tile-detail">Vari, a student dev who'd rather fix old phones than buy new ones.</span>
+          <span class="tile-foot">
+            <span>Socials, stats, commits</span>
+            <span class="go" aria-hidden="true">
+              <Icon name="arrow_forward" />
+            </span>
+          </span>
+        </a>
       </li>
     </ul>
   </section>
@@ -45,46 +115,175 @@ const telegram = socials.find((social) => social.icon === 'telegram')!;
     padding-block: clamp(2rem, 6vw, 4rem) clamp(2rem, 4vw, 2.5rem);
   }
 
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-    gap: 24px;
+  /*
+   * Multi-browse row: the tile under the pointer (or keyboard focus) grows
+   * and the other two shrink to make room, like the M3 carousel.
+   */
+  .browse {
+    display: flex;
+    gap: 16px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  @media (min-width: 64rem) {
-    .grid {
-      grid-template-columns: repeat(3, 1fr);
+  .browse > li {
+    display: grid;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    transition: flex-grow var(--spring-default-spatial);
+  }
+
+  @media (hover: hover) {
+    .browse > li:hover {
+      flex-grow: 1.9;
     }
   }
 
-  .soon {
+  .browse > li:has(:focus-visible) {
+    flex-grow: 1.9;
+  }
+
+  @media (max-width: 48rem) {
+    .intro {
+      padding-block: 1.25rem 1.5rem;
+    }
+
+    .browse {
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tile {
+      min-block-size: auto;
+      padding: 22px;
+      border-radius: var(--shape-xl);
+    }
+
+    .tile .shape-icon {
+      --shape-icon-size: 56px;
+      margin-block-end: 8px;
+    }
+
+    .tile-title {
+      font: var(--type-headline-m-em);
+    }
+
+    .go {
+      inline-size: 46px;
+      block-size: 46px;
+    }
+  }
+
+  .tile {
+    view-transition-class: morph;
     display: grid;
-    place-content: center;
-    justify-items: center;
+    grid-template-rows: auto auto auto 1fr auto;
     gap: 8px;
-    block-size: 100%;
-    min-block-size: 16rem;
-    padding: 32px;
-    border: 2px dashed var(--md-sys-color-outline-variant);
+    min-block-size: clamp(16rem, 25vw, 19.5rem);
+    padding: 26px;
+    overflow: hidden;
     border-radius: var(--shape-xxl);
-    text-align: center;
+    background-color: var(--container);
+    color: var(--on-container);
+    transition: scale var(--spring-fast-spatial);
   }
 
-  .soon .btn {
-    margin-block-end: 8px;
+  .tile:active {
+    scale: 0.985;
   }
 
-  .soon-title {
-    font: var(--type-title-m);
-    color: var(--md-sys-color-on-surface);
+  .role-primary {
+    --container: var(--md-sys-color-primary-container);
+    --on-container: var(--md-sys-color-on-primary-container);
+    --accent: var(--md-sys-color-primary);
+    --on-accent: var(--md-sys-color-on-primary);
   }
 
-  .soon-text {
-    font: var(--type-body-m);
-    color: var(--md-sys-color-on-surface-variant);
-    max-inline-size: 22ch;
+  .role-secondary {
+    --container: var(--md-sys-color-secondary-container);
+    --on-container: var(--md-sys-color-on-secondary-container);
+    --accent: var(--md-sys-color-secondary);
+    --on-accent: var(--md-sys-color-on-secondary);
+  }
+
+  .role-tertiary {
+    --container: var(--md-sys-color-tertiary-container);
+    --on-container: var(--md-sys-color-on-tertiary-container);
+    --accent: var(--md-sys-color-tertiary);
+    --on-accent: var(--md-sys-color-on-tertiary);
+  }
+
+  .tile .shape-icon {
+    --shape-icon-size: 68px;
+    --shape-bg: var(--accent);
+    --shape-fg: var(--on-accent);
+    margin-block-end: 12px;
+  }
+
+  .tile-kicker {
+    font: var(--type-label-l-em);
+    letter-spacing: var(--track-label-l);
+    opacity: 0.88;
+  }
+
+  .tile-title {
+    font: var(--type-headline-l-em);
+    letter-spacing: var(--track-headline);
+  }
+
+  .tile-detail {
+    align-self: start;
+    font: var(--type-body-l);
+    letter-spacing: var(--track-body-l);
+    max-inline-size: 36ch;
+    opacity: 0.94;
+  }
+
+  .tile-detail strong {
+    font-weight: 650;
+  }
+
+  .tile-list {
+    display: grid;
+    gap: 4px;
+  }
+
+  .tile-list span::before {
+    content: '· ';
+    opacity: 0.6;
+  }
+
+  .tile-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-start: 12px;
+    font: var(--type-label-l);
+    letter-spacing: var(--track-label-l);
+  }
+
+  .go {
+    display: grid;
+    place-items: center;
+    inline-size: 52px;
+    block-size: 52px;
+    border-radius: 26px;
+    flex-shrink: 0;
+    background-color: var(--accent);
+    color: var(--on-accent);
+    transition:
+      border-radius var(--spring-fast-spatial),
+      translate var(--spring-fast-spatial);
+  }
+
+  .tile:hover .go {
+    border-radius: var(--shape-l);
+    translate: 4px 0;
+  }
+
+  .tile:active .go {
+    border-radius: var(--shape-m);
   }
 </style>

@@ -1,52 +1,100 @@
 ---
 import Avatar from './Avatar.astro';
+import BrandIcon, { type BrandIconName } from './BrandIcon.astro';
 import Icon from './Icon.astro';
 import SearchDialog from './SearchDialog.astro';
 import { site } from '../lib/site';
 import { url, vtName } from '../lib/url';
 
 /**
- * Brand, the current device as a chip, and search. Rendered on its own in
- * custom pages and inside Starlight's fixed header on docs pages.
+ * Brand, breadcrumb trail chips, and search. Rendered on its own in custom
+ * pages and inside Starlight's fixed header on docs pages.
  */
-interface Props {
-  device?: { id: string; name: string; codename: string };
+export interface TrailItem {
+  label: string;
+  sub?: string;
+  href?: string;
+  icon?: string;
+  brandIcon?: BrandIconName;
+  /** Render as the featured M3 chip with icon box (like the device chip). */
+  chip?: boolean;
+  transitionName?: string;
 }
 
-const { device } = Astro.props;
+interface Props {
+  device?: { id: string; name: string; codename: string };
+  trail?: TrailItem[];
+}
+
+const { device, trail: customTrail } = Astro.props;
+
+const trail: TrailItem[] =
+  customTrail ??
+  (device
+    ? [
+        {
+          label: device.name,
+          sub: device.codename,
+          href: `/projects/android/${device.id}/`,
+          icon: 'smartphone',
+          chip: true,
+          transitionName: vtName('device', device.id),
+        },
+      ]
+    : []);
+
+const hasTrail = trail.length > 0;
 ---
 
 <div class="top-bar">
-  <nav class="trail" aria-label="Site">
-    <a
-      class:list={['brand', 'state', { compact: device }]}
-      href={url('/')}
-      aria-label={site.name}
-    >
+  <nav class="trail" aria-label="Breadcrumb">
+    <a class:list={['brand', 'state', { compact: hasTrail }]} href={url('/')} aria-label={site.name}>
       <span class="mark" aria-hidden="true">
         <Avatar />
       </span>
       <span class="name">{site.name}</span>
     </a>
+
     {
-      device && (
-        <>
-          <Icon name="chevron_right" class="sep" />
-          <a
-            class="device state"
-            href={url(`/${device.id}/`)}
-            style={`view-transition-name: ${vtName('device', device.id)}`}
-          >
-            <span class="device-icon">
-              <Icon name="smartphone" />
-            </span>
-            <span class="device-text">
-              <span class="device-name">{device.name}</span>
-              <span class="device-code">{device.codename}</span>
-            </span>
-          </a>
-        </>
-      )
+      trail.map((item, i) => {
+        const isLast = i === trail.length - 1;
+        const isChip = item.chip ?? isLast;
+        const Tag = item.href ? 'a' : 'span';
+        const showOnMobile = isLast || isChip;
+
+        return (
+          <>
+            <Icon name="chevron_right" class:list={['sep', { 'hide-mobile': !showOnMobile }]} />
+            {isChip ? (
+              <Tag
+                class:list={['crumb-chip', { state: Boolean(item.href) }]}
+                href={item.href ? url(item.href) : undefined}
+                aria-current={isLast && !item.href ? 'page' : undefined}
+                style={item.transitionName ? `view-transition-name: ${item.transitionName}` : undefined}
+              >
+                {(item.icon || item.brandIcon) && (
+                  <span class="chip-icon" aria-hidden="true">
+                    {item.brandIcon ? <BrandIcon name={item.brandIcon} /> : <Icon name={item.icon!} fill />}
+                  </span>
+                )}
+                <span class="chip-text">
+                  <span class="chip-name">{item.label}</span>
+                  {item.sub && <span class="chip-sub">{item.sub}</span>}
+                </span>
+              </Tag>
+            ) : (
+              <Tag
+                class:list={['crumb-link', { state: Boolean(item.href), 'hide-mobile': !showOnMobile }]}
+                href={item.href ? url(item.href) : undefined}
+                aria-current={isLast ? 'page' : undefined}
+                style={item.transitionName ? `view-transition-name: ${item.transitionName}` : undefined}
+              >
+                {item.label}
+              </Tag>
+            )}
+          </>
+        );
+      })
     }
   </nav>
   <SearchDialog />
@@ -75,8 +123,7 @@ const { device } = Astro.props;
     gap: 12px;
     padding: 4px 14px 4px 4px;
     border-radius: var(--shape-full);
-    font: var(--type-title-l);
-    font-weight: 450;
+    font: var(--type-title-l-em);
     color: var(--md-sys-color-on-surface);
     flex-shrink: 0;
   }
@@ -105,57 +152,138 @@ const { device } = Astro.props;
   }
 
   .sep {
-    color: var(--md-sys-color-on-surface-variant);
+    color: var(--md-sys-color-outline);
+    flex-shrink: 0;
   }
 
-  .device {
-    view-transition-class: morph;
-    display: flex;
+  .crumb-link {
+    view-transition-class: morph crumb;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: var(--shape-full);
+    font: var(--type-label-l-em);
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition:
+      color var(--spring-default-effects),
+      background-color var(--spring-default-effects),
+      scale var(--spring-fast-spatial);
+  }
+
+  a.crumb-link:hover {
+    color: var(--md-sys-color-on-surface);
+  }
+
+  a.crumb-link:active {
+    scale: 0.95;
+  }
+
+  .crumb-chip {
+    view-transition-class: morph crumb;
+    display: inline-flex;
     align-items: center;
     gap: 12px;
     min-inline-size: 0;
     padding: 6px 16px 6px 6px;
     border-radius: var(--shape-l-plus);
     background-color: var(--md-sys-color-surface-container-high);
-    transition: border-radius var(--spring-fast-spatial);
+    color: var(--md-sys-color-on-surface);
+    transition:
+      background-color var(--spring-default-effects),
+      scale var(--spring-fast-spatial);
   }
 
-  .device:active {
-    border-radius: var(--shape-m);
+  .crumb-chip:not(:has(.chip-icon)) {
+    padding: 8px 16px;
   }
 
-  .device-icon {
+  a.crumb-chip:hover {
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  a.crumb-chip:active {
+    scale: 0.96;
+  }
+
+  .chip-icon {
     display: grid;
     place-items: center;
-    inline-size: 40px;
-    block-size: 40px;
+    inline-size: 38px;
+    block-size: 38px;
     border-radius: var(--shape-m);
     background-color: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-secondary-container);
+    --icon-size: 20px;
     flex-shrink: 0;
+    transition:
+      border-radius var(--spring-fast-spatial),
+      rotate var(--spring-fast-spatial);
   }
 
-  .device-text {
+  a.crumb-chip:hover .chip-icon {
+    border-radius: 19px;
+    rotate: -6deg;
+  }
+
+  .chip-text {
     display: grid;
     min-inline-size: 0;
   }
 
-  .device-name {
-    font: var(--type-label-l);
+  .chip-name {
+    font: var(--type-label-l-em);
     color: var(--md-sys-color-on-surface);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .device-code {
+  .chip-sub {
     font: var(--type-label-s);
     color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  @media (max-width: 34rem) {
-    .compact .name,
-    .compact + :global(.sep) {
+  @media (max-width: 42rem) {
+    .top-bar {
+      gap: 8px;
+    }
+
+    .trail {
+      overflow: hidden;
+    }
+
+    .mark {
+      inline-size: 38px;
+      block-size: 38px;
+    }
+
+    .crumb-chip {
+      gap: 8px;
+      padding: 4px 12px 4px 4px;
+      border-radius: var(--shape-l);
+    }
+
+    .crumb-chip:not(:has(.chip-icon)) {
+      padding: 6px 12px;
+    }
+
+    .chip-icon {
+      inline-size: 32px;
+      block-size: 32px;
+      border-radius: var(--shape-s);
+      --icon-size: 18px;
+    }
+
+    .hide-mobile {
+      display: none;
+    }
+
+    .compact .name {
       display: none;
     }
 

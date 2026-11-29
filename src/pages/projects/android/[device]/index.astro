@@ -1,11 +1,11 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import CategoryCard from '../../components/CategoryCard.astro';
-import OtherFilesPill from '../../components/OtherFilesPill.astro';
-import SpecStrip from '../../components/SpecStrip.astro';
-import { categoryIds } from '../../lib/categories';
-import { getBuilds, getDevices, type Device } from '../../lib/data';
+import Base from '../../../../layouts/Base.astro';
+import CategoryCard from '../../../../components/CategoryCard.astro';
+import OtherFilesPill from '../../../../components/OtherFilesPill.astro';
+import SpecStrip from '../../../../components/SpecStrip.astro';
+import { categoryIds } from '../../../../lib/categories';
+import { getBuilds, getDevices, type Device } from '../../../../lib/data';
+import { vtName } from '../../../../lib/url';
 
 export async function getStaticPaths() {
   const devices = await getDevices();
@@ -19,24 +19,32 @@ interface Props {
 const { device } = Astro.props;
 const { name, codename, brand, model, tagline } = device.data;
 const builds = await getBuilds(device.id);
-const chip = { id: device.id, name, codename };
 ---
 
 <Base
   title={name}
   description={`${brand} ${name} (${model}) downloads: LineageOS, custom kernels and recoveries.`}
-  device={chip}
+  trail={[
+    { label: 'Projects', href: '/projects/', transitionName: 'section-projects' },
+    { label: 'Android', href: '/projects/android/', transitionName: 'section-android' },
+    {
+      label: name,
+      sub: codename,
+      icon: 'smartphone',
+      chip: true,
+      transitionName: vtName('device', device.id),
+    },
+  ]}
   searchTitle={`${brand} ${name} (${codename})`}
 >
   <section class="page intro">
-    <Breadcrumbs items={[{ label: 'Devices', href: '/' }, { label: name }]} />
     <h1 class="display">{name}</h1>
-    <p class="lede">Choose what you want to download.</p>
+    <p class="lede">Pick what you're flashing.</p>
     <p class="note">{tagline}</p>
   </section>
 
   <section class="page stack" aria-label="Downloads">
-    <ul class="cards">
+    <ul class="push-grid push-stretch" style="--push-basis: 17rem; --push-gap: 20px">
       {
         categoryIds.map((category, i) => {
           const source = device.data.categories[category];
@@ -83,18 +91,5 @@ const chip = { id: device.id, name, codename };
   .stack {
     display: grid;
     gap: 24px;
-  }
-
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: 24px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .cards > li {
-    display: grid;
   }
 </style>

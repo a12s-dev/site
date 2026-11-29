@@ -1,0 +1,144 @@
+---
+import Icon from './Icon.astro';
+import { morphStyle, type ShapeName } from '../lib/shapes';
+
+/**
+ * Clickable card that opens a rich M3 Expressive modal popup (<dialog>).
+ * Keeps stable rounded corners (no corner bounce/unrounding), spins its
+ * Material shape on hover/focus and while open, and renders full details +
+ * personality inside the popup.
+ */
+interface Props {
+  id: string;
+  title: string;
+  summary: string;
+  icon: string;
+  shape?: ShapeName;
+  kicker?: string;
+  /** Short playful aside shown inside the popup for personality. */
+  note?: string;
+  pills?: (string | null | undefined)[];
+  role?: 'primary' | 'secondary' | 'tertiary';
+  headingLevel?: 2 | 3;
+  index?: number;
+}
+
+const {
+  id,
+  title,
+  summary,
+  icon,
+  shape = 'Cookie9Sided',
+  kicker,
+  note,
+  pills = [],
+  role = 'primary',
+  headingLevel = 3,
+  index = 0,
+} = Astro.props;
+
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+const shownPills = pills.filter((pill): pill is string => Boolean(pill));
+const morphTo: ShapeName = shape === 'Sunny' ? 'Cookie12Sided' : 'Sunny';
+const dialogId = `${id}-dialog`;
+const titleId = `${id}-dialog-title`;
+---
+
+<article class:list={['xcard', `role-${role}`, 'morph-host']}>
+  <button
+    type="button"
+    class="xcard-trigger state"
+    aria-haspopup="dialog"
+    aria-controls={dialogId}
+    data-dialog-open={dialogId}
+  >
+    <span class="xcard-top">
+      <span class="shape-icon" style={`${morphStyle(shape, morphTo)}; --i: ${index}`} aria-hidden="true">
+        <Icon name={icon} fill />
+      </span>
+      <span class="xcard-open-cue" aria-hidden="true">
+        <Icon name="arrow_outward" />
+      </span>
+    </span>
+
+    <span class="xcard-titles">
+      {kicker && <span class="xcard-kicker">{kicker}</span>}
+      <Heading class="xcard-title">{title}</Heading>
+      <span class="xcard-summary">{summary}</span>
+    </span>
+
+    {
+      shownPills.length > 0 && (
+        <span class="xcard-pills">
+          {shownPills.map((pill) => (
+            <span class="xcard-pill">{pill}</span>
+          ))}
+        </span>
+      )
+    }
+  </button>
+
+  <dialog class:list={['xcard-dialog', `role-${role}`]} id={dialogId} aria-labelledby={titleId} data-card-dialog>
+    <header class="xdialog-head morph-host">
+      <span
+        class="xdialog-decor-a morph"
+        style={`${morphStyle(shape, morphTo)}; --spin: 26s`}
+        aria-hidden="true"></span>
+      <span
+        class="xdialog-decor-b morph"
+        style={`${morphStyle('Clover4Leaf', 'Cookie12Sided')}; --spin: 34s; --i: 2`}
+        aria-hidden="true"></span>
+
+      <div class="xdialog-head-top">
+        <span class="shape-icon" style={`${morphStyle(shape, morphTo)}; --spin: 12s`} aria-hidden="true">
+          <Icon name={icon} fill />
+        </span>
+        <form method="dialog">
+          <button class="btn btn-icon xdialog-close" type="submit" value="close" aria-label={`Close ${title}`}>
+            <Icon name="close" />
+          </button>
+        </form>
+      </div>
+
+      <div class="xdialog-titles">
+        {kicker && <p class="xdialog-kicker">{kicker}</p>}
+        <h2 id={titleId} class="xdialog-title">{title}</h2>
+        <p class="xdialog-summary">{summary}</p>
+      </div>
+    </header>
+
+    <div class="xdialog-body">
+      <slot />
+      {
+        note && (
+          <p class="xdialog-note">
+            <Icon name="bolt" fill />
+            <span>{note}</span>
+          </p>
+        )
+      }
+    </div>
+  </dialog>
+</article>
+
+<script>
+  if (!(window as Window & { __vfCardDialogBound?: boolean }).__vfCardDialogBound) {
+    (window as Window & { __vfCardDialogBound?: boolean }).__vfCardDialogBound = true;
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      const trigger = target?.closest<HTMLButtonElement>('[data-dialog-open]');
+      if (trigger) {
+        const dialog = document.getElementById(trigger.dataset.dialogOpen!) as HTMLDialogElement | null;
+        if (dialog && !dialog.open) dialog.showModal();
+        return;
+      }
+
+      // Clicking the backdrop outside the dialog content closes it cleanly.
+      const dialog = target?.closest<HTMLDialogElement>('dialog[data-card-dialog]');
+      if (dialog && event.target === dialog) {
+        dialog.close();
+      }
+    });
+  }
+</script>
