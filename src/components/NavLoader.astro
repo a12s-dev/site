@@ -12,6 +12,9 @@ import LoadingIndicator from './LoadingIndicator.astro';
 </div>
 
 <script>
+  import { initRipples } from '../scripts/ripple';
+  initRipples();
+
   const loader = document.querySelector<HTMLElement>('[data-nav-loader]');
   let timer = 0;
 

@@ -2,31 +2,42 @@
 import Icon from './Icon.astro';
 
 /**
- * Cycles the motion preference between Auto, Full and Lite. The choice is
- * kept in localStorage and read before paint by SharedHead.astro.
+ * Cycles the M3 motion scheme between Auto, Expressive, Standard, and Lite.
+ * Persisted in localStorage and applied before paint by SharedHead.astro.
  */
 ---
 
-<button class="btn btn-outlined square motion-toggle" type="button" data-motion-toggle>
+<button class="btn btn-outlined motion-toggle" type="button" data-motion-toggle>
   <Icon name="motion_photos_auto" data-motion-icon />
   <span>Motion: <span data-motion-label>Auto</span></span>
 </button>
 
 <script>
   const root = document.documentElement;
-  const order = ['auto', 'full', 'lite'] as const;
+  const order = ['auto', 'expressive', 'standard', 'lite'] as const;
   type Pref = (typeof order)[number];
-  const labels: Record<Pref, string> = { auto: 'Auto', full: 'Full', lite: 'Lite' };
-  const icons: Record<Pref, string> = { auto: 'motion_photos_auto', full: 'animation', lite: 'motion_photos_off' };
+  const labels: Record<Pref, string> = {
+    auto: 'Auto',
+    expressive: 'Expressive',
+    standard: 'Standard',
+    lite: 'Lite',
+  };
+  const icons: Record<Pref, string> = {
+    auto: 'motion_photos_auto',
+    expressive: 'animation',
+    standard: 'bolt',
+    lite: 'motion_photos_off',
+  };
 
   const current = (): Pref => {
-    const pref = root.dataset.motionPref as Pref | undefined;
+    const raw = root.dataset.motionPref;
+    const pref = (raw === 'full' ? 'expressive' : raw) as Pref | undefined;
     return pref && order.includes(pref) ? pref : 'auto';
   };
 
   function apply(pref: Pref) {
     root.dataset.motionPref = pref;
-    root.dataset.motion = pref === 'auto' ? (root.dataset.motionAuto ?? 'full') : pref;
+    root.dataset.motion = pref === 'auto' ? (root.dataset.motionAuto ?? 'expressive') : pref;
     try {
       if (pref === 'auto') localStorage.removeItem('motion');
       else localStorage.setItem('motion', pref);
@@ -34,10 +45,12 @@ import Icon from './Icon.astro';
       // Private browsing can block storage, the choice then lasts for this page.
     }
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]')) {
-      const mode = root.dataset.motion === 'lite' ? 'reduced' : 'full';
+      const mode = root.dataset.motion ?? 'expressive';
+      button.dataset.scheme = pref;
+      button.classList.toggle('square', pref !== 'auto');
       button.querySelector('[data-motion-label]')!.textContent = labels[pref];
       button.querySelector('[data-motion-icon]')!.textContent = icons[pref];
-      button.title = pref === 'auto' ? `Picked for this device: ${mode} motion` : '';
+      button.title = pref === 'auto' ? `Picked for this device: ${mode} motion` : `M3 ${labels[pref]} motion scheme`;
     }
   }
 
@@ -51,7 +64,7 @@ import Icon from './Icon.astro';
 
   // On auto, watch the first second of frames once per visit. A device that
   // cannot keep up gets lite motion from then on.
-  if (current() === 'auto' && root.dataset.motionAuto === 'full') {
+  if (current() === 'auto' && root.dataset.motionAuto === 'expressive') {
     let stored: string | null = null;
     try {
       stored = sessionStorage.getItem('motion-probe');
