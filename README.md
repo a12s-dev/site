@@ -1,6 +1,6 @@
 # Varifocal
 
-Source for [themiddlezone.github.io/Help-me-out](https://themiddlezone.github.io/Help-me-out/), the download and help
+Source for [themiddlezone.github.io/o](https://themiddlezone.github.io/o/), the download and help
 site for Varifocal's custom ROMs, recoveries and kernels. Right now that means LineageOS 23.2 and the SukiSU kernel for
 the Exynos Galaxy A12 (SM-A127F, `a12s`).
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-The dev server prints a local URL ending in `/Help-me-out/`. Builds are pulled from the GitHub API, which allows 60
+The dev server prints a local URL ending in `/o/`. Builds are pulled from the GitHub API, which allows 60
 anonymous requests an hour. If you hit that, pass a token:
 
 ```sh
