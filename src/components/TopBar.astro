@@ -1,4 +1,5 @@
 ---
+import Avatar from './Avatar.astro';
 import Icon from './Icon.astro';
 import SearchDialog from './SearchDialog.astro';
 import { site } from '../lib/site';
@@ -17,8 +18,14 @@ const { device } = Astro.props;
 
 <div class="top-bar">
   <nav class="trail" aria-label="Site">
-    <a class:list={['brand', 'state', { compact: device }]} href={url('/')}>
-      <span class="mark" aria-hidden="true">V</span>
+    <a
+      class:list={['brand', 'state', { compact: device }]}
+      href={url('/')}
+      aria-label={site.name}
+    >
+      <span class="mark" aria-hidden="true">
+        <Avatar />
+      </span>
       <span class="name">{site.name}</span>
     </a>
     {
@@ -75,16 +82,12 @@ const { device } = Astro.props;
   }
 
   .mark {
-    display: grid;
-    place-items: center;
+    display: block;
     inline-size: 44px;
     block-size: 44px;
     border-radius: var(--shape-m);
+    overflow: hidden;
     background-color: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
-    font-size: 22px;
-    font-weight: 600;
-    font-variation-settings: 'ROND' 100;
     transition:
       border-radius var(--spring-fast-spatial),
       rotate var(--spring-fast-spatial);
