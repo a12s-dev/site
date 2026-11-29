@@ -4,44 +4,44 @@
 import Icon from './Icon.astro';
 
 /**
- * Cycles the M3 motion scheme between Auto, Expressive, Standard, and Lite.
- * Persisted in localStorage and applied before paint by SharedHead.astro.
+ * Cycles the M3 motion scheme between Expressive (default), Standard, Lite,
+ * and Auto. Persisted in localStorage and applied before paint by SharedHead.
  */
 ---
 
-<button class="btn btn-outlined motion-toggle" type="button" data-motion-toggle>
-  <Icon name="motion_photos_auto" data-motion-icon />
-  <span>Motion: <span data-motion-label>Auto</span></span>
+<button class="btn btn-outlined square motion-toggle" type="button" data-motion-toggle>
+  <Icon name="animation" data-motion-icon />
+  <span>Motion: <span data-motion-label>Expressive</span></span>
 </button>
 
 <script>
   const root = document.documentElement;
-  const order = ['auto', 'expressive', 'standard', 'lite'] as const;
+  const order = ['expressive', 'standard', 'lite', 'auto'] as const;
   type Pref = (typeof order)[number];
   const labels: Record<Pref, string> = {
-    auto: 'Auto',
     expressive: 'Expressive',
     standard: 'Standard',
     lite: 'Lite',
+    auto: 'Auto',
   };
   const icons: Record<Pref, string> = {
-    auto: 'motion_photos_auto',
     expressive: 'animation',
     standard: 'bolt',
     lite: 'motion_photos_off',
+    auto: 'motion_photos_auto',
   };
 
   const current = (): Pref => {
     const raw = root.dataset.motionPref;
     const pref = (raw === 'full' ? 'expressive' : raw) as Pref | undefined;
-    return pref && order.includes(pref) ? pref : 'auto';
+    return pref && order.includes(pref) ? pref : 'expressive';
   };
 
   function apply(pref: Pref) {
     root.dataset.motionPref = pref;
     root.dataset.motion = pref === 'auto' ? (root.dataset.motionAuto ?? 'expressive') : pref;
     try {
-      if (pref === 'auto') localStorage.removeItem('motion');
+      if (pref === 'expressive') localStorage.removeItem('motion');
       else localStorage.setItem('motion', pref);
     } catch {
       // Private browsing can block storage, the choice then lasts for this page.
@@ -64,8 +64,7 @@ import Icon from './Icon.astro';
     }),
   );
 
-  // On auto, watch the first second of frames once per visit. A device that
-  // cannot keep up gets lite motion from then on.
+  // When explicitly set to Auto, probe frame timing once per visit.
   if (current() === 'auto' && root.dataset.motionAuto === 'expressive') {
     let stored: string | null = null;
     try {

@@ -3,9 +3,9 @@
 // Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 /**
  * The footer wordmark. Expands dramatically as it scrolls into view while
- * each letter morphs across font styles (monospace -> italic serif ->
- * condensed sans -> expressive Google Sans Flex mix), and still springs on
- * hover.
+ * each letter morphs across font styles. Once fully expanded in view,
+ * individual letters keep glitching through contrasting fonts and snapping
+ * back as if trying to calibrate themselves, while hover still springs.
  */
 
 // [letter, size, weight, width, roundness] at rest, then the hover mix.
@@ -22,13 +22,14 @@ const letters: [string, number, number, number, number, number, number, number][
 ];
 ---
 
-<div class="wordmark-stage">
+<div class="wordmark-stage" data-wordmark-stage>
   <p class="wordmark" aria-label="Varifocal">
     {
       letters.map(([char, size, wght, wdth, rond, hWght, hWdth, hRond], i) => (
         <span
           class="letter"
           aria-hidden="true"
+          data-wordmark-letter
           style={`--i: ${i}; --size: ${size}; --wght: ${wght}; --wdth: ${wdth}%; --rond: ${rond}; --h-wght: ${hWght}; --h-wdth: ${hWdth}%; --h-rond: ${hRond}`}
         >
           {char}
@@ -37,6 +38,116 @@ const letters: [string, number, number, number, number, number, number, number][
     }
   </p>
 </div>
+
+<script>
+  const stages = document.querySelectorAll<HTMLElement>('[data-wordmark-stage]');
+
+  for (const stage of stages) {
+    const glyphs = [...stage.querySelectorAll<HTMLElement>('[data-wordmark-letter]')];
+    if (!glyphs.length) continue;
+
+    const styles = ['1', '2', '3', '4', '5', '6'];
+    const timers = new WeakMap<HTMLElement, number[]>();
+    let visible = false;
+    let loopId = 0;
+
+    const clearGlyph = (el: HTMLElement) => {
+      const list = timers.get(el);
+      if (list) {
+        for (const id of list) clearTimeout(id);
+        timers.delete(el);
+      }
+      delete el.dataset.glitch;
+    };
+
+    const clearAll = () => {
+      clearTimeout(loopId);
+      loopId = 0;
+      for (const el of glyphs) clearGlyph(el);
+    };
+
+    const glitchOne = (el: HTMLElement) => {
+      if (el.matches(':hover') || document.documentElement.dataset.motion === 'lite') return;
+      clearGlyph(el);
+
+      // Flicker through 2-3 contrasting font states, then release so the M3
+      // spring snaps the letter back to its true Google Sans Flex mix.
+      const steps = 2 + Math.floor(Math.random() * 2);
+      const scheduled: number[] = [];
+      let delay = 0;
+      let prev = '';
+
+      for (let s = 0; s < steps; s++) {
+        const choices = styles.filter((code) => code !== prev);
+        const pick = choices[Math.floor(Math.random() * choices.length)]!;
+        prev = pick;
+        const hold = 75 + Math.floor(Math.random() * 95);
+        scheduled.push(
+          window.setTimeout(() => {
+            if (!visible || el.matches(':hover') || document.documentElement.dataset.motion === 'lite') {
+              clearGlyph(el);
+              return;
+            }
+            el.dataset.glitch = pick;
+          }, delay),
+        );
+        delay += hold;
+      }
+
+      scheduled.push(
+        window.setTimeout(() => {
+          delete el.dataset.glitch;
+          timers.delete(el);
+        }, delay),
+      );
+      timers.set(el, scheduled);
+    };
+
+    const tick = () => {
+      if (!visible) return;
+      if (document.documentElement.dataset.motion === 'lite') {
+        clearAll();
+        loopId = window.setTimeout(tick, 900);
+        return;
+      }
+
+      const idx = Math.floor(Math.random() * glyphs.length);
+      glitchOne(glyphs[idx]!);
+
+      // Occasionally ripple to a second letter shortly after.
+      if (Math.random() < 0.35) {
+        const other = (idx + 1 + Math.floor(Math.random() * (glyphs.length - 1))) % glyphs.length;
+        window.setTimeout(() => {
+          if (visible) glitchOne(glyphs[other]!);
+        }, 90 + Math.floor(Math.random() * 120));
+      }
+
+      loopId = window.setTimeout(tick, 280 + Math.floor(Math.random() * 440));
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        const nextVisible = Boolean(entry && entry.isIntersecting && entry.intersectionRatio >= 0.45);
+        if (nextVisible === visible) return;
+        visible = nextVisible;
+        if (visible) {
+          clearTimeout(loopId);
+          loopId = window.setTimeout(tick, 220);
+        } else {
+          clearAll();
+        }
+      },
+      { threshold: [0, 0.45, 0.8] },
+    );
+
+    observer.observe(stage);
+
+    for (const el of glyphs) {
+      el.addEventListener('pointerenter', () => clearGlyph(el));
+    }
+  }
+</script>
 
 <style>
   .wordmark-stage {
@@ -70,14 +181,81 @@ const letters: [string, number, number, number, number, number, number, number][
       font-stretch var(--spring-slow-spatial),
       font-variation-settings var(--spring-slow-spatial),
       translate var(--spring-fast-spatial),
+      transform var(--spring-fast-spatial),
       color var(--spring-default-effects);
   }
 
+  /* Glitchy self-correcting states: quick unstable snap, then M3 spring recovery. */
+  .letter[data-glitch] {
+    transition-duration: 70ms;
+  }
+
+  .letter[data-glitch='1'] {
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-weight: 300;
+    font-stretch: 75%;
+    font-variation-settings: 'ROND' 0;
+    translate: 0 -0.05em;
+    transform: skewX(-7deg);
+    color: #b8b8b8;
+  }
+
+  .letter[data-glitch='2'] {
+    font-family: ui-serif, Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-variation-settings: 'ROND' 0;
+    translate: 0.015em 0.04em;
+    color: #ffffff;
+  }
+
+  .letter[data-glitch='3'] {
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-weight: 220;
+    font-stretch: 28%;
+    font-variation-settings: 'ROND' 0;
+    translate: 0 -0.04em;
+    color: #cfcfcf;
+  }
+
+  .letter[data-glitch='4'] {
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-weight: 1000;
+    font-stretch: 151%;
+    font-variation-settings: 'ROND' 100;
+    translate: 0 0.03em;
+    color: #ffffff;
+  }
+
+  .letter[data-glitch='5'] {
+    font-family: var(--font-mono);
+    font-style: italic;
+    font-weight: 700;
+    font-variation-settings: 'ROND' 0;
+    translate: -0.015em -0.03em;
+    transform: skewX(6deg);
+    color: #d6d6d6;
+  }
+
+  .letter[data-glitch='6'] {
+    font-family: ui-serif, Georgia, 'Times New Roman', serif;
+    font-style: normal;
+    font-weight: 700;
+    translate: 0 0.045em;
+    color: #c2c2c2;
+  }
+
   .letter:hover {
+    font-family: var(--font-sans);
+    font-style: normal;
     font-weight: var(--h-wght);
     font-stretch: var(--h-wdth);
     font-variation-settings: 'ROND' var(--h-rond);
     translate: 0 -0.08em;
+    transform: none;
     color: #ffffff;
   }
 
