@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 export const site = {
   name: 'Varifocal',
   tagline: 'ROMs, kernels, and side projects',
@@ -6,6 +8,9 @@ export const site = {
   author: 'varifocal',
   email: 'varifocall@gmail.com',
   repo: 'https://github.com/themiddlezone/Help-me-out',
+  sourceUrl: 'https://github.com/varifocal/varifocal',
+  license: 'GNU AGPLv3',
+  licenseUrl: 'https://github.com/varifocal/varifocal/blob/main/LICENSE',
   org: 'https://github.com/a12s-dev',
 };
 

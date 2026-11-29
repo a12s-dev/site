@@ -1,4 +1,6 @@
 ---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import BrandIcon from './BrandIcon.astro';
 import FooterBackdrop from './FooterBackdrop.astro';
 import Icon from './Icon.astro';
@@ -62,7 +64,15 @@ const handles: Record<string, string> = {
     </div>
 
     <div class="bottom">
-      <p>Flash at your own risk. Not affiliated with Samsung, Google or LineageOS.</p>
+      <div class="legal">
+        <p>Flash at your own risk. Not affiliated with Samsung, Google or LineageOS.</p>
+        <p class="license">
+          Licensed under{' '}
+          <a href={site.licenseUrl} rel="license noopener">{site.license}</a>
+          {' · '}
+          <a href={site.sourceUrl} rel="noopener">Source code</a>
+        </p>
+      </div>
       <MotionToggle />
     </div>
   </div>
@@ -187,9 +197,28 @@ const handles: Record<string, string> = {
     border-block-start: 1px solid rgb(255 255 255 / 0.14);
   }
 
+  .legal {
+    display: grid;
+    gap: 4px;
+  }
+
   .bottom p {
     font: var(--type-body-s);
     color: #a8a8a8;
+  }
+
+  .license a {
+    display: inline;
+    padding: 0;
+    font: inherit;
+    color: #d8d8d8;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .license a:hover {
+    color: #ffffff;
+    translate: none;
   }
 
   .site-footer :global(.motion-toggle) {

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import type { ShapeName } from './shapes';
 
 export type ProjectOrg = 'a12s-dev' | 'themiddlezone' | 'varifocal';

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 # Rebuilds the self-hosted font files in src/assets/fonts. They live under src
 # rather than public so Vite fingerprints them and applies the Pages base path.
 #

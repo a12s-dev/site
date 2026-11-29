@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 /** Prefix a site path with the deploy base, e.g. "/docs/" to "/o/docs/". */

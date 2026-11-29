@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+ * Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+ */
+
 /*
  * Starlight theme. Maps Starlight's --sl-* custom properties onto the
  * Material roles from tokens.css and elevates Starlight's chrome, drawer,
