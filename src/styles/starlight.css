@@ -1,7 +1,8 @@
 /*
  * Starlight theme. Maps Starlight's --sl-* custom properties onto the
- * Material roles from tokens.css and restyles the few docs pieces whose
- * shape does not come from tokens (sidebar, pagination, asides).
+ * Material roles from tokens.css and elevates Starlight's chrome, drawer,
+ * mobile ToC, cards, steps, asides, and typography so docs feel alive and
+ * cohesive with the rest of the site.
  *
  * Rules here are unlayered, so they win over Starlight's layered defaults
  * without needing extra specificity.
@@ -65,19 +66,23 @@
   --sl-nav-height: var(--top-bar-height);
   --sl-nav-pad-y: 0px;
   --sl-nav-pad-x: 1rem;
-  --sl-menu-button-size: 3.5rem;
+  --sl-nav-gap: 0.5rem;
+  --sl-menu-button-size: 2.75rem;
   --sl-sidebar-width: 18rem;
   --sl-sidebar-pad-x: 1rem;
-  --sl-content-width: 46rem;
+  --sl-content-width: 48rem;
+  --sl-content-pad-x: clamp(1rem, 3.5vw, 1.75rem);
 }
 
 @media (min-width: 50rem) {
   :root {
     --sl-nav-pad-x: 1.5rem;
+    --sl-menu-button-size: 3.25rem;
   }
 }
 
-/* The header lifts onto a container colour once content scrolls under it. */
+/* Header scroll lift ------------------------------------------------------- */
+
 @supports (animation-timeline: scroll()) {
   .page > .header {
     /* Longhands on purpose: the minifier folds a shorthand plus timeline into one invalid declaration. */
@@ -95,12 +100,8 @@
   }
 }
 
-/* Leave room for the floating toolbar under the last bit of content. */
-.sidebar-content {
-  padding-block-end: calc(var(--toolbar-height) + 2rem);
-}
+/* Mobile menu button & animated drawer popover ----------------------------- */
 
-/* Mobile menu button, as a tonal icon button. */
 .sl-menu-button {
   top: calc((var(--sl-nav-height) - var(--sl-menu-button-size)) / 2);
   align-items: center;
@@ -108,12 +109,26 @@
   background-color: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface-variant);
   box-shadow: none;
-  transition: border-radius var(--spring-fast-spatial), background-color var(--spring-default-effects);
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects),
+    scale var(--spring-fast-spatial);
+}
+
+.sl-menu-button:hover {
+  background-color: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+}
+
+.sl-menu-button:active {
+  scale: 0.9;
 }
 
 .sl-menu-button svg {
-  inline-size: 24px;
-  block-size: 24px;
+  inline-size: 22px;
+  block-size: 22px;
+  transition: rotate var(--spring-fast-spatial);
 }
 
 .sl-menu-button:has(~ :popover-open) {
@@ -122,7 +137,73 @@
   color: var(--md-sys-color-on-secondary-container);
 }
 
+.sl-menu-button:has(~ :popover-open) svg {
+  rotate: 90deg;
+}
+
+@media (max-width: 49.999rem) {
+  #starlight__sidebar.sidebar-pane {
+    inline-size: min(21rem, 88vw);
+    border-radius: 0 var(--shape-xl) var(--shape-xl) 0;
+    background-color: var(--md-sys-color-surface-container-low);
+    box-shadow: var(--elevation-4);
+    opacity: 0;
+    translate: -24px 0;
+    transition:
+      opacity var(--spring-default-effects),
+      translate var(--spring-default-spatial),
+      display var(--duration-default-effects) allow-discrete,
+      overlay var(--duration-default-effects) allow-discrete;
+  }
+
+  #starlight__sidebar.sidebar-pane:popover-open {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    #starlight__sidebar.sidebar-pane:popover-open {
+      opacity: 0;
+      translate: -24px 0;
+    }
+  }
+
+  #starlight__sidebar.sidebar-pane::backdrop {
+    background-color: rgb(0 0 0 / 0);
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
+    transition:
+      background-color var(--spring-default-effects),
+      backdrop-filter var(--spring-default-effects),
+      display var(--duration-default-effects) allow-discrete,
+      overlay var(--duration-default-effects) allow-discrete;
+  }
+
+  #starlight__sidebar.sidebar-pane:popover-open::backdrop {
+    background-color: rgb(0 0 0 / 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  @starting-style {
+    #starlight__sidebar.sidebar-pane:popover-open::backdrop {
+      background-color: rgb(0 0 0 / 0);
+      -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px);
+    }
+  }
+
+  :root[data-motion='lite'] #starlight__sidebar.sidebar-pane,
+  :root[data-motion='lite'] #starlight__sidebar.sidebar-pane::backdrop {
+    transition: none;
+  }
+}
+
 /* Sidebar ------------------------------------------------------------------ */
+
+.sidebar-content {
+  padding-block-end: calc(var(--toolbar-height) + 2.5rem);
+}
 
 .sidebar-content ul ul li {
   border-inline-start: 0;
@@ -131,40 +212,59 @@
 }
 
 .sidebar-content summary {
-  padding-block: 0.5rem;
+  padding: 0.5rem 0.75rem;
   border-radius: var(--shape-full);
+  transition: background-color var(--spring-default-effects);
+}
+
+.sidebar-content summary:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
 }
 
 .sidebar-content summary .large {
-  font: var(--type-title-s);
+  font: var(--type-title-s-em);
+  letter-spacing: var(--track-title-s);
   color: var(--md-sys-color-on-surface);
+}
+
+.sidebar-content summary .caret {
+  color: var(--md-sys-color-outline);
+  transition:
+    transform var(--spring-fast-spatial),
+    color var(--spring-default-effects);
+}
+
+.sidebar-content summary:hover .caret {
+  color: var(--md-sys-color-primary);
 }
 
 .sidebar-content a {
   position: relative;
   isolation: isolate;
-  padding: 0.5rem 1rem;
+  padding: 0.55rem 1rem;
   border-radius: var(--shape-full);
   font: var(--type-label-l);
-  font-weight: 500;
+  letter-spacing: var(--track-label-l);
   color: var(--md-sys-color-on-surface-variant);
   transition:
     background-color var(--spring-default-effects),
     color var(--spring-default-effects),
-    border-radius var(--spring-fast-spatial);
+    translate var(--spring-fast-spatial),
+    scale var(--spring-fast-spatial);
 }
 
 .sidebar-content a.large {
-  font: var(--type-title-s);
+  font: var(--type-title-s-em);
 }
 
 .sidebar-content a:hover {
   background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
   color: var(--md-sys-color-on-surface);
+  translate: 3px 0;
 }
 
 .sidebar-content a:active {
-  border-radius: var(--shape-m);
+  scale: 0.97;
 }
 
 .sidebar-content a[aria-current='page'],
@@ -172,62 +272,102 @@
 .sidebar-content a[aria-current='page']:focus {
   background-color: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
-  font-weight: 700;
+  font: var(--type-label-l-em);
+  translate: 0;
 }
 
 .sidebar-content ul li + li {
-  margin-block-start: 2px;
+  margin-block-start: 3px;
 }
 
-/* Content ------------------------------------------------------------------ */
+/* Content layout & staggered entrance -------------------------------------- */
 
-h1#_top {
-  font: var(--type-display-s);
-  font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
-  font-weight: 680;
-  letter-spacing: -0.015em;
-  color: var(--md-sys-color-on-surface);
+.content-panel {
+  padding-block: 1rem 1.25rem;
+}
+
+.content-panel + .content-panel {
+  border-top: 0;
+  padding-block-start: 0.5rem;
+}
+
+.content-panel + .content-panel .sl-markdown-content > :nth-child(1),
+.content-panel + .content-panel .sl-markdown-content > :nth-child(2),
+.content-panel + .content-panel .sl-markdown-content > :nth-child(3),
+.content-panel + .content-panel .sl-markdown-content > :nth-child(4),
+.content-panel + .content-panel .sl-markdown-content > :nth-child(5),
+.content-panel + .content-panel .sl-markdown-content > :nth-child(6) {
+  animation:
+    vf-rise var(--spring-default-spatial) both,
+    vf-fade var(--spring-default-effects) both;
+}
+
+.content-panel + .content-panel .sl-markdown-content > :nth-child(1) { animation-delay: 40ms; }
+.content-panel + .content-panel .sl-markdown-content > :nth-child(2) { animation-delay: 80ms; }
+.content-panel + .content-panel .sl-markdown-content > :nth-child(3) { animation-delay: 120ms; }
+.content-panel + .content-panel .sl-markdown-content > :nth-child(4) { animation-delay: 160ms; }
+.content-panel + .content-panel .sl-markdown-content > :nth-child(5) { animation-delay: 200ms; }
+.content-panel + .content-panel .sl-markdown-content > :nth-child(6) { animation-delay: 240ms; }
+
+:root[data-motion='lite'] .content-panel + .content-panel .sl-markdown-content > * {
+  animation: none;
 }
 
 .sl-markdown-content :is(h2, h3, h4, h5) {
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 660;
+  letter-spacing: -0.012em;
+  color: var(--md-sys-color-on-surface);
 }
 
 .sl-markdown-content a:not(:where(.not-content *)) {
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
+  transition: color var(--spring-default-effects);
 }
 
 .sl-markdown-content a:not(:where(.not-content *)):hover {
   text-decoration-thickness: 2px;
+  color: var(--md-sys-color-primary-fixed);
 }
 
 .sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
   border-radius: var(--shape-xs);
-  padding: 0.1em 0.35em;
+  padding: 0.12em 0.42em;
+  color: var(--md-sys-color-on-surface);
 }
 
 .sl-markdown-content :is(table):not(:where(.not-content *)) {
-  border-radius: var(--shape-l);
+  display: block;
+  overflow-x: auto;
+  max-inline-size: 100%;
+  border-radius: var(--shape-xl);
   background-color: var(--md-sys-color-surface-container-low);
-  overflow: hidden;
 }
 
 .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
   border-bottom-color: var(--md-sys-color-outline-variant);
+  padding: 0.75rem 1rem;
 }
+
+/* Asides ------------------------------------------------------------------- */
 
 .starlight-aside {
   border: 0;
-  border-radius: var(--shape-l);
-  padding: 1rem 1.25rem;
+  border-radius: var(--shape-xl);
+  padding: 1.15rem 1.35rem;
   background-color: var(--sl-color-asides-border);
   color: var(--sl-color-asides-text-accent);
+  transition: scale var(--spring-fast-spatial);
+}
+
+.starlight-aside__title {
+  font: var(--type-title-m-em);
+  letter-spacing: var(--track-title-m);
 }
 
 .starlight-aside .starlight-aside__content {
   color: inherit;
+  opacity: 0.94;
 }
 
 .starlight-aside--note {
@@ -246,7 +386,7 @@ h1#_top {
 }
 
 .starlight-aside--danger {
-  --sl-color-asides-border: var(--md-sys-color-error-container);
+  --sl-color-asides-border: color-mix(in srgb, var(--md-sys-color-error-container) 58%, var(--md-sys-color-surface));
   --sl-color-asides-text-accent: var(--md-sys-color-on-error-container);
 }
 
@@ -254,53 +394,278 @@ h1#_top {
   color: inherit;
 }
 
-/* Steps from @astrojs/starlight/components */
+/* Steps from @astrojs/starlight/components --------------------------------- */
+
+.sl-steps > li {
+  padding-inline-start: clamp(2.5rem, 6vw, 3.25rem);
+}
+
 .sl-steps > li::before {
   background-color: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
   border: 0;
   font-weight: 700;
+  transition:
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects),
+    scale var(--spring-fast-spatial);
+}
+
+.sl-steps > li:hover::before {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  scale: 1.12;
 }
 
 .sl-steps > li::after {
   background-color: var(--md-sys-color-outline-variant);
 }
 
-/* Previous and next links */
+/* Previous and next links -------------------------------------------------- */
+
+.pagination-links {
+  gap: 12px;
+}
+
 .pagination-links a {
   border: 0;
   border-radius: var(--shape-xl);
   background-color: var(--md-sys-color-surface-container-low);
   box-shadow: none;
-  padding: 1rem 1.25rem;
+  padding: 1.1rem 1.35rem;
   transition:
     background-color var(--spring-default-effects),
-    border-radius var(--spring-fast-spatial);
+    scale var(--spring-fast-spatial);
 }
 
 .pagination-links a:hover {
   background-color: var(--md-sys-color-surface-container-high);
-  border-radius: var(--shape-xxl);
 }
 
 .pagination-links a:active {
-  border-radius: var(--shape-l);
+  scale: 0.985;
 }
 
-/* Right hand table of contents */
-starlight-toc a[aria-current='true'],
-mobile-starlight-toc a[aria-current='true'] {
+.pagination-links a svg {
   color: var(--md-sys-color-primary);
-  font-weight: 600;
+  transition: translate var(--spring-fast-spatial);
 }
 
-mobile-starlight-toc nav,
-mobile-starlight-toc details {
-  background-color: var(--md-sys-color-surface-container);
+.pagination-links a[rel='prev']:hover svg {
+  translate: -5px 0;
+}
+
+.pagination-links a[rel='next']:hover svg {
+  translate: 5px 0;
+}
+
+@media (max-width: 36rem) {
+  .pagination-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Table of contents (desktop + mobile) ------------------------------------- */
+
+starlight-toc h2 {
+  font: var(--type-label-l-em);
+  letter-spacing: var(--track-label-l);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+starlight-toc a {
+  border-radius: var(--shape-full);
+  padding: 0.35rem 0.75rem;
+  transition:
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects),
+    translate var(--spring-fast-spatial);
+}
+
+starlight-toc a:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent);
+  color: var(--md-sys-color-on-surface);
+  translate: 3px 0;
+}
+
+starlight-toc a[aria-current='true'] {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: 650;
+  translate: 0;
+}
+
+mobile-starlight-toc nav {
+  background-color: color-mix(in srgb, var(--md-sys-color-background) 92%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-color: transparent;
 }
 
-/* The docs footer bits (edit link, last updated) */
+mobile-starlight-toc summary {
+  padding: 0.5rem var(--sl-nav-pad-x);
+  border-bottom: 1px solid var(--md-sys-color-surface-container-high);
+}
+
+mobile-starlight-toc .toggle {
+  padding: 0.35rem 0.85rem;
+  border: 0;
+  border-radius: var(--shape-full);
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font: var(--type-label-l-em);
+  transition:
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects),
+    scale var(--spring-fast-spatial);
+}
+
+mobile-starlight-toc details[open] .toggle {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+mobile-starlight-toc .toggle:active {
+  scale: 0.95;
+}
+
+mobile-starlight-toc .caret {
+  transition: transform var(--spring-fast-spatial);
+}
+
+mobile-starlight-toc .display-current {
+  font: var(--type-label-l);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+mobile-starlight-toc .dropdown {
+  margin: 0.5rem var(--sl-nav-pad-x) 0;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: var(--shape-xl);
+  background-color: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--elevation-3);
+  animation:
+    vf-rise var(--spring-fast-spatial) both,
+    vf-fade var(--spring-fast-effects) both;
+}
+
+mobile-starlight-toc .dropdown a {
+  border-radius: var(--shape-l);
+  padding: 0.5rem 0.75rem;
+  transition: background-color var(--spring-default-effects);
+}
+
+mobile-starlight-toc .dropdown a[aria-current='true'] {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: 650;
+}
+
+/* Docs footer meta (edit link, last updated) ------------------------------- */
+
 .meta {
   color: var(--md-sys-color-on-surface-variant);
+}
+
+.meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  margin-inline-start: -12px;
+  border-radius: var(--shape-full);
+  transition:
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects);
+}
+
+.meta a:hover {
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Link cards and cards ----------------------------------------------------- */
+
+.card-grid {
+  gap: 14px;
+}
+
+.sl-link-card,
+.sl-markdown-content .card {
+  border: 0;
+  border-radius: var(--shape-xl);
+  background-color: var(--md-sys-color-surface-container-low);
+  box-shadow: none;
+  padding: 1.25rem 1.35rem;
+  transition:
+    background-color var(--spring-default-effects),
+    scale var(--spring-fast-spatial);
+}
+
+.sl-link-card:hover {
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.sl-link-card:active {
+  scale: 0.985;
+}
+
+.sl-link-card .title {
+  font: var(--type-title-l-em);
+  color: var(--md-sys-color-on-surface);
+}
+
+.sl-link-card .description {
+  font: var(--type-body-m);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.sl-link-card .icon {
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 50%;
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects),
+    translate var(--spring-fast-spatial);
+}
+
+.sl-link-card:hover .icon {
+  border-radius: var(--shape-m);
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  translate: 4px 0;
+}
+
+/* Blockquotes and details in markdown -------------------------------------- */
+
+.sl-markdown-content blockquote:not(:where(.not-content *)) {
+  border-inline-start: 4px solid var(--md-sys-color-primary);
+  border-radius: 0 var(--shape-l) var(--shape-l) 0;
+  background-color: var(--md-sys-color-surface-container-low);
+  padding: 0.85rem 1.25rem;
+}
+
+.sl-markdown-content details:not(:where(.not-content *)) {
+  border: 0;
+  border-radius: var(--shape-xl);
+  background-color: var(--md-sys-color-surface-container-low);
+  padding: 0.25rem 0.5rem;
+  transition: background-color var(--spring-default-effects);
+}
+
+.sl-markdown-content details:not(:where(.not-content *)) summary {
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--shape-l);
+  font: var(--type-title-m-em);
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+}
+
+.sl-markdown-content details:not(:where(.not-content *)) summary:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
 }

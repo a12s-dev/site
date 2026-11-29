@@ -67,6 +67,34 @@
   animation: vf-vt-in var(--spring-default-effects) both;
 }
 
+/* Breadcrumb chips that enter or leave without a paired card slide cleanly
+   from the left on the spatial spring instead of fading flatly. */
+::view-transition-new(*.crumb):only-child {
+  animation:
+    vf-vt-in var(--spring-default-effects) both,
+    vf-crumb-in var(--spring-default-spatial) both;
+}
+
+::view-transition-old(*.crumb):only-child {
+  animation:
+    vf-vt-out var(--spring-fast-effects) both,
+    vf-crumb-out var(--spring-fast-spatial) both;
+}
+
+@keyframes vf-crumb-in {
+  from {
+    translate: -16px 0;
+    scale: 0.88;
+  }
+}
+
+@keyframes vf-crumb-out {
+  to {
+    translate: -12px 0;
+    scale: 0.9;
+  }
+}
+
 /* The selected pill in the floating toolbar slides to its new item. */
 ::view-transition-group(toolbar-indicator),
 ::view-transition-group(toolbar-current) {
@@ -79,4 +107,50 @@
   block-size: 100%;
   object-fit: none;
   object-position: left center;
+}
+
+/*
+ * Same-document filtering (src/scripts/filter.ts). Cards that stay slide to
+ * their new spot, cards that leave shrink and fade, cards that come back grow
+ * in on the spatial spring. The page itself holds still.
+ */
+:root[data-vt='filter']::view-transition-old(root),
+:root[data-vt='filter']::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(*.filter-item) {
+  animation-duration: var(--duration-default-spatial);
+  animation-timing-function: var(--ease-default-spatial);
+  overflow: clip;
+  border-radius: var(--shape-xl);
+}
+
+::view-transition-old(*.filter-item),
+::view-transition-new(*.filter-item) {
+  block-size: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+::view-transition-old(*.filter-item):only-child {
+  animation: vf-filter-out var(--duration-default-effects) var(--ease-default-effects) both;
+}
+
+::view-transition-new(*.filter-item):only-child {
+  animation: vf-filter-in var(--duration-default-spatial) var(--ease-default-spatial) both;
+}
+
+@keyframes vf-filter-out {
+  to {
+    opacity: 0;
+    scale: 0.82;
+  }
+}
+
+@keyframes vf-filter-in {
+  from {
+    opacity: 0;
+    scale: 0.82;
+  }
 }

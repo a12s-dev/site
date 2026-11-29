@@ -78,12 +78,28 @@ const { current } = Astro.props;
     font: var(--type-label-l);
     white-space: nowrap;
     transition:
+      padding-inline var(--spring-fast-spatial),
       border-radius var(--spring-fast-spatial),
       color var(--spring-default-effects);
   }
 
+  @media (hover: hover) {
+    .item:hover {
+      padding-inline: 18px;
+    }
+
+    .active:hover {
+      padding-inline: 22px 26px;
+    }
+  }
+
   .item:active {
+    padding-inline: 20px;
     border-radius: var(--shape-m);
+  }
+
+  .active:active {
+    padding-inline: 24px 28px;
   }
 
   .content {
@@ -145,9 +161,14 @@ const { current } = Astro.props;
     }
   }
 
-  @media (max-width: 25rem) {
+  @media (max-width: 30rem) {
     .floating-toolbar {
       padding: 6px;
+      inset-block-end: max(12px, env(safe-area-inset-bottom));
+    }
+
+    ul {
+      gap: 2px;
     }
 
     .item {
@@ -157,11 +178,24 @@ const { current } = Astro.props;
     }
 
     .active {
-      padding-inline: 12px 16px;
+      padding-inline: 14px 16px;
     }
 
     .content {
       gap: 6px;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .item {
+      min-inline-size: 40px;
+      block-size: 42px;
+      padding-inline: 8px;
+    }
+
+    .active {
+      padding-inline: 10px 12px;
+      font: var(--type-label-m-em);
     }
   }
 </style>

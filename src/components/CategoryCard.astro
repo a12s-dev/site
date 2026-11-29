@@ -21,20 +21,25 @@ const { device, category, summary, count, available } = Astro.props;
 const info = categories[category];
 const Tag = available ? 'a' : 'div';
 const decor = {
-  roms: morphStyle('Circle', 'Cookie9Sided', 40),
-  recoveries: morphStyle('Pentagon', 'Gem', -30),
-  kernels: morphStyle('Circle', 'Sunny', 60),
+  roms: morphStyle('Circle', 'Cookie9Sided'),
+  recoveries: morphStyle('Pentagon', 'Gem'),
+  kernels: morphStyle('Circle', 'Sunny'),
+}[category];
+const iconShape = {
+  roms: morphStyle('Cookie9Sided', 'Sunny'),
+  recoveries: morphStyle('Gem', 'Cookie12Sided'),
+  kernels: morphStyle('Sunny', 'Cookie12Sided'),
 }[category];
 ---
 
 <Tag
   class:list={['category-card', `role-${info.role}`, { 'state morph-host': available, soon: !available }]}
-  href={available ? url(`/${device}/${category}/`) : undefined}
+  href={available ? url(`/projects/android/${device}/${category}/`) : undefined}
   aria-disabled={available ? undefined : 'true'}
   style={`view-transition-name: ${vtName('cat', device, category)}`}
 >
-  <span class="decor morph" style={decor} aria-hidden="true"></span>
-  <span class="icon-box" aria-hidden="true">
+  <span class="decor morph" style={`${decor}; --spin: 32s`} aria-hidden="true"></span>
+  <span class="shape-icon" style={iconShape} aria-hidden="true">
     <Icon name={info.icon} fill />
   </span>
   <span class="text">
@@ -68,15 +73,13 @@ const decor = {
     grid-template-rows: 1fr auto;
     align-items: end;
     gap: 16px;
-    min-block-size: clamp(15rem, 26vw, 20.5rem);
-    padding: 32px;
+    min-block-size: clamp(13rem, 20vw, 16.5rem);
+    padding: 26px;
     overflow: hidden;
     border-radius: var(--shape-xxl);
     background-color: var(--container);
     color: var(--on-container);
-    transition:
-      border-radius var(--spring-default-spatial),
-      scale var(--spring-fast-spatial);
+    transition: scale var(--spring-fast-spatial);
   }
 
   .role-primary {
@@ -100,12 +103,8 @@ const decor = {
     --on-accent: var(--md-sys-color-on-tertiary);
   }
 
-  a.category-card:hover {
-    border-radius: var(--shape-xl);
-  }
-
   a.category-card:active {
-    scale: 0.98;
+    scale: 0.985;
   }
 
   .decor {
@@ -116,38 +115,19 @@ const decor = {
     inline-size: 58%;
     aspect-ratio: 1;
     background-color: var(--accent);
-    scale: 0.8;
-    translate: 12% -12%;
-  }
-
-  .morph-host:is(:hover, :focus-visible) .decor {
-    scale: 1;
-    translate: 0 0;
+    opacity: 0.22;
   }
 
   .soon .decor {
-    opacity: 0.4;
+    opacity: 0.14;
   }
 
-  .icon-box {
+  .category-card .shape-icon {
     grid-column: 1 / -1;
     align-self: start;
-    display: grid;
-    place-items: center;
-    inline-size: 72px;
-    block-size: 72px;
-    border-radius: var(--shape-l-plus);
-    background-color: var(--accent);
-    color: var(--on-accent);
-    --icon-size: 36px;
-    transition:
-      border-radius var(--spring-fast-spatial),
-      rotate var(--spring-fast-spatial);
-  }
-
-  .morph-host:hover .icon-box {
-    border-radius: 36px;
-    rotate: -6deg;
+    --shape-icon-size: 72px;
+    --shape-bg: var(--accent);
+    --shape-fg: var(--on-accent);
   }
 
   .text {
@@ -199,5 +179,22 @@ const decor = {
     block-size: 32px;
     padding-inline: 10px 14px;
     font: var(--type-label-l);
+  }
+
+  @media (max-width: 40rem) {
+    .category-card {
+      min-block-size: 11rem;
+      padding: 20px;
+      border-radius: var(--shape-xl);
+    }
+
+    .category-card .shape-icon {
+      --shape-icon-size: 56px;
+    }
+
+    .go {
+      inline-size: 46px;
+      block-size: 46px;
+    }
   }
 </style>

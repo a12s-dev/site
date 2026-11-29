@@ -1,12 +1,43 @@
 ---
-import TopBar from '../TopBar.astro';
+import TopBar, { type TrailItem } from '../TopBar.astro';
 import { getDevices } from '../../lib/data';
+import { stripBase, vtName } from '../../lib/url';
 
-// Guides for a device carry its chip, like the download pages do.
+// Build top-bar breadcrumb chips with shared view-transition names across Starlight pages.
 const { id } = Astro.locals.starlightRoute;
+const path = stripBase(Astro.url.pathname);
 const devices = await getDevices();
 const match = devices.find((device) => id.startsWith(`docs/${device.id}/`));
-const device = match && { id: match.id, name: match.data.name, codename: match.data.codename };
+
+const trail: TrailItem[] = [];
+
+if (path.startsWith('/faq/')) {
+  trail.push({ label: 'FAQ', sub: 'Common questions', icon: 'help', chip: true, transitionName: 'section-faq' });
+} else if (path.startsWith('/changelog/')) {
+  trail.push({
+    label: 'Changelog',
+    sub: 'All releases',
+    icon: 'history',
+    chip: true,
+    transitionName: 'section-changelog',
+  });
+} else if (path.startsWith('/support/')) {
+  trail.push({ label: 'Support', sub: 'Reach out', icon: 'favorite', chip: true, transitionName: 'section-support' });
+} else if (match) {
+  trail.push(
+    { label: 'Docs', href: '/docs/', transitionName: 'section-docs' },
+    {
+      label: match.data.name,
+      sub: match.data.codename,
+      href: `/projects/android/${match.id}/`,
+      icon: 'smartphone',
+      chip: true,
+      transitionName: vtName('device', match.id),
+    },
+  );
+} else if (path.startsWith('/docs/')) {
+  trail.push({ label: 'Docs', sub: 'Install guides', icon: 'menu_book', chip: true, transitionName: 'section-docs' });
+}
 ---
 
-<TopBar device={device} />
+<TopBar trail={trail} />

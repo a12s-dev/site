@@ -1,10 +1,9 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import Icon from '../../components/Icon.astro';
-import Shape from '../../components/Shape.astro';
-import { getDevices, type Device } from '../../lib/data';
-import { url, vtName } from '../../lib/url';
+import Base from '../../../../layouts/Base.astro';
+import Icon from '../../../../components/Icon.astro';
+import Shape from '../../../../components/Shape.astro';
+import { getDevices, type Device } from '../../../../lib/data';
+import { url, vtName } from '../../../../lib/url';
 
 export async function getStaticPaths() {
   const devices = await getDevices();
@@ -19,9 +18,22 @@ const { device } = Astro.props;
 const { name, codename } = device.data;
 ---
 
-<Base title={`Other files for ${name}`} device={{ id: device.id, name, codename }}>
+<Base
+  title={`Other files for ${name}`}
+  trail={[
+    { label: 'Android', href: '/projects/android/', transitionName: 'section-android' },
+    {
+      label: name,
+      sub: codename,
+      href: `/projects/android/${device.id}/`,
+      icon: 'smartphone',
+      chip: true,
+      transitionName: vtName('device', device.id),
+    },
+    { label: 'Other files', icon: 'folder', transitionName: vtName('crumb-other', device.id) },
+  ]}
+>
   <section class="page intro">
-    <Breadcrumbs items={[{ label: 'Devices', href: '/' }, { label: name, href: `/${device.id}/` }, { label: 'Other files' }]} />
     <h1 class="display">Other files</h1>
     <p class="lede">Firmware, tools and anything else that is not a ROM, recovery or kernel.</p>
   </section>
@@ -34,9 +46,9 @@ const { name, codename } = device.data;
           <Icon name="folder" fill />
         </span>
       </div>
-      <h2>Nothing here yet</h2>
-      <p>Extra files will show up here when there is something to share.</p>
-      <a class="btn btn-tonal btn-m" href={url(`/${device.id}/`)}>
+      <h2>Empty for now</h2>
+      <p>Nothing to drop here yet — extras will land here once there's something worth sharing.</p>
+      <a class="btn btn-tonal btn-m" href={url(`/projects/android/${device.id}/`)}>
         <Icon name="arrow_back" />
         Back to {name}
       </a>
@@ -49,10 +61,6 @@ const { name, codename } = device.data;
     display: grid;
     gap: 12px;
     padding-block: clamp(1.5rem, 4vw, 2.5rem) 2rem;
-  }
-
-  .intro h1 {
-    margin-block-start: 8px;
   }
 
   .empty {
@@ -101,13 +109,14 @@ const { name, codename } = device.data;
   }
 
   h2 {
-    font: var(--type-headline-s);
-    font-weight: 650;
+    font: var(--type-headline-m-em);
+    letter-spacing: var(--track-headline);
   }
 
   p {
+    font: var(--type-body-l);
     color: var(--md-sys-color-on-surface-variant);
-    max-inline-size: 36ch;
+    max-inline-size: 38ch;
   }
 
   .btn {

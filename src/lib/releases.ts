@@ -77,6 +77,8 @@ async function fetchReleases(repo: string): Promise<GitHubRelease[]> {
 export function cleanNotes(body: string): string {
   const lines = body
     .replace(/\r\n?/g, '\n')
+    // GitHub alerts (> [!NOTE]) are not Markdown anywhere else: make them a bold lead-in.
+    .replace(/^(\s*>\s*)\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*$/gim, (_m, quote: string, kind: string) => `${quote}**${kind[0]}${kind.slice(1).toLowerCase()}**  `)
     // House style uses plain hyphens.
     .replace(/[ \t]*\u2014[ \t]*/g, ' - ')
     .replace(/\u2013/g, '-')

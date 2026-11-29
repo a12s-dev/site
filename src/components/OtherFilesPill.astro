@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import { morphStyle } from '../lib/shapes';
 import { url, vtName } from '../lib/url';
 
 interface Props {
@@ -10,11 +11,11 @@ const { device } = Astro.props;
 ---
 
 <a
-  class="other-files state"
-  href={url(`/${device}/other/`)}
+  class="other-files state morph-host"
+  href={url(`/projects/android/${device}/other/`)}
   style={`view-transition-name: ${vtName('other', device)}`}
 >
-  <span class="lead" aria-hidden="true">
+  <span class="shape-icon" style={morphStyle('Clover4Leaf', 'Sunny')} aria-hidden="true">
     <Icon name="folder" fill />
   </span>
   <span class="text">
@@ -30,49 +31,43 @@ const { device } = Astro.props;
     display: flex;
     align-items: center;
     gap: 16px;
-    min-block-size: 88px;
-    padding: 12px 28px 12px 12px;
+    min-block-size: 84px;
+    padding: 12px 26px 12px 14px;
     border-radius: var(--shape-full);
     background-color: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
     transition:
-      border-radius var(--spring-default-spatial),
+      background-color var(--spring-default-effects),
       scale var(--spring-fast-spatial);
   }
 
-  .other-files:active {
-    border-radius: var(--shape-xl);
-    scale: 0.99;
-  }
-
-  .lead {
-    display: grid;
-    place-items: center;
-    inline-size: 64px;
-    block-size: 64px;
-    border-radius: 50%;
+  .other-files:hover {
     background-color: var(--md-sys-color-surface-container-highest);
-    color: var(--md-sys-color-primary);
-    flex-shrink: 0;
-    --icon-size: 28px;
-    transition:
-      border-radius var(--spring-fast-spatial),
-      rotate var(--spring-fast-spatial);
   }
 
-  .other-files:hover .lead {
-    border-radius: var(--shape-l);
-    rotate: -8deg;
+  .other-files:active {
+    scale: 0.985;
+  }
+
+  .other-files .shape-icon {
+    --shape-icon-size: 56px;
+    --shape-bg: var(--md-sys-color-primary-container);
+    --shape-fg: var(--md-sys-color-on-primary-container);
+  }
+
+  .other-files:hover .shape-icon {
+    --shape-bg: var(--md-sys-color-primary);
+    --shape-fg: var(--md-sys-color-on-primary);
   }
 
   .text {
     display: grid;
+    gap: 2px;
     flex: 1;
   }
 
   .title {
-    font: var(--type-title-l);
-    font-weight: 600;
+    font: var(--type-title-l-em);
   }
 
   .sub {
@@ -82,10 +77,13 @@ const { device } = Astro.props;
 
   .arrow {
     color: var(--md-sys-color-on-surface-variant);
-    transition: translate var(--spring-fast-spatial);
+    transition:
+      translate var(--spring-fast-spatial),
+      color var(--spring-default-effects);
   }
 
   .other-files:hover .arrow {
     translate: 4px 0;
+    color: var(--md-sys-color-primary);
   }
 </style>

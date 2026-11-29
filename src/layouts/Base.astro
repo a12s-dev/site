@@ -4,7 +4,7 @@ import FloatingToolbar from '../components/FloatingToolbar.astro';
 import NavLoader from '../components/NavLoader.astro';
 import SharedHead from '../components/SharedHead.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import TopBar from '../components/TopBar.astro';
+import TopBar, { type TrailItem } from '../components/TopBar.astro';
 import { sectionFor, site } from '../lib/site';
 import { stripBase, url } from '../lib/url';
 
@@ -14,11 +14,13 @@ interface Props {
   description?: string;
   /** Show this device as a chip in the top bar. */
   device?: { id: string; name: string; codename: string };
+  /** Breadcrumb chips shown in the top bar next to the brand. */
+  trail?: TrailItem[];
   /** Include the page in site search, under this title. */
   searchTitle?: string;
 }
 
-const { title, description = site.description, device, searchTitle } = Astro.props;
+const { title, description = site.description, device, trail, searchTitle } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const section = sectionFor(stripBase(Astro.url.pathname));
@@ -81,7 +83,7 @@ const section = sectionFor(stripBase(Astro.url.pathname));
   <body>
     <a class="skip-link btn btn-filled" href="#main">Skip to content</a>
     <header class="site-header">
-      <TopBar device={device} />
+      <TopBar device={device} trail={trail} />
     </header>
     <main
       id="main"

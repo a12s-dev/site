@@ -1,28 +1,30 @@
 ---
 import BrandIcon from './BrandIcon.astro';
-import FooterBlob from './FooterBlob.astro';
+import FooterBackdrop from './FooterBackdrop.astro';
 import Icon from './Icon.astro';
 import MotionToggle from './MotionToggle.astro';
 import Wordmark from './Wordmark.astro';
-import { sections, site, socials } from '../lib/site';
+import { footerPages, site, socials } from '../lib/site';
 import { url } from '../lib/url';
 
 const handles: Record<string, string> = {
-  Telegram: 't.me/Varifocal',
   GitHub: 'github.com/varifocal',
+  Telegram: 't.me/Varifocal',
+  Discord: 'discord.gg/rmVETGuNx6',
   Email: site.email,
 };
 ---
 
 <footer class="site-footer">
+  <FooterBackdrop />
   <div class="page">
+    <div class="stage">
+      <Wordmark />
+    </div>
+
     <div class="top">
       <div class="about">
-        <div class="stage">
-          <FooterBlob />
-          <Wordmark />
-        </div>
-        <p>ROMs, recoveries and kernels for phones that deserve a second life. Built by Varifocal.</p>
+        <p>ROMs, kernels, and whatever else I'm hacking on — built by Vari.</p>
       </div>
 
       <nav class="links" aria-label="Footer">
@@ -30,9 +32,9 @@ const handles: Record<string, string> = {
           <h2>Pages</h2>
           <ul>
             {
-              sections.map((section) => (
+              footerPages.map((page) => (
                 <li>
-                  <a href={url(section.href)}>{section.label}</a>
+                  <a href={url(page.href)}>{page.label}</a>
                 </li>
               ))
             }
@@ -68,35 +70,57 @@ const handles: Record<string, string> = {
 
 <style>
   .site-footer {
-    margin-block-start: clamp(4rem, 10vw, 7rem);
-    padding-block: 3.5rem calc(var(--toolbar-height) + 4rem);
-    border-block-start: 1px solid var(--md-sys-color-outline-variant);
-    color: var(--md-sys-color-on-surface-variant);
-    overflow-x: clip;
+    /* Above Starlight's sidebar (5) and contents list (4), below its header (10). */
+    position: relative;
+    z-index: 6;
+    isolation: isolate;
+    overflow: clip;
+    margin-block-start: clamp(1rem, 4vw, 3rem);
+    padding-block: clamp(9rem, 14vw, 13rem) calc(var(--toolbar-height) + 4rem);
+    color: #c8c8c8;
+  }
+
+  /* Smoothly shields Starlight's fixed sidebar/TOC behind the top fade with no hard line. */
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent 0rem,
+      color-mix(in srgb, var(--md-sys-color-background) 45%, transparent) 2.5rem,
+      var(--md-sys-color-background) 6rem,
+      var(--md-sys-color-background) 100%
+    );
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
   }
 
   .stage {
-    position: relative;
-    isolation: isolate;
-    inline-size: fit-content;
-    max-inline-size: 100%;
+    inline-size: 100%;
+    margin-block-end: clamp(2rem, 5vw, 3.5rem);
   }
 
   .top {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 3rem;
+    gap: 2.5rem 3rem;
   }
 
   .about {
-    display: grid;
-    gap: 1rem;
-    max-inline-size: 36rem;
+    max-inline-size: 30rem;
   }
 
   .about p {
+    position: relative;
     font: var(--type-body-l);
+    color: #c8c8c8;
   }
 
   .links {
@@ -107,7 +131,7 @@ const handles: Record<string, string> = {
   h2 {
     margin-block-end: 1rem;
     font: var(--type-title-s);
-    color: var(--md-sys-color-primary);
+    color: #d4d4d4;
   }
 
   ul {
@@ -124,15 +148,19 @@ const handles: Record<string, string> = {
     gap: 12px;
     padding-block: 6px;
     font: var(--type-body-l);
-    color: var(--md-sys-color-on-surface);
+    color: #f0f0f0;
     transition:
       color var(--spring-default-effects),
       translate var(--spring-fast-spatial);
   }
 
   a:hover {
-    color: var(--md-sys-color-primary);
+    color: #ffffff;
     translate: 4px 0;
+  }
+
+  .site-footer :global(:focus-visible) {
+    outline-color: #d4d4d4;
   }
 
   .social a {
@@ -145,7 +173,7 @@ const handles: Record<string, string> = {
 
   small {
     font: var(--type-label-s);
-    color: var(--md-sys-color-on-surface-variant);
+    color: #a3a3a3;
   }
 
   .bottom {
@@ -156,10 +184,41 @@ const handles: Record<string, string> = {
     gap: 1rem 2rem;
     margin-block-start: 3rem;
     padding-block-start: 2rem;
-    border-block-start: 1px solid var(--md-sys-color-outline-variant);
+    border-block-start: 1px solid rgb(255 255 255 / 0.14);
   }
 
   .bottom p {
     font: var(--type-body-s);
+    color: #a8a8a8;
+  }
+
+  .site-footer :global(.motion-toggle) {
+    --btn-fg: #e2e2e2;
+    --btn-border: rgb(255 255 255 / 0.24);
+  }
+
+  .site-footer :global(.motion-toggle:hover) {
+    --btn-fg: #ffffff;
+    --btn-border: rgb(255 255 255 / 0.42);
+  }
+
+  @media (max-width: 40rem) {
+    .site-footer {
+      padding-block: clamp(6rem, 12vw, 8.5rem) calc(var(--toolbar-height) + 3.5rem);
+    }
+
+    .top {
+      gap: 2rem;
+    }
+
+    .links {
+      flex-wrap: wrap;
+      gap: 2rem 3rem;
+    }
+
+    .bottom {
+      margin-block-start: 2rem;
+      padding-block-start: 1.5rem;
+    }
   }
 </style>

@@ -1,9 +1,11 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import BuildBadges from '../components/BuildBadges.astro';
+import Icon from '../components/Icon.astro';
 import { categories } from '../lib/categories';
 import { buildPath, getBuilds, getDevices } from '../lib/data';
 import { formatDate } from '../lib/format';
+import { morphStyle } from '../lib/shapes';
 import { url } from '../lib/url';
 
 // Every published build across devices, newest first, grouped by month.
@@ -26,7 +28,7 @@ for (const build of builds) {
   }}
 >
   <p>
-    Every build published for every device, newest first. Open one for its full release notes, files and checksums.
+    Every build shipped for every phone, newest first. Open any entry for its notes, zips, and SHA-256 hashes.
   </p>
 
   <div class="not-content timeline">
@@ -34,21 +36,29 @@ for (const build of builds) {
       [...groups].map(([label, entries]) => (
         <section>
           <h2>{label}</h2>
-          <ol>
-            {entries.map((build) => (
+          <ol class="list-group">
+            {entries.map((build, i) => (
               <li>
-                <a class="entry" href={url(buildPath(build))}>
-                  <span class="when">{formatDate(build.data.publishedAt)}</span>
+                <a class="list-row morph-host" href={url(buildPath(build))}>
+                  <span
+                    class:list={['shape-icon', build.data.prerelease ? 'test' : 'official']}
+                    style={`${morphStyle(build.data.prerelease ? 'Clover4Leaf' : 'Cookie9Sided', 'Sunny')}; --i: ${i}`}
+                    aria-hidden="true"
+                  >
+                    <Icon name={build.data.prerelease ? 'science' : 'verified'} fill />
+                  </span>
                   <span class="what">
                     <span class="title">{build.data.title}</span>
                     {build.data.subtitle && <span class="sub">{build.data.subtitle}</span>}
                     <span class="tags">
                       <BuildBadges prerelease={build.data.prerelease} />
                       <span class="where">
-                        {categories[build.data.category].singular} for {deviceName.get(build.data.device)}
+                        {categories[build.data.category].singular} for {deviceName.get(build.data.device)} ·{' '}
+                        {formatDate(build.data.publishedAt)}
                       </span>
                     </span>
                   </span>
+                  <Icon name="arrow_forward" class="list-row-arrow" />
                 </a>
               </li>
             ))}
@@ -68,51 +78,18 @@ for (const build of builds) {
 
   h2 {
     margin-block-end: 1rem;
-    font: var(--type-title-l);
-    font-weight: 650;
+    font: var(--type-title-l-em);
     color: var(--md-sys-color-on-surface);
   }
 
-  ol {
-    display: grid;
-    gap: 2px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .official {
+    --shape-bg: var(--md-sys-color-tertiary-container);
+    --shape-fg: var(--md-sys-color-on-tertiary-container);
   }
 
-  .entry {
-    display: grid;
-    grid-template-columns: 7rem 1fr;
-    gap: 16px;
-    padding: 16px 20px;
-    border-radius: var(--shape-s);
-    background-color: var(--md-sys-color-surface-container-low);
-    color: var(--md-sys-color-on-surface-variant);
-    text-decoration: none;
-    transition:
-      border-radius var(--spring-default-spatial),
-      background-color var(--spring-default-effects);
-  }
-
-  li:first-child .entry {
-    border-start-start-radius: var(--shape-xl);
-    border-start-end-radius: var(--shape-xl);
-  }
-
-  li:last-child .entry {
-    border-end-start-radius: var(--shape-xl);
-    border-end-end-radius: var(--shape-xl);
-  }
-
-  .entry:hover {
-    border-radius: var(--shape-xl);
-    background-color: var(--md-sys-color-surface-container);
-  }
-
-  .when {
-    font: var(--type-label-l);
-    padding-block-start: 2px;
+  .test {
+    --shape-bg: var(--md-sys-color-secondary-container);
+    --shape-fg: var(--md-sys-color-on-secondary-container);
   }
 
   .what {
@@ -122,12 +99,13 @@ for (const build of builds) {
   }
 
   .title {
-    font: var(--type-title-m);
+    font: var(--type-title-l-em);
     color: var(--md-sys-color-on-surface);
   }
 
   .sub {
     font: var(--type-body-m);
+    color: var(--md-sys-color-on-surface-variant);
     overflow-wrap: anywhere;
   }
 
@@ -136,18 +114,12 @@ for (const build of builds) {
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
-    margin-block-start: 8px;
-    font: var(--type-label-m);
+    margin-block-start: 6px;
+    font: var(--type-label-l);
+    color: var(--md-sys-color-on-surface-variant);
   }
 
   .where::first-letter {
     text-transform: uppercase;
-  }
-
-  @media (max-width: 30rem) {
-    .entry {
-      grid-template-columns: 1fr;
-      gap: 4px;
-    }
   }
 </style>

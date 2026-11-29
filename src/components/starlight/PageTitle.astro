@@ -1,0 +1,178 @@
+---
+import Icon from '../Icon.astro';
+import { getDevices } from '../../lib/data';
+import { morphStyle, type ShapeName } from '../../lib/shapes';
+import { stripBase } from '../../lib/url';
+
+const { entry, id } = Astro.locals.starlightRoute;
+const path = stripBase(Astro.url.pathname);
+const devices = await getDevices();
+const device = devices.find((entry) => id.startsWith(`docs/${entry.id}/`));
+
+interface Theme {
+  kicker: string;
+  icon: string;
+  role: 'primary' | 'secondary' | 'tertiary';
+  shape: ShapeName;
+  to: ShapeName;
+}
+
+let theme: Theme = {
+  kicker: 'Install guides · Docs',
+  icon: 'menu_book',
+  role: 'primary',
+  shape: 'Cookie9Sided',
+  to: 'Sunny',
+};
+
+if (path.startsWith('/faq/')) {
+  theme = {
+    kicker: 'Common questions · FAQ',
+    icon: 'help',
+    role: 'secondary',
+    shape: 'Clover4Leaf',
+    to: 'Cookie12Sided',
+  };
+} else if (path.startsWith('/changelog/')) {
+  theme = {
+    kicker: 'Release timeline · Changelog',
+    icon: 'history',
+    role: 'secondary',
+    shape: 'Gem',
+    to: 'Sunny',
+  };
+} else if (path.startsWith('/support/')) {
+  theme = {
+    kicker: 'Get help · Bug reports',
+    icon: 'favorite',
+    role: 'tertiary',
+    shape: 'Sunny',
+    to: 'Cookie12Sided',
+  };
+} else if (device) {
+  theme = {
+    kicker: `${device.data.brand} ${device.data.name} (${device.data.codename}) · Guide`,
+    icon: 'smartphone',
+    role: 'primary',
+    shape: 'Cookie9Sided',
+    to: 'Sunny',
+  };
+}
+---
+
+<header class:list={['sl-page-hero', `role-${theme.role}`, 'morph-host', 'rise']}>
+  <span
+    class="sl-hero-decor morph"
+    style={`${morphStyle('Cookie12Sided', 'SoftBurst')}; --spin: 42s`}
+    aria-hidden="true"></span>
+  <span class="shape-icon" style={morphStyle(theme.shape, theme.to)} aria-hidden="true">
+    <Icon name={theme.icon} fill />
+  </span>
+  <div class="sl-hero-copy">
+    <p class="sl-hero-kicker">{theme.kicker}</p>
+    <h1 id="_top">{entry.data.title}</h1>
+    {entry.data.description && <p class="sl-hero-desc">{entry.data.description}</p>}
+  </div>
+</header>
+
+<style>
+  .sl-page-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 22px;
+    padding: clamp(22px, 4vw, 36px);
+    overflow: hidden;
+    border-radius: var(--shape-xxl);
+    background-color: var(--container);
+    color: var(--on-container);
+  }
+
+  .role-primary {
+    --container: var(--md-sys-color-primary-container);
+    --on-container: var(--md-sys-color-on-primary-container);
+    --accent: var(--md-sys-color-primary);
+    --on-accent: var(--md-sys-color-on-primary);
+  }
+
+  .role-secondary {
+    --container: var(--md-sys-color-secondary-container);
+    --on-container: var(--md-sys-color-on-secondary-container);
+    --accent: var(--md-sys-color-secondary);
+    --on-accent: var(--md-sys-color-on-secondary);
+  }
+
+  .role-tertiary {
+    --container: var(--md-sys-color-tertiary-container);
+    --on-container: var(--md-sys-color-on-tertiary-container);
+    --accent: var(--md-sys-color-tertiary);
+    --on-accent: var(--md-sys-color-on-tertiary);
+  }
+
+  .sl-hero-decor {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: -45%;
+    inset-inline-end: -12%;
+    inline-size: min(26rem, 62%);
+    aspect-ratio: 1;
+    background-color: var(--accent);
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  .sl-page-hero .shape-icon {
+    --shape-icon-size: 68px;
+    --shape-bg: var(--accent);
+    --shape-fg: var(--on-accent);
+  }
+
+  .sl-hero-copy {
+    display: grid;
+    gap: 6px;
+    flex: 1;
+    min-inline-size: min(100%, 14rem);
+  }
+
+  .sl-hero-kicker {
+    margin: 0;
+    font: var(--type-label-l-em);
+    letter-spacing: var(--track-label-l);
+    opacity: 0.86;
+  }
+
+  .sl-hero-copy h1 {
+    margin: 0;
+    font: var(--type-display-s-em);
+    font-size: clamp(1.85rem, 1.35rem + 2.1vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--on-container);
+  }
+
+  .sl-hero-desc {
+    margin: 2px 0 0;
+    font: var(--type-body-l);
+    letter-spacing: var(--track-body-l);
+    max-inline-size: 56ch;
+    opacity: 0.92;
+  }
+
+  @media (max-width: 42rem) {
+    .sl-page-hero {
+      gap: 14px 16px;
+      padding: 20px;
+      border-radius: var(--shape-xl);
+    }
+
+    .sl-page-hero .shape-icon {
+      --shape-icon-size: 54px;
+    }
+
+    .sl-hero-desc {
+      font: var(--type-body-m);
+    }
+  }
+</style>

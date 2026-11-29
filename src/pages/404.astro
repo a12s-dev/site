@@ -5,18 +5,22 @@ import Shape from '../components/Shape.astro';
 import { url } from '../lib/url';
 ---
 
-<Base title="Page not found">
+<Base title="Page not found" trail={[{ label: '404', sub: 'Not found', icon: 'warning', chip: true, transitionName: 'section-404' }]}>
   <section class="page lost">
     <div class="art" aria-hidden="true">
       <Shape name="Ghostish" />
       <span>404</span>
     </div>
-    <h1 class="display">This page wandered off.</h1>
-    <p class="lede">The link may be old, or the build it pointed to has been replaced by a newer one.</p>
-    <div class="actions">
-      <a class="btn btn-filled btn-m" href={url('/')}>
-        <Icon name="home" />
-        Downloads
+    <h1 class="display">Ah hell naw — nothing's here.</h1>
+    <p class="lede">Wrong link, or I moved it somewhere else. Try one of these instead.</p>
+    <div class="actions button-group">
+      <a class="btn btn-filled btn-m" href={url('/projects/android/')}>
+        <Icon name="android" />
+        Android ROMs
+      </a>
+      <a class="btn btn-outlined btn-m" href={url('/projects/')}>
+        <Icon name="deployed_code" />
+        Projects
       </a>
       <a class="btn btn-outlined btn-m" href={url('/docs/')}>
         <Icon name="menu_book" />
@@ -73,10 +77,7 @@ import { url } from '../lib/url';
   }
 
   .actions {
-    display: flex;
-    flex-wrap: wrap;
     justify-content: center;
-    gap: 12px;
     margin-block-start: 16px;
   }
 </style>
