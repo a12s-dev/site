@@ -5,6 +5,7 @@ import NavLoader from '../components/NavLoader.astro';
 import SharedHead from '../components/SharedHead.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TopBar, { type TrailItem } from '../components/TopBar.astro';
+import { ogImagePath } from '../lib/og';
 import { sectionFor, site } from '../lib/site';
 import { stripBase, url } from '../lib/url';
 
@@ -23,6 +24,7 @@ interface Props {
 const { title, description = site.description, device, trail, searchTitle } = Astro.props;
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(ogImagePath(Astro.url.pathname), Astro.site);
 const section = sectionFor(stripBase(Astro.url.pathname));
 ---
 
@@ -41,6 +43,15 @@ const section = sectionFor(stripBase(Astro.url.pathname));
     <meta property="og:title" content={title ?? site.name} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? site.name} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <SharedHead />
     <style>
       .site-header {
