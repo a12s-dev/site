@@ -30,6 +30,7 @@ const SPRING_CARD_SELECTOR = [
   '.sl-link-card',
   '.pagination-links a',
   '.result',
+  '.jump-card',
   '.folder-head',
   '.crumb-chip',
   '.starlight-aside',

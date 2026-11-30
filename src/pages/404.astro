@@ -3,85 +3,401 @@
 // Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import Shape from '../components/Shape.astro';
+import { morphStyle } from '../lib/shapes';
 import { url } from '../lib/url';
+
+const destinations = [
+  {
+    title: 'Android ROMs',
+    sub: 'Galaxy A12 & Lenovo K8 Plus builds',
+    href: '/projects/android/',
+    icon: 'android',
+    shape: 'Cookie9Sided' as const,
+    role: 'primary',
+  },
+  {
+    title: 'Install guides',
+    sub: 'Unlock, TWRP, root & GSI walkthroughs',
+    href: '/docs/',
+    icon: 'menu_book',
+    shape: 'Clover4Leaf' as const,
+    role: 'secondary',
+  },
+  {
+    title: 'Projects',
+    sub: 'GitHub repos & contribution telemetry',
+    href: '/projects/',
+    icon: 'deployed_code',
+    shape: 'Sunny' as const,
+    role: 'tertiary',
+  },
+  {
+    title: 'FAQ & Support',
+    sub: 'Common flashing questions & fixes',
+    href: '/faq/',
+    icon: 'help',
+    shape: 'Gem' as const,
+    role: 'primary',
+  },
+];
 ---
 
-<Base title="Page not found" trail={[{ label: '404', sub: 'Not found', icon: 'warning', chip: true, transitionName: 'section-404' }]}>
+<Base
+  title="404 — Page not found"
+  description="That page doesn't exist or moved somewhere else."
+  trail={[{ label: '404', sub: 'Not found', icon: 'warning', chip: true, transitionName: 'section-404' }]}
+>
   <section class="page lost">
-    <div class="art" aria-hidden="true">
-      <Shape name="Ghostish" />
-      <span>404</span>
+    <div class="card lost-hero morph-host rise" style="--i: 0">
+      <span
+        class="hero-decor-a morph"
+        style={`${morphStyle('Ghostish', 'Cookie12Sided')}; --spin: 42s`}
+        aria-hidden="true"></span>
+      <span
+        class="hero-decor-b morph"
+        style={`${morphStyle('Clover4Leaf', 'SoftBurst')}; --spin: 36s; --i: 2`}
+        aria-hidden="true"></span>
+
+      <div class="emblem" aria-hidden="true">
+        <span class="emblem-shape morph" style={`${morphStyle('Ghostish', 'Cookie9Sided')}; --spin: 22s`}></span>
+        <span class="emblem-code">404</span>
+      </div>
+
+      <p class="eyebrow">Signal lost · Not found</p>
+      <h1 class="display">Ah hell naw — nothing's here.</h1>
+      <p class="lede">
+        Wrong URL, dead link, or I moved this page while reorganizing things.
+      </p>
+
+      <div class="path-pill" data-lost-path-wrap hidden>
+        <Icon name="warning" />
+        <code data-lost-path></code>
+      </div>
+
+      <a class="btn btn-m btn-filled suggestion" href={url('/')} data-lost-suggestion hidden>
+        <Icon name="arrow_forward" />
+        <span data-lost-suggestion-label>Go home</span>
+      </a>
+
+      <div class="actions button-group">
+        <button type="button" class="btn btn-m btn-filled" data-lost-back>
+          <Icon name="arrow_back" />
+          Go back
+        </button>
+        <button type="button" class="btn btn-m btn-tonal" data-lost-search>
+          <Icon name="search" />
+          Search site
+        </button>
+        <a class="btn btn-m btn-outlined" href={url('/')}>
+          <Icon name="home" />
+          Home
+        </a>
+      </div>
     </div>
-    <h1 class="display">Ah hell naw — nothing's here.</h1>
-    <p class="lede">Wrong link, or I moved it somewhere else. Try one of these instead.</p>
-    <div class="actions button-group">
-      <a class="btn btn-filled btn-m" href={url('/projects/android/')}>
-        <Icon name="android" />
-        Android ROMs
-      </a>
-      <a class="btn btn-outlined btn-m" href={url('/projects/')}>
-        <Icon name="deployed_code" />
-        Projects
-      </a>
-      <a class="btn btn-outlined btn-m" href={url('/docs/')}>
-        <Icon name="menu_book" />
-        Guides
-      </a>
+
+    <div class="dest-section">
+      <p class="dest-heading">Or jump straight to</p>
+      <ul class="dest-grid">
+        {
+          destinations.map((dest, i) => (
+            <li class="rise" style={`--i: ${i + 1}`}>
+              <a class:list={['card', 'dest-card', `role-${dest.role}`, 'state', 'morph-host']} href={url(dest.href)}>
+                <span
+                  class="shape-icon"
+                  style={`${morphStyle(dest.shape, dest.shape === 'Sunny' ? 'Cookie12Sided' : 'Sunny')}; --i: ${i}`}
+                  aria-hidden="true"
+                >
+                  <Icon name={dest.icon} fill />
+                </span>
+                <span class="dest-copy">
+                  <span class="dest-title">{dest.title}</span>
+                  <span class="dest-sub">{dest.sub}</span>
+                </span>
+                <Icon name="arrow_forward" class="dest-arrow" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 </Base>
 
+<script define:vars={{ base: import.meta.env.BASE_URL }}>
+  const pathWrap = document.querySelector('[data-lost-path-wrap]');
+  const pathCode = document.querySelector('[data-lost-path]');
+  const suggestionEl = document.querySelector('[data-lost-suggestion]');
+  const suggestionLabel = document.querySelector('[data-lost-suggestion-label]');
+  const backBtn = document.querySelector('[data-lost-back]');
+  const searchBtn = document.querySelector('[data-lost-search]');
+
+  const rawPath = location.pathname;
+  if (pathWrap && pathCode && rawPath && !rawPath.endsWith('/404/') && !rawPath.endsWith('/404.html')) {
+    pathCode.textContent = rawPath;
+    pathWrap.hidden = false;
+
+    const cleanBase = base.endsWith('/') ? base : `${base}/`;
+    const lower = rawPath.toLowerCase();
+    const hints = [
+      { test: /marino|k8|lenovo/, href: `${cleanBase}projects/android/marino/`, label: 'Did you mean Lenovo K8 Plus (marino)?' },
+      { test: /a12|exynos|samsung/, href: `${cleanBase}projects/android/a12s/`, label: 'Did you mean Galaxy A12 (a12s)?' },
+      { test: /rom|kernel|twrp|recovery|gsi|root|magisk|sukisu/, href: `${cleanBase}projects/android/`, label: 'Did you mean Android ROMs & Kernels?' },
+      { test: /doc|guide|install|unlock|flash/, href: `${cleanBase}docs/`, label: 'Did you mean Install guides?' },
+      { test: /project|repo|github|parfocal/, href: `${cleanBase}projects/`, label: 'Did you mean Projects?' },
+      { test: /faq|help|support/, href: `${cleanBase}faq/`, label: 'Did you mean FAQ?' },
+      { test: /change|release|log/, href: `${cleanBase}changelog/`, label: 'Did you mean Changelog?' },
+      { test: /about|vari/, href: `${cleanBase}about/`, label: 'Did you mean About me?' },
+    ];
+
+    const hit = hints.find((h) => h.test.test(lower));
+    if (hit && suggestionEl && suggestionLabel) {
+      suggestionEl.setAttribute('href', hit.href);
+      suggestionLabel.textContent = hit.label;
+      suggestionEl.hidden = false;
+    }
+  }
+
+  backBtn?.addEventListener('click', () => {
+    const sameOrigin = document.referrer && document.referrer.startsWith(location.origin);
+    if (sameOrigin && history.length > 1) {
+      history.back();
+    } else {
+      location.href = base;
+    }
+  });
+
+  searchBtn?.addEventListener('click', () => {
+    const opener = document.querySelector('[data-search-open]');
+    if (opener instanceof HTMLElement) opener.click();
+  });
+</script>
+
 <style>
   .lost {
     display: grid;
+    gap: 28px;
+    padding-block: clamp(1.5rem, 5vw, 3.5rem) 1rem;
+  }
+
+  .lost-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
     justify-items: center;
-    gap: 16px;
-    padding-block: clamp(3rem, 10vw, 6rem) 0;
+    gap: 14px;
+    padding: clamp(28px, 6vw, 56px) clamp(20px, 5vw, 40px);
+    border-radius: var(--md-sys-shape-corner-extra-extra-large);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
     text-align: center;
   }
 
-  .art {
-    display: grid;
-    place-items: center;
-    inline-size: 200px;
-    block-size: 200px;
-    margin-block-end: 8px;
+  .hero-decor-a,
+  .hero-decor-b {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--md-sys-color-tertiary-container);
   }
 
-  .art > * {
+  .hero-decor-a {
+    inset-block-start: -30%;
+    inset-inline-end: -8%;
+    inline-size: clamp(14rem, 32vw, 24rem);
+    aspect-ratio: 1;
+    opacity: 0.34;
+  }
+
+  .hero-decor-b {
+    inset-block-end: -35%;
+    inset-inline-start: -8%;
+    inline-size: clamp(12rem, 26vw, 20rem);
+    aspect-ratio: 1;
+    background-color: var(--md-sys-color-primary-container);
+    opacity: 0.28;
+  }
+
+  .emblem {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: clamp(148px, 24vw, 188px);
+    block-size: clamp(148px, 24vw, 188px);
+    margin-block-end: 6px;
+  }
+
+  .emblem > * {
     grid-area: 1 / 1;
   }
 
-  .art :global(.shape) {
+  .emblem-shape {
     inline-size: 100%;
     block-size: 100%;
-    color: var(--md-sys-color-tertiary-container);
-    animation: bob 3.2s ease-in-out infinite alternate;
+    background-color: var(--md-sys-color-tertiary-container);
+    animation:
+      m3-spin 24s linear infinite,
+      bob 3.4s ease-in-out infinite alternate;
   }
 
-  .art span {
+  .emblem-code {
+    position: relative;
+    z-index: 1;
     font: var(--type-display-m-em);
-    font-weight: 800;
-    font-stretch: 125%;
+    font-size: clamp(2.5rem, 6vw, 3.25rem);
+    font-weight: 850;
+    font-stretch: 120%;
     font-variation-settings: var(--font-rond-display);
     font-variant-numeric: tabular-nums;
     color: var(--md-sys-color-on-tertiary-container);
+    user-select: none;
   }
 
   @keyframes bob {
     to {
-      translate: 0 -10px;
-      rotate: -4deg;
+      translate: 0 -8px;
     }
   }
 
-  :global(:root[data-motion='lite']) .art :global(.shape) {
-    animation: none;
+  .path-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-inline-size: 100%;
+    padding: 8px 14px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    --icon-size: 18px;
+  }
+
+  .path-pill[hidden],
+  .suggestion[hidden] {
+    display: none;
+  }
+
+  .path-pill .icon {
+    color: var(--md-sys-color-tertiary);
+  }
+
+  .path-pill code {
+    font-family: var(--md-ref-typeface-mono);
+    font-size: 0.85rem;
+    color: var(--md-sys-color-on-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .suggestion {
+    margin-block-start: 4px;
+    --btn-bg: var(--md-sys-color-tertiary);
+    --btn-fg: var(--md-sys-color-on-tertiary);
   }
 
   .actions {
     justify-content: center;
-    margin-block-start: 16px;
+    margin-block-start: 8px;
+  }
+
+  /* Destination cards ----------------------------------------------------- */
+
+  .dest-section {
+    display: grid;
+    gap: 14px;
+  }
+
+  .dest-heading {
+    font: var(--type-title-s-em);
+    letter-spacing: var(--track-title-s);
+    color: var(--md-sys-color-on-surface-variant);
+    padding-inline: 4px;
+  }
+
+  .dest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dest-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background-color: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
+    transition: background-color var(--spring-default-effects);
+  }
+
+  .dest-card:hover {
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .dest-card .shape-icon {
+    --shape-icon-size: 48px;
+  }
+
+  .dest-card.role-primary .shape-icon {
+    --shape-bg: var(--md-sys-color-primary-container);
+    --shape-fg: var(--md-sys-color-on-primary-container);
+  }
+
+  .dest-card.role-secondary .shape-icon {
+    --shape-bg: var(--md-sys-color-secondary-container);
+    --shape-fg: var(--md-sys-color-on-secondary-container);
+  }
+
+  .dest-card.role-tertiary .shape-icon {
+    --shape-bg: var(--md-sys-color-tertiary-container);
+    --shape-fg: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .dest-copy {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .dest-title {
+    font: var(--type-title-m-em);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .dest-sub {
+    font: var(--type-body-s);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .dest-arrow {
+    --icon-size: 20px;
+    color: var(--md-sys-color-outline);
+    transition:
+      translate var(--spring-fast-spatial),
+      color var(--spring-fast-effects);
+  }
+
+  .dest-card:hover .dest-arrow {
+    color: var(--md-sys-color-primary);
+    translate: 4px 0;
+  }
+
+  :global(:root[data-motion='lite']) .emblem-shape {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .emblem-shape {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .lost-hero {
+      border-radius: var(--md-sys-shape-corner-extra-large);
+    }
   }
 </style>

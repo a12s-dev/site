@@ -1,0 +1,187 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { morphStyle } from '../lib/shapes';
+import { site } from '../lib/site';
+import { url } from '../lib/url';
+
+interface Props {
+  error?: unknown;
+}
+
+const { error } = Astro.props;
+const message = error instanceof Error ? error.message : typeof error === 'string' ? error : null;
+const issueUrl = `${site.sourceUrl}/issues`;
+---
+
+<Base
+  title="500 — Something went wrong"
+  description="An unexpected error happened while rendering this page."
+  trail={[{ label: '500', sub: 'Error', icon: 'bug_report', chip: true, transitionName: 'section-500' }]}
+>
+  <section class="page err">
+    <div class="card err-hero morph-host rise" style="--i: 0">
+      <span
+        class="err-decor morph"
+        style={`${morphStyle('SoftBurst', 'Sunny')}; --spin: 36s`}
+        aria-hidden="true"></span>
+
+      <div class="emblem" aria-hidden="true">
+        <span class="emblem-shape morph" style={`${morphStyle('SoftBurst', 'Cookie12Sided')}; --spin: 20s`}></span>
+        <span class="emblem-code">500</span>
+      </div>
+
+      <p class="eyebrow">Unexpected error</p>
+      <h1 class="display">Well, that crashed.</h1>
+      <p class="lede">
+        Something broke while rendering this page. Try reloading, jump back home, or switch to Bare HTML mode if your
+        browser is having trouble.
+      </p>
+
+      {
+        message && (
+          <div class="err-detail" role="status">
+            <Icon name="bug_report" />
+            <code>{message}</code>
+          </div>
+        )
+      }
+
+      <div class="actions button-group">
+        <button type="button" class="btn btn-m btn-filled err-primary" data-err-reload>
+          <Icon name="update" />
+          Try again
+        </button>
+        <a class="btn btn-m btn-tonal" href={url('/')}>
+          <Icon name="home" />
+          Go home
+        </a>
+        <a class="btn btn-m btn-outlined" href={`${url('/')}?mode=bare`}>
+          <Icon name="description" />
+          Bare HTML mode
+        </a>
+        <a class="btn btn-m btn-text" href={issueUrl} rel="noopener noreferrer">
+          <Icon name="bug_report" />
+          Report issue
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.querySelector('[data-err-reload]')?.addEventListener('click', () => {
+    location.reload();
+  });
+</script>
+
+<style>
+  .err {
+    display: grid;
+    padding-block: clamp(1.5rem, 6vw, 4rem) 1rem;
+  }
+
+  .err-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: clamp(28px, 6vw, 56px) clamp(20px, 5vw, 40px);
+    border-radius: var(--md-sys-shape-corner-extra-extra-large);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    text-align: center;
+  }
+
+  .err-decor {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: -32%;
+    inset-inline-end: -10%;
+    inline-size: clamp(14rem, 34vw, 24rem);
+    aspect-ratio: 1;
+    background-color: var(--md-sys-color-error-container);
+    opacity: 0.32;
+    pointer-events: none;
+  }
+
+  .emblem {
+    display: grid;
+    place-items: center;
+    inline-size: clamp(148px, 24vw, 184px);
+    block-size: clamp(148px, 24vw, 184px);
+    margin-block-end: 6px;
+  }
+
+  .emblem > * {
+    grid-area: 1 / 1;
+  }
+
+  .emblem-shape {
+    inline-size: 100%;
+    block-size: 100%;
+    background-color: var(--md-sys-color-error-container);
+    animation: m3-spin 22s linear infinite;
+  }
+
+  .emblem-code {
+    position: relative;
+    z-index: 1;
+    font: var(--type-display-m-em);
+    font-size: clamp(2.5rem, 6vw, 3.25rem);
+    font-weight: 850;
+    font-stretch: 120%;
+    font-variation-settings: var(--font-rond-display);
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-error-container);
+    user-select: none;
+  }
+
+  .err-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-inline-size: min(100%, 38rem);
+    padding: 10px 14px;
+    border-radius: var(--md-sys-shape-corner-large);
+    background-color: color-mix(in srgb, var(--md-sys-color-error-container) 45%, var(--md-sys-color-surface-container-lowest));
+    color: var(--md-sys-color-on-error-container);
+    --icon-size: 18px;
+  }
+
+  .err-detail code {
+    font-family: var(--md-ref-typeface-mono);
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+
+  .err-primary {
+    --btn-bg: var(--md-sys-color-error);
+    --btn-fg: var(--md-sys-color-on-error);
+  }
+
+  .actions {
+    justify-content: center;
+    margin-block-start: 8px;
+  }
+
+  :global(:root[data-motion='lite']) .emblem-shape {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .emblem-shape {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .err-hero {
+      border-radius: var(--md-sys-shape-corner-extra-large);
+    }
+  }
+</style>
