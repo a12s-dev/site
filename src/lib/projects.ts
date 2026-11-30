@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import type { ShapeName } from './shapes';
 
 export type ProjectOrg = 'a12s-dev' | 'themiddlezone' | 'varifocal';
@@ -46,11 +46,11 @@ export const projectCatalog: ProjectMeta[] = [
     shape: 'Cookie9Sided',
     summary: 'Android 16 / LineageOS 23.2 device tree for SM-A127F (a12s).',
     description:
-      'The device tree bringing LineageOS 23.2 to the Exynos 850 Galaxy A12. Handles VINTF manifests, bootloader checks, camera and audio wiring, and spits out the ROM zips you can grab on this site.',
-    note: 'Samsung stopped updating this phone ages ago — Android 16 runs on it anyway.',
+      'Device tree bringing LineageOS 23.2 to the Exynos 850 Galaxy A12. Manages VINTF manifests, bootloader checks, camera and audio wiring, and produces the flashable ROM builds published on this site.',
+    note: 'Samsung stopped updating this phone years ago, yet Android 16 runs on it anyway.',
     stack: ['LineageOS 23.2', 'Android 16', 'Exynos 850', 'Makefiles'],
     internalHref: '/projects/android/a12s/roms/',
-    internalLabel: 'Grab the ROM',
+    internalLabel: 'View ROM builds',
     fallbackLanguage: 'Makefile',
   },
   {
@@ -63,13 +63,13 @@ export const projectCatalog: ProjectMeta[] = [
     role: 'tertiary',
     icon: 'memory',
     shape: 'Sunny',
-    summary: 'Custom A12s Linux kernel with SukiSU Ultra root baked in.',
+    summary: 'Custom Exynos 850 Linux kernel with SukiSU Ultra root support.',
     description:
-      'My daily-driver Exynos 850 kernel tree. Bundles touch firmware for non-BOE screens, compiles camera DTBOs in Actions, and packs full Image + DTB + DTBO flashable zips with SukiSU Ultra.',
-    note: 'Fixing touch on non-BOE panels took way too many kernel rebuilds, worth it though.',
+      'Daily-driver Exynos 850 kernel tree. Bundles touch firmware for non-BOE panels, builds camera DTBOs in GitHub Actions, and packages full Image, DTB, and DTBO flashable zips with SukiSU Ultra.',
+    note: 'Fixing touch on non-BOE panels took more kernel rebuilds than I care to count.',
     stack: ['Linux Kernel', 'C', 'SukiSU Ultra', 'DTBO'],
     internalHref: '/projects/android/a12s/kernels/',
-    internalLabel: 'Grab the kernel',
+    internalLabel: 'View kernel builds',
     fallbackLanguage: 'C',
   },
   {
@@ -82,10 +82,10 @@ export const projectCatalog: ProjectMeta[] = [
     role: 'secondary',
     icon: 'build',
     shape: 'Gem',
-    summary: 'Shared HALs, C shims, SELinux rules, and early-boot logging.',
+    summary: 'Shared HALs, C shims, SELinux policy, and early-boot logging.',
     description:
-      'All the Exynos 850 plumbing underneath a12s builds — custom C shims for crypto, DSMS and sensorndkbridge, Android 16 SELinux rules, SoundBooster wiring, and a /cache early-boot logger for when a build refuses to boot.',
-    note: 'Yes, I literally debugged silent bootloops by dumping early logs straight into /cache.',
+      'Shared Exynos 850 platform layer underneath a12s builds, including custom C shims for crypto, DSMS, and sensorndkbridge, Android 16 SELinux rules, SoundBooster wiring, and an early-boot /cache logger.',
+    note: 'Yes, debugging silent bootloops really did involve dumping early logs straight into /cache.',
     stack: ['C', 'SELinux', 'Android HALs', 'Shims'],
     fallbackLanguage: 'C',
   },
@@ -99,16 +99,16 @@ export const projectCatalog: ProjectMeta[] = [
     role: 'primary',
     icon: 'terminal',
     shape: 'Clover4Leaf',
-    summary: 'Server management app-server built with Astro and Go.',
+    summary: 'Self-hosted server management application built with Astro and Go.',
     description:
-      'My project over at TheMiddleZone — a Go backend paired with an Astro UI so running and managing self-hosted services feels fast and way less painful.',
-    note: 'Named after parfocal lenses — stays in focus when you zoom in or out.',
+      'A TheMiddleZone project pairing a Go backend with an Astro interface to make managing self-hosted services fast and predictable.',
+    note: 'Named after parfocal lenses, which stay in focus while zooming in or out.',
     stack: ['Astro', 'Go', 'TypeScript'],
     fallbackLanguage: 'TypeScript',
   },
   {
     id: 'varifocal-site',
-    name: 'This Site (a12s-dev/o)',
+    name: 'Varifocal Site (a12s-dev/o)',
     repo: 'a12s-dev/o',
     org: 'a12s-dev',
     kind: 'web',
@@ -116,13 +116,13 @@ export const projectCatalog: ProjectMeta[] = [
     role: 'secondary',
     icon: 'deployed_code',
     shape: 'Arch',
-    summary: 'Literally what you are looking at right now.',
+    summary: 'Static Astro and Starlight hub for builds, guides, and repository telemetry.',
     description:
-      'Static Astro + Starlight site wired up with Material 3 Expressive springs, morphing shapes, live GitHub release & commit syncing, SHA-256 hashes, and offline Pagefind search.',
-    note: 'Zero backend servers — every release and commit pulls straight from GitHub at build time.',
+      'Static Astro and Starlight site built with Material 3 tokens, build-time GitHub release and commit syncing, SHA-256 verification, and Pagefind search.',
+    note: 'No backend servers required. Every release, commit, and contribution square syncs at build time.',
     stack: ['Astro', 'Starlight', 'TypeScript', 'M3 Expressive'],
     internalHref: '/docs/',
-    internalLabel: 'Read the guides',
+    internalLabel: 'Read documentation',
     fallbackLanguage: 'Astro',
   },
   {
@@ -135,10 +135,10 @@ export const projectCatalog: ProjectMeta[] = [
     role: 'secondary',
     icon: 'folder_zip',
     shape: 'Pill',
-    summary: 'Samsung proprietary blobs, audio/sensor libs, and VNDK stuff.',
+    summary: 'Proprietary Samsung blobs, audio and sensor libraries, and VNDK files.',
     description:
-      'The extracted Samsung vendor tree for SM-A127F on LineageOS 23.2 — virtual proximity HAL, audio and sensor libs, and cleaned firmware with the leftover a21s junk ripped out.',
-    note: 'Stripping out stray a21s blobs so the tree actually belongs to the A12s.',
+      'Extracted Samsung vendor tree for SM-A127F on LineageOS 23.2, providing virtual proximity HAL, audio and sensor libraries, and cleaned firmware stripped of unrelated a21s files.',
+    note: 'Quietly evicting stray a21s blobs until the tree actually belongs to the A12s.',
     stack: ['Vendor Tree', 'Makefiles', 'Android VNDK'],
     fallbackLanguage: 'Makefile',
   },
@@ -152,10 +152,10 @@ export const projectCatalog: ProjectMeta[] = [
     role: 'tertiary',
     icon: 'description',
     shape: 'Pentagon',
-    summary: 'One manifest to pull all the A12s trees at once.',
+    summary: 'Local manifest XML to sync all Galaxy A12 trees together.',
     description:
-      'Drop-in local manifest XML that pulls the device, common, vendor, and kernel repos together so you do not have to clone five repos by hand just to kick off a build.',
-    note: 'Drop it into .repo/local_manifests, run repo sync, grab coffee.',
+      'Drop-in local manifest XML that pulls the device, common, vendor, and kernel repositories in one repo sync.',
+    note: 'Drop it into .repo/local_manifests, run repo sync, and go make tea.',
     stack: ['Repo Manifest', 'XML', 'LineageOS'],
     fallbackLanguage: 'XML',
   },
@@ -169,10 +169,10 @@ export const projectCatalog: ProjectMeta[] = [
     role: 'tertiary',
     icon: 'science',
     shape: 'Cookie4Sided',
-    summary: 'Experimental android13-5.10-lts GKI kernel work for A12s & M12.',
+    summary: 'Experimental android13-5.10-lts GKI kernel tree for A12s and M12.',
     description:
-      'Poking at a 5.10 LTS GKI kernel tree for Exynos 850 devices (A12s and M12). Very much an experiment — seeing how far this chip can actually be pushed.',
-    note: 'No promises it boots on the first try — that is half the fun.',
+      'Experimental 5.10 LTS GKI kernel tree targeting Exynos 850 devices (Galaxy A12 and M12) to explore newer kernel support on the platform.',
+    note: 'No promises it boots on the first try, which is half the reason it exists.',
     stack: ['Linux 5.10', 'GKI', 'Exynos 850', 'C'],
     fallbackLanguage: 'C',
   },
@@ -186,10 +186,10 @@ export const projectCatalog: ProjectMeta[] = [
     role: 'primary',
     icon: 'bolt',
     shape: 'Arrow',
-    summary: 'Flash a Samsung phone from another Android phone over USB.',
+    summary: 'Patched Heimdall build for flashing Samsung devices from Termux over USB.',
     description:
-      'Heimdall patched in C++ to run straight inside non-rooted Termux using termux-usb. No PC needed — just a USB cable and another Android device.',
-    note: 'Flashing a Samsung phone from another phone in Termux hits different.',
+      'Heimdall patched in C++ to operate inside non-rooted Termux via termux-usb, enabling Odin-protocol flashing from another Android device without a PC.',
+    note: 'Flashing one Samsung phone from another phone in Termux never stops feeling slightly illegal.',
     stack: ['C++', 'Termux', 'libusb', 'Odin Protocol'],
     fallbackLanguage: 'C++',
   },
@@ -203,10 +203,10 @@ export const projectCatalog: ProjectMeta[] = [
     role: 'secondary',
     icon: 'smartphone',
     shape: 'SoftBurst',
-    summary: 'Bringing the Exynos 850 work over to the Galaxy M12.',
+    summary: 'Exynos 850 bring-up trees adapted for the Samsung Galaxy M12.',
     description:
-      'Device and vendor bring-up trees for the Samsung Galaxy M12, reusing the Exynos 850 fixes and hardware work figured out on the A12s.',
-    note: 'Same Exynos 850 heart as the A12s, so most platform fixes carry straight across.',
+      'Device and vendor bring-up trees for the Samsung Galaxy M12, reusing platform fixes and hardware configuration developed for the Galaxy A12.',
+    note: 'Same Exynos 850 silicon underneath, so most platform fixes travel well.',
     stack: ['Exynos 850', 'Makefiles', 'Bring-up'],
     fallbackLanguage: 'Makefile',
   },
@@ -277,16 +277,16 @@ const FORK_NOTES: readonly string[] = [
 ];
 
 const ANDROID_NOTES: readonly string[] = [
-  'Part of the Android bring-up puzzle — one repo closer to a solid daily driver.',
-  'Synced straight from GitHub Actions whenever new Android tree commits land.',
-  'Built around keeping older hardware running clean, modern Android.',
+  'Another piece of the Android bring-up puzzle, one commit closer to a calm daily driver.',
+  'Synced automatically by GitHub Actions whenever new device tree changes land.',
+  'Part of keeping older hardware running clean, current Android.',
 ];
 
 const GENERAL_NOTES: readonly string[] = [
-  'Pulled straight from GitHub at build time — check the repo for the latest commits.',
-  'Lives out in the open on GitHub. Poke around the commits to see what changed last.',
-  'Built in the terminal and synced automatically whenever GitHub Actions rebuilds this site.',
-  'Auto-generated card straight from the repository metadata — tap Code to jump into the source.',
+  'Pulled straight from GitHub at build time. Check the commit log for what changed last.',
+  'Open source on GitHub, complete with whatever commit messages made sense at midnight.',
+  'Built from the terminal and synced automatically whenever GitHub Actions rebuilds this site.',
+  'Card generated from repository metadata. Open Code to inspect the source directly.',
 ];
 
 const ACRONYMS = new Map<string, string>([
@@ -401,7 +401,7 @@ export function synthesizeProject(repo: RepoSnapshot): ProjectMeta {
   const role = pick(RANDOM_ROLES, h2);
   const icon = inferIcon(repo, kind, h3);
 
-  const cleanDesc = repo.description?.trim();
+  const cleanDesc = repo.description?.replace(/\s*—\s*/g, ', ').trim();
   const langPhrase = repo.language ? `${repo.language} ` : '';
   const summary = cleanDesc
     ? cleanDesc.length > 110
@@ -456,16 +456,16 @@ export const orgInfo: Record<ProjectOrg, { label: string; href: string; tagline:
   'a12s-dev': {
     label: 'a12s-dev',
     href: 'https://github.com/a12s-dev',
-    tagline: 'ROMs, kernels, recoveries, and everything Galaxy A12.',
+    tagline: 'ROMs, kernels, recoveries, and device trees for the Galaxy A12.',
   },
   themiddlezone: {
     label: 'TheMiddleZone',
     href: 'https://github.com/themiddlezone',
-    tagline: 'Kind of in the middle of things — Parfocal and side projects.',
+    tagline: 'Parfocal and self-hosted web software projects.',
   },
   varifocal: {
     label: 'Personal',
     href: 'https://github.com/varifocal',
-    tagline: 'GKI experiments, Termux flashing tools, and whatever else I break.',
+    tagline: 'Kernel experiments, Termux flashing tools, and personal repositories.',
   },
 };

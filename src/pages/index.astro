@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Base from '../layouts/Base.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 import Icon from '../components/Icon.astro';
@@ -22,13 +22,13 @@ const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 
 <Base searchTitle="Varifocal">
   <section class="page intro">
     <p class="eyebrow">varifocal · a12s-dev · themiddlezone</p>
-    <h1 class="display">ROMs, kernels, and whatever I'm cooking.</h1>
+    <h1 class="display">Android ROMs, kernels, and open-source tools.</h1>
     <p class="lede">
-      Flashable LineageOS and SukiSU builds, root &amp; GSI guides, the repos behind them, and a bit about me.
+      LineageOS and SukiSU builds, root and GSI installation guides, source repositories, and developer notes.
     </p>
   </section>
 
-  <section class="page" aria-label="Where to go">
+  <section class="page" aria-label="Sections">
     <ul class="browse">
       <li class="rise" style="--i: 0">
         <a
@@ -39,18 +39,18 @@ const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 
           <span class="shape-icon" style={`${morphStyle('Cookie9Sided', 'Sunny')}; --i: 0`} aria-hidden="true">
             <Icon name="android" fill />
           </span>
-          <span class="tile-kicker">Phone stuff</span>
+          <span class="tile-kicker">Downloads</span>
           <span class="tile-title">Android ROMs</span>
           {
             latest && (
               <span class="tile-detail">
-                Newest: <strong>{latest.data.name}</strong>, out {formatDate(latest.data.publishedAt)}.
+                Latest: <strong>{latest.data.name}</strong>, released {formatDate(latest.data.publishedAt)}.
               </span>
             )
           }
           <span class="tile-foot">
             <span>
-              {plural(builds.length, 'build')} · {plural(devices.length, 'phone')}
+              {plural(builds.length, 'build')} · {plural(devices.length, 'device')}
             </span>
             <span class="go" aria-hidden="true">
               <Icon name="arrow_forward" />
@@ -68,7 +68,7 @@ const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 
           <span class="shape-icon" style={`${morphStyle('Gem', 'Cookie12Sided')}; --i: 1`} aria-hidden="true">
             <Icon name="deployed_code" fill />
           </span>
-          <span class="tile-kicker">On GitHub</span>
+          <span class="tile-kicker">GitHub</span>
           <span class="tile-title">Projects</span>
           <span class="tile-detail">
             <span class="tile-list">
@@ -76,7 +76,7 @@ const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 
             </span>
           </span>
           <span class="tile-foot">
-            <span>{projects.length} repos, explained</span>
+            <span>{projects.length} repositories</span>
             <span class="go" aria-hidden="true">
               <Icon name="arrow_forward" />
             </span>
@@ -93,11 +93,11 @@ const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 
           <span class="shape-icon" style={`${morphStyle('Cookie12Sided', 'Sunny')}; --i: 2`} aria-hidden="true">
             <BrandIcon name="user" />
           </span>
-          <span class="tile-kicker">Who's behind this</span>
-          <span class="tile-title">About me</span>
-          <span class="tile-detail">Vari, a student dev who'd rather fix old phones than buy new ones.</span>
+          <span class="tile-kicker">Profile</span>
+          <span class="tile-title">About</span>
+          <span class="tile-detail">Student developer maintaining Exynos 850 ROMs, kernels, and web software.</span>
           <span class="tile-foot">
-            <span>Socials, stats, commits</span>
+            <span>Links, languages, commits</span>
             <span class="go" aria-hidden="true">
               <Icon name="arrow_forward" />
             </span>

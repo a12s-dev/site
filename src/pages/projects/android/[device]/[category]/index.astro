@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Base from '../../../../../layouts/Base.astro';
 import BuildRow from '../../../../../components/BuildRow.astro';
 import FilterSegments from '../../../../../components/FilterSegments.astro';
@@ -113,8 +113,8 @@ const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(hr
         </ul>
 
         <p class="legend">
-          <strong>Official</strong> = daily-driver safe. <strong>Test</strong> = fresh changes, might have bugs — flash
-          if you don't mind messing around.
+          <strong>Official</strong> builds are tested for daily use. <strong>Test</strong> builds include newer changes
+          and may contain bugs.
         </p>
         {repo && (
           <a class="btn btn-text source" href={`https://github.com/${repo}/releases`}>
@@ -170,7 +170,7 @@ const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(hr
   {
     totalCount === 0 && (
       <section class="page">
-        <p class="empty">Nothing here yet — check back soon.</p>
+        <p class="empty">No releases published here yet. Check back soon.</p>
       </section>
     )
   }

@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Base from '../layouts/Base.astro';
 import Avatar from '../components/Avatar.astro';
 import BrandIcon from '../components/BrandIcon.astro';
@@ -46,7 +46,7 @@ const langColors = [
 
 <Base
   title="About"
-  description="Yo, I'm Vari (Varifocal). Student dev building Android ROMs and Exynos 850 kernels, plus some web stuff."
+  description="Vari (Varifocal), student developer maintaining Android ROMs, Exynos 850 kernels, and web software."
   searchTitle="About Varifocal"
   trail={[{ label: 'About', sub: '@varifocal', brandIcon: 'user', chip: true, transitionName: 'section-about' }]}
 >
@@ -78,11 +78,11 @@ const langColors = [
         </a>
 
         <div class="who-copy">
-          <p class="who-kicker">@{profile.login} · student dev</p>
-          <h1 id="about-title" class="who-name">Yo, I'm Vari.</h1>
+          <p class="who-kicker">@{profile.login} · student developer</p>
+          <h1 id="about-title" class="who-name">Varifocal</h1>
           <p class="who-line">
-            I build Android ROMs and kernels for the Exynos 850. Mostly LineageOS 23.2 on the Galaxy A12 with SukiSU on
-            top, plus web stuff when I need a break from Makefiles.
+            Building Android ROMs and Linux kernels for the Exynos 850 platform, primarily LineageOS 23.2 and SukiSU on
+            the Galaxy A12, alongside web tooling and self-hosted software.
           </p>
         </div>
       </div>
@@ -192,8 +192,8 @@ const langColors = [
 
   <section class="page section" aria-labelledby="me-heading">
     <div class="section-head">
-      <h2 id="me-heading">More about me</h2>
-      <p class="section-sub">Click any card to open it up.</p>
+      <h2 id="me-heading">Background</h2>
+      <p class="section-sub">Select any card for details.</p>
     </div>
 
     <ul class="push-grid push-stretch" style="--push-basis: 15.5rem">
@@ -203,21 +203,21 @@ const langColors = [
           icon="android"
           shape="Cookie9Sided"
           kicker="Current focus"
-          title="Right now"
-          summary="LineageOS 23.2 + SukiSU on the Galaxy A12."
-          note="Half my week is kernel panic logs, the other half is celebrating when Wi-Fi and sensors finally come up."
+          title="Active work"
+          summary="LineageOS 23.2 and SukiSU Ultra for the Galaxy A12."
+          note="Half the week goes into reading kernel panic logs; the other half is quiet relief when Wi-Fi and sensors actually come up."
           index={0}
         >
-          <p class="xcard-desc">Most of my time goes into getting Android 16 to feel stock-solid on the A12s.</p>
+          <p class="xcard-desc">Focused on making Android 16 stable and reliable for daily use on the Galaxy A12 (a12s).</p>
           <ul class="xcard-list">
-            <li>Device tree: common VINTF manifest, keymaster back on, GNSS cleanup</li>
-            <li>Kernel: touch firmware for non-BOE panels, DTBOs built in Actions</li>
+            <li>Device tree: common VINTF manifest, keymaster bring-up, GNSS cleanup</li>
+            <li>Kernel: touch firmware for non-BOE panels, DTBOs built in GitHub Actions</li>
             <li>Vendor: audio and sensor blobs, virtual proximity HAL</li>
           </ul>
           <div class="button-group">
             <a class="btn btn-m btn-tonal" href={url('/projects/android/')}>
               <Icon name="android" />
-              Android hub
+              Android downloads
             </a>
             <a class="btn btn-m btn-outlined" href={url('/changelog/')}>
               <Icon name="history" />
@@ -232,13 +232,13 @@ const langColors = [
           icon="terminal"
           shape="Gem"
           role="secondary"
-          kicker="Daily stack"
-          title="What I use"
-          summary="C and Makefiles, kernel trees, plus Astro, TypeScript and Go."
-          note="If it doesn't compile from a terminal, I'm probably already looking for an alternative."
+          kicker="Toolkit"
+          title="Languages & tools"
+          summary="C, Makefiles, Linux kernel trees, Astro, TypeScript, and Go."
+          note="If it refuses to compile from a terminal, I am probably already shopping for an alternative."
           index={1}
         >
-          <p class="xcard-subhead">Android &amp; low-level</p>
+          <p class="xcard-subhead">Android &amp; systems</p>
           <ul class="xcard-stack">
             <li>C</li>
             <li>Makefiles</li>
@@ -264,15 +264,15 @@ const langColors = [
           icon="memory"
           shape="Sunny"
           role="tertiary"
-          kicker="Next up"
-          title="Figuring out"
-          summary="Kernel tuning, GKI 5.10, and uni prep."
-          note="Trying to balance exam prep with debugging a 5.10 GKI kernel at 1 AM — somehow making both work."
+          kicker="In progress"
+          title="Exploring next"
+          summary="Kernel tuning, 5.10 GKI bring-up, and university prep."
+          note="Balancing exam prep with debugging a 5.10 GKI kernel at 1 AM somehow works out, mostly."
           index={2}
         >
           <p class="xcard-desc">
-            Learning how to actually tune a kernel instead of just making it boot, and poking at a 5.10 GKI tree to see
-            how far the Exynos 850 can go. Outside of that, locking in on school so I can get into a good uni.
+            Moving beyond basic kernel bring-up into scheduler and power tuning, while experimenting with a 5.10 LTS GKI
+            tree for the Exynos 850 alongside school and university preparation.
           </p>
         </ExpandCard>
       </li>
@@ -281,15 +281,15 @@ const langColors = [
           id="me-off"
           icon="bolt"
           shape="Clover4Leaf"
-          kicker="Real life"
-          title="Off the keyboard"
-          summary="Drawing, ball sports, two martial arts."
-          note="Turns out throwing punches at training is great stress relief after a 4-hour AOSP build fails at 98%."
+          kicker="Outside code"
+          title="Interests"
+          summary="Drawing, team sports, and martial arts."
+          note="Turns out heavy bag work is surprisingly effective therapy after a four-hour AOSP build fails at 98%."
           index={3}
         >
           <p class="xcard-desc">
-            I draw, play volleyball, basketball and football, and train in two martial arts: a traditional style and
-            kung fu.
+            Outside of software, I draw, play volleyball, basketball, and football, and train in two martial arts: a
+            traditional style and kung fu.
           </p>
         </ExpandCard>
       </li>
@@ -298,10 +298,10 @@ const langColors = [
 
   <section class="page section" aria-labelledby="org-heading">
     <div class="section-head">
-      <h2 id="org-heading">The good stuff</h2>
-      <p class="section-sub">Only the org projects actually worth opening.</p>
+      <h2 id="org-heading">Featured projects</h2>
+      <p class="section-sub">Key repositories maintained under a12s-dev and TheMiddleZone.</p>
       <a class="btn btn-text head-link" href={url('/projects/')}>
-        Everything
+        View all
         <Icon name="arrow_forward" />
       </a>
     </div>
@@ -365,8 +365,8 @@ const langColors = [
 
   <section class="page section" aria-labelledby="lang-heading">
     <div class="section-head">
-      <h2 id="lang-heading">What it's written in</h2>
-      <p class="section-sub">Main language of each of my {stats.totalRepos} repos.</p>
+      <h2 id="lang-heading">Languages</h2>
+      <p class="section-sub">Primary language distribution across {stats.totalRepos} repositories.</p>
     </div>
 
     <div class="langs">

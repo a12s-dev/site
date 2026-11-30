@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Base from '../../layouts/Base.astro';
 import BrandIcon from '../../components/BrandIcon.astro';
 import ExpandCard from '../../components/ExpandCard.astro';
@@ -39,9 +39,10 @@ const filterOptions = [
 >
   <section class="page intro">
     <p class="eyebrow">GitHub · Open source</p>
-    <h1 class="display">Everything I'm building.</h1>
+    <h1 class="display">Projects</h1>
     <p class="lede">
-      Tap any project to open the full breakdown, stack, and links. Phone ROM &amp; kernel downloads live under Android.
+      Repositories, contribution history, and build tools across a12s-dev, TheMiddleZone, and varifocal. Select any card
+      for details.
     </p>
   </section>
 
@@ -57,10 +58,10 @@ const filterOptions = [
           <Icon name="android" fill />
         </span>
         <div class="hub-copy">
-          <p class="hub-kicker">Phone ROM dev · /projects/android</p>
+          <p class="hub-kicker">Android builds · /projects/android</p>
           <h2>Android ROMs &amp; Kernels</h2>
           <p>
-            LineageOS 23.2 zips, SukiSU Ultra kernels, install guides, and SHA-256 hashes for{' '}
+            LineageOS 23.2 builds, SukiSU Ultra kernels, installation guides, and SHA-256 checksums for{' '}
             {devices.map((d) => `${d.data.name} (${d.data.codename})`).join(', ')} ({plural(builds.length, 'build')}).
           </p>
         </div>
@@ -69,11 +70,11 @@ const filterOptions = [
       <div class="button-group hub-actions">
         <a class="btn btn-m hub-primary" href={url('/projects/android/')}>
           <Icon name="download" />
-          Grab a build
+          Browse downloads
         </a>
         <a class="btn btn-m btn-tonal" href={url('/docs/')}>
           <Icon name="menu_book" />
-          Read the guides
+          Documentation
         </a>
         <a class="btn btn-text hub-ext" href={orgInfo['a12s-dev'].href}>
           <BrandIcon name="github" />
@@ -88,8 +89,8 @@ const filterOptions = [
   <section class="page directory" aria-labelledby="all-projects" data-filter-scope>
     <div class="dir-head">
       <div>
-        <h2 id="all-projects">The full list</h2>
-        <p class="dir-sub">Filter by org, tap any card to open it.</p>
+        <h2 id="all-projects">Repositories</h2>
+        <p class="dir-sub">Filter by organization and select any card for full details.</p>
       </div>
       <FilterSegments name="org" label="Filter projects by owner" options={filterOptions} />
     </div>
@@ -162,7 +163,7 @@ const filterOptions = [
   </section>
 
   <section class="page orgs" aria-labelledby="orgs-heading">
-    <h2 id="orgs-heading">Where they live</h2>
+    <h2 id="orgs-heading">Organizations</h2>
     <ul class="list-group">
       {
         (['a12s-dev', 'themiddlezone'] as const).map((key, i) => (

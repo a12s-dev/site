@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
- * Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+ * Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
  */
 
 /*
@@ -922,7 +922,7 @@ starlight-tabs [role='tab'] {
   color: var(--md-sys-color-on-secondary-container) !important;
 }
 
-/* Hide Expressive Code's default tiny black floating tooltip — replaced by our full-block transform */
+/* Hide Expressive Code's default tiny black floating tooltip, replaced by our full-block transform */
 .expressive-code .copy .feedback {
   display: none !important;
 }

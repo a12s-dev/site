@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 /**
  * Material 3 Expressive pointer-origin radial ripple + GPU-composited
  * interruptible spring physics for cards, buttons, and neighbor-push recoil.
  *
  * All push/recoil motion runs purely on the Web Animations API compositor
- * thread using analytical damped harmonic oscillator keyframes — zero CSS
+ * thread using analytical damped harmonic oscillator keyframes with zero CSS
  * transition snapping, zero layout reflow, and silky 60/90/120Hz continuity
  * even across rapid taps or mid-flight interrupts.
  */

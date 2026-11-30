@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 export const site = {
   name: 'Varifocal',
-  tagline: 'ROMs, kernels, and side projects',
+  tagline: 'Android ROMs, kernels, and open-source tools',
   description:
-    'Android ROMs, SukiSU kernels, projects, and portfolio by Vari (Varifocal / a12s-dev / TheMiddleZone).',
+    'Android ROMs, SukiSU kernels, projects, and documentation by Varifocal (a12s-dev / TheMiddleZone).',
   author: 'varifocal',
   email: 'varifocall@gmail.com',
   repo: 'https://github.com/themiddlezone/Help-me-out',

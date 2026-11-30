@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import { render } from 'astro:content';
 import Base from '../../../../../layouts/Base.astro';
 import BuildBadges from '../../../../../components/BuildBadges.astro';
@@ -90,8 +90,8 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
           <div class="warning" role="note">
             <Icon name="warning" fill />
             <p>
-              <strong>Heads up — this is a test build.</strong> Stuff might break. Back up anything you care about
-              before flashing.
+              <strong>Pre-release test build.</strong> Experimental changes may cause instability. Back up important
+              data before flashing.
             </p>
           </div>
         )

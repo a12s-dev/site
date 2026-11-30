@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Base from '../../../../layouts/Base.astro';
 import FilterSegments from '../../../../components/FilterSegments.astro';
 import Icon from '../../../../components/Icon.astro';
@@ -106,8 +106,8 @@ const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(hr
   <section class="page intro">
     <h1 class="display">Other files &amp; Root</h1>
     <p class="lede">
-      Organized into folders for the {name} ({codename}) — Magisk, GApps, flashable fixes, and PC tools with notes on
-      when and how to use each file.
+      Organized into folders for the {name} ({codename}), including Magisk, GApps, flashable fixes, and PC utilities
+      with usage notes.
     </p>
   </section>
 
@@ -201,8 +201,8 @@ const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(hr
               <Icon name="folder" fill />
             </span>
           </div>
-          <h2>Empty for now</h2>
-          <p>Nothing to drop here yet — extras will land here once there's something worth sharing.</p>
+          <h2>No extra files yet</h2>
+          <p>Additional utilities and flashable packages for this device will appear here once published.</p>
           <a class="btn btn-tonal btn-m" href={url(`/projects/android/${device.id}/`)}>
             <Icon name="arrow_back" />
             Back to {name}

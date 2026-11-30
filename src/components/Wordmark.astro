@@ -1,10 +1,10 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 /**
  * The footer wordmark. Expands dramatically as it scrolls into view while
  * each letter morphs across font styles. Once in view, chaotic multi-letter
- * glitch bursts tear across 3-8 letters at once — scrambling glyphs, slamming
+ * glitch bursts tear across 3-8 letters at once, scrambling glyphs, slamming
  * variable font axes, splitting chromatic channels, and snapping back to true
  * "Varifocal" on M3 Expressive springs.
  */
@@ -415,7 +415,7 @@ const letters: [string, number, number, number, number, number, number, number][
 
   /*
    * 100% GPU compositor-only scroll-driven grow + staggered letter entrance
-   * (scale, translate, opacity only — zero font re-shaping or layout reflow
+   * (scale, translate, opacity only; zero font re-shaping or layout reflow
    * during scroll so it runs locked 60/90/120fps on mobile).
    */
   @supports (animation-timeline: view()) {

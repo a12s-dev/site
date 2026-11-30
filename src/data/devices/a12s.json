@@ -119,7 +119,7 @@
     {
       "name": "Boot-splash.tar",
       "summary": "Custom Odin-flashable boot splash logo for SM-A127F",
-      "note": "Replaces the default Samsung boot splash screen. Flash via Odin Patched on an unlocked bootloader — purely cosmetic and reversible by reflashing stock BL/up_param.",
+      "note": "Replaces the default Samsung boot splash screen. Flash via Odin Patched on an unlocked bootloader. Purely cosmetic and reversible by reflashing stock BL/up_param.",
       "href": "https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/customization/Boot-splash.tar",
       "size": "770 KB",
       "tag": "Odin .tar",

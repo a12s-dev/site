@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { morphStyle } from '../lib/shapes';
@@ -17,8 +17,8 @@ const issueUrl = `${site.sourceUrl}/issues`;
 ---
 
 <Base
-  title="500 — Something went wrong"
-  description="An unexpected error happened while rendering this page."
+  title="500: Internal error"
+  description="An unexpected error occurred while rendering this page."
   trail={[{ label: '500', sub: 'Error', icon: 'bug_report', chip: true, transitionName: 'section-500' }]}
 >
   <section class="page err">
@@ -33,11 +33,10 @@ const issueUrl = `${site.sourceUrl}/issues`;
         <span class="emblem-code">500</span>
       </div>
 
-      <p class="eyebrow">Unexpected error</p>
-      <h1 class="display">Well, that crashed.</h1>
+      <p class="eyebrow">Error 500 · Server error</p>
+      <h1 class="display">Something went wrong.</h1>
       <p class="lede">
-        Something broke while rendering this page. Try reloading, jump back home, or switch to Bare HTML mode if your
-        browser is having trouble.
+        An unexpected error occurred while loading this page. Try reloading, return home, or open Bare HTML mode.
       </p>
 
       {

@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import '../styles/global.css';
 import CompatFallback from '../components/CompatFallback.astro';
 import ExternalLinkConfirm from '../components/ExternalLinkConfirm.astro';
@@ -51,7 +51,7 @@ const section = sectionFor(stripBase(Astro.url.pathname));
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`} />
+    <meta property="og:image:alt" content={title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title ?? site.name} />
     <meta name="twitter:description" content={description} />

@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { morphStyle } from '../lib/shapes';
@@ -43,8 +43,8 @@ const destinations = [
 ---
 
 <Base
-  title="404 — Page not found"
-  description="That page doesn't exist or moved somewhere else."
+  title="404: Page not found"
+  description="The requested page could not be found."
   trail={[{ label: '404', sub: 'Not found', icon: 'warning', chip: true, transitionName: 'section-404' }]}
 >
   <section class="page lost">
@@ -63,10 +63,10 @@ const destinations = [
         <span class="emblem-code">404</span>
       </div>
 
-      <p class="eyebrow">Signal lost · Not found</p>
-      <h1 class="display">Ah hell naw — nothing's here.</h1>
+      <p class="eyebrow">Error 404 · Not found</p>
+      <h1 class="display">Page not found.</h1>
       <p class="lede">
-        Wrong URL, dead link, or I moved this page while reorganizing things.
+        The link may be outdated or the page may have moved. Use search or choose a section below.
       </p>
 
       <div class="path-pill" data-lost-path-wrap hidden>

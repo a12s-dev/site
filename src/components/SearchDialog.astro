@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Icon from './Icon.astro';
 import LoadingIndicator from './LoadingIndicator.astro';
 import { url } from '../lib/url';
@@ -317,7 +317,7 @@ const quickJumps = [
       } catch {
         skeleton!.hidden = true;
         status!.hidden = false;
-        status!.textContent = 'Live search runs on the published site — use Quick jumps below in local dev.';
+        status!.textContent = 'Live search runs on the published site. Use Quick jumps below in local dev.';
         emptyPanel!.hidden = false;
         return;
       }
