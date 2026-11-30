@@ -126,13 +126,17 @@ const titleId = `${id}-dialog-title`;
 <script>
   if (!(window as Window & { __vfCardDialogBound?: boolean }).__vfCardDialogBound) {
     (window as Window & { __vfCardDialogBound?: boolean }).__vfCardDialogBound = true;
+    const returnFocus = new WeakMap<HTMLDialogElement, HTMLElement>();
 
     document.addEventListener('click', (event) => {
       const target = event.target as Element | null;
       const trigger = target?.closest<HTMLButtonElement>('[data-dialog-open]');
       if (trigger) {
         const dialog = document.getElementById(trigger.dataset.dialogOpen!) as HTMLDialogElement | null;
-        if (dialog && !dialog.open) dialog.showModal();
+        if (dialog && !dialog.open) {
+          returnFocus.set(dialog, trigger);
+          dialog.showModal();
+        }
         return;
       }
 
@@ -142,5 +146,17 @@ const titleId = `${id}-dialog-title`;
         dialog.close();
       }
     });
+
+    // Restore keyboard focus to the card trigger whenever an ExpandCard dialog closes.
+    document.addEventListener(
+      'close',
+      (event) => {
+        const dialog = event.target;
+        if (!(dialog instanceof HTMLDialogElement) || !dialog.hasAttribute('data-card-dialog')) return;
+        const trigger = returnFocus.get(dialog);
+        if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+      },
+      true,
+    );
   }
 </script>

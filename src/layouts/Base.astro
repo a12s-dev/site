@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import '../styles/global.css';
+import CompatFallback from '../components/CompatFallback.astro';
 import ExternalLinkConfirm from '../components/ExternalLinkConfirm.astro';
 import FloatingToolbar from '../components/FloatingToolbar.astro';
 import NavLoader from '../components/NavLoader.astro';
@@ -110,5 +111,6 @@ const section = sectionFor(stripBase(Astro.url.pathname));
     <FloatingToolbar current={section} />
     <NavLoader />
     <ExternalLinkConfirm />
+    <CompatFallback />
   </body>
 </html>

@@ -312,6 +312,8 @@ import { morphStyle } from '../lib/shapes';
           if (dialog!.open) dialog!.close();
           if (target) {
             target.style.visibility = '';
+            // Return keyboard focus to the triggering element for screen readers & keyboard users.
+            if (target.isConnected) target.focus({ preventScroll: true });
             // Subtle tactile settle pulse as the popup lands back into the button.
             if (!isReduced() && target.isConnected) {
               target.animate(

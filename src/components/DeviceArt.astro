@@ -288,6 +288,12 @@ const uid = `dev-${device}`;
     animation: none;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    :is(.sun, .blob, .phone) {
+      animation: none;
+    }
+  }
+
   .sun,
   .blob,
   .phone {

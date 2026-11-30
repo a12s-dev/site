@@ -31,6 +31,17 @@
     scrollbar-color: var(--md-sys-color-outline-variant) transparent;
     accent-color: var(--md-sys-color-primary);
     hanging-punctuation: first;
+    /* Keep keyboard-focused and anchor-targeted items clear of sticky header & floating toolbar. */
+    scroll-padding-top: calc(var(--top-bar-height) + 1.5rem);
+    scroll-padding-bottom: calc(var(--toolbar-height) + 2rem);
+  }
+
+  :target,
+  h1[id],
+  h2[id],
+  h3[id],
+  h4[id] {
+    scroll-margin-top: calc(var(--top-bar-height) + 1.5rem);
   }
 
   @media (prefers-reduced-motion: no-preference) {

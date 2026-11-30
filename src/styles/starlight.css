@@ -72,10 +72,10 @@
   --sl-nav-pad-x: 1rem;
   --sl-nav-gap: 0.5rem;
   --sl-menu-button-size: 2.75rem;
-  --sl-sidebar-width: 18rem;
-  --sl-sidebar-pad-x: 1rem;
-  --sl-content-width: 48rem;
-  --sl-content-pad-x: clamp(1rem, 3.5vw, 1.75rem);
+  --sl-sidebar-width: 16rem;
+  --sl-sidebar-pad-x: 0.85rem;
+  --sl-content-width: 100%;
+  --sl-content-pad-x: clamp(1rem, 2.5vw, 2rem);
 }
 
 @media (min-width: 50rem) {
@@ -83,6 +83,14 @@
     --sl-nav-pad-x: 1.5rem;
     --sl-menu-button-size: 3.25rem;
   }
+}
+
+/* Starlight's root wrapper shares `.page` with custom pages; keep it full-bleed
+ * so it never reserves extra outer gutter on the left side of docs content. */
+.page.sl-flex {
+  inline-size: 100%;
+  max-inline-size: none;
+  margin-inline: 0;
 }
 
 /* Header scroll lift ------------------------------------------------------- */
@@ -504,17 +512,78 @@
   }
 }
 
-/* Table of contents (desktop + mobile) ------------------------------------- */
+/* Table of contents + full-width adaptive main content --------------------- */
+
+.main-pane {
+  min-inline-size: 0;
+  width: 100%;
+}
+
+.main-pane .sl-container {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
+@media (min-width: 72rem) {
+  .main-pane,
+  [data-has-sidebar][data-has-toc] .main-pane {
+    flex: 1 1 0;
+    width: auto;
+    min-inline-size: 0;
+    --sl-content-margin-inline: 0;
+  }
+
+  .right-sidebar-container {
+    flex: 0 0 auto;
+    width: fit-content;
+    min-inline-size: 0;
+    max-inline-size: 12.25rem;
+    margin-inline-start: 0;
+  }
+
+  .right-sidebar {
+    position: sticky;
+    top: var(--sl-nav-height);
+    height: calc(100dvh - var(--sl-nav-height));
+    padding-top: 0.75rem;
+    width: fit-content;
+    max-inline-size: 12.25rem;
+  }
+
+  .right-sidebar-panel {
+    inline-size: fit-content;
+    max-inline-size: 12.25rem;
+    padding: 0.65rem 0.6rem;
+  }
+
+  .right-sidebar-panel .sl-container {
+    width: fit-content;
+    max-width: 11rem;
+  }
+}
 
 starlight-toc h2 {
-  font: var(--type-label-l-em);
-  letter-spacing: var(--track-label-l);
+  font: var(--type-label-s-em);
+  letter-spacing: var(--track-label-s);
   color: var(--md-sys-color-on-surface-variant);
+  margin-block-end: 0.3rem;
+}
+
+starlight-toc ul {
+  font-size: 0.75rem;
+  line-height: 1.3;
 }
 
 starlight-toc a {
-  border-radius: var(--shape-full);
-  padding: 0.35rem 0.75rem;
+  display: inline-block;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  border-radius: var(--shape-s);
+  padding: 0.18rem 0.45rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
   transition:
     background-color var(--spring-default-effects),
     color var(--spring-default-effects),
@@ -524,7 +593,7 @@ starlight-toc a {
 starlight-toc a:hover {
   background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent);
   color: var(--md-sys-color-on-surface);
-  translate: 3px 0;
+  translate: 2px 0;
 }
 
 starlight-toc a[aria-current='true'] {
@@ -542,17 +611,17 @@ mobile-starlight-toc nav {
 }
 
 mobile-starlight-toc summary {
-  padding: 0.5rem var(--sl-nav-pad-x);
+  padding: 0.32rem var(--sl-nav-pad-x);
   border-bottom: 1px solid var(--md-sys-color-surface-container-high);
 }
 
 mobile-starlight-toc .toggle {
-  padding: 0.35rem 0.85rem;
+  padding: 0.22rem 0.65rem;
   border: 0;
   border-radius: var(--shape-full);
   background-color: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface);
-  font: var(--type-label-l-em);
+  font: var(--type-label-m-em);
   transition:
     background-color var(--spring-default-effects),
     color var(--spring-default-effects),
@@ -569,29 +638,40 @@ mobile-starlight-toc .toggle:active {
 }
 
 mobile-starlight-toc .caret {
+  inline-size: 1rem;
+  block-size: 1rem;
   transition: transform var(--spring-fast-spatial);
 }
 
 mobile-starlight-toc .display-current {
-  font: var(--type-label-l);
+  font: var(--type-label-m);
   color: var(--md-sys-color-on-surface-variant);
 }
 
 mobile-starlight-toc .dropdown {
-  margin: 0.5rem var(--sl-nav-pad-x) 0;
-  padding: 0.5rem;
+  inline-size: fit-content;
+  min-inline-size: 9.5rem;
+  max-inline-size: min(16rem, calc(100vw - 2 * var(--sl-nav-pad-x)));
+  margin: 0.3rem var(--sl-nav-pad-x) 0;
+  padding: 0.3rem;
+  max-block-size: 48dvh;
+  overflow-y: auto;
   border: 0;
-  border-radius: var(--shape-xl);
+  border-radius: var(--shape-l);
   background-color: var(--md-sys-color-surface-container-high);
   box-shadow: var(--elevation-3);
-  animation:
-    vf-rise var(--spring-fast-spatial) both,
-    vf-fade var(--spring-fast-effects) both;
+  transform-origin: top left;
 }
 
 mobile-starlight-toc .dropdown a {
-  border-radius: var(--shape-l);
-  padding: 0.5rem 0.75rem;
+  display: inline-block;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  border-radius: var(--shape-s);
+  padding: 0.26rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
   transition: background-color var(--spring-default-effects);
 }
 
@@ -718,4 +798,188 @@ mobile-starlight-toc .dropdown a[aria-current='true'] {
 
 .sl-markdown-content details:not(:where(.not-content *)) summary:hover {
   background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
+}
+
+/* Smooth chevron rotation on markdown & custom details summaries */
+.sl-markdown-content details:not(:where(.not-content *)) summary::marker,
+.sl-markdown-content details:not(:where(.not-content *)) summary::-webkit-details-marker {
+  color: var(--md-sys-color-primary);
+}
+
+/* Starlight Tabs (original clean underline tabs + gliding indicator & panel motion) */
+
+starlight-tabs [role='tablist'] {
+  position: relative;
+}
+
+starlight-tabs .vf-tab-indicator {
+  position: absolute;
+  inset-block-end: -2px;
+  inset-inline-start: 0;
+  block-size: 2.5px;
+  border-radius: var(--shape-full);
+  background-color: var(--md-sys-color-primary);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform var(--spring-fast-spatial),
+    width var(--spring-fast-spatial),
+    opacity var(--spring-fast-effects);
+}
+
+starlight-tabs .vf-tab-indicator[data-ready] {
+  opacity: 1;
+}
+
+starlight-tabs[data-vf-tabs-ready] [role='tab'][aria-selected='true'] {
+  border-color: transparent;
+}
+
+starlight-tabs [role='tab'] {
+  transition: color var(--spring-default-effects);
+}
+
+/* Expressive Code blocks: clean M3 block (no macOS traffic lights) + copy
+ * transform overlay that turns the whole block into "Copied!" and restores. */
+
+.expressive-code .frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--shape-xl);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container-lowest);
+  box-shadow: none;
+}
+
+/* Strip macOS traffic-light dots completely */
+.expressive-code .frame.is-terminal .header::before,
+.expressive-code .frame.is-terminal .header::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Collapse empty terminal headers so shell blocks are pure clean blocks */
+.expressive-code .frame.is-terminal .header:has(.title:empty),
+.expressive-code .frame.is-terminal figcaption.header:not(:has(.title:not(:empty))) {
+  display: none !important;
+}
+
+/* Clean flat M3 label bar when an explicit filename title is provided */
+.expressive-code .frame .header {
+  border: 0;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container);
+  padding-inline: 1rem;
+}
+
+.expressive-code .frame.is-terminal .header {
+  justify-content: flex-start;
+}
+
+.expressive-code .frame pre {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  transition:
+    opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+    transform 260ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Keep the copy button floating crisply in the top-right corner of the block */
+.expressive-code .frame:not(:has(.header .title:not(:empty))) .copy {
+  inset-block-start: 0.5rem !important;
+  inset-inline-end: 0.5rem !important;
+  z-index: 3;
+}
+
+.expressive-code .frame:has(.header .title:not(:empty)) .copy {
+  inset-inline-end: 0.55rem !important;
+  z-index: 3;
+}
+
+.expressive-code .frame pre code {
+  padding-inline-end: 3.25rem;
+}
+
+.expressive-code .copy button {
+  border-radius: var(--shape-m) !important;
+  background-color: var(--md-sys-color-surface-container-high) !important;
+  border: 1px solid var(--md-sys-color-outline-variant) !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  opacity: 0.88 !important;
+  transition:
+    background-color var(--spring-fast-effects),
+    color var(--spring-fast-effects),
+    opacity var(--spring-fast-effects),
+    scale var(--spring-fast-spatial) !important;
+}
+
+.expressive-code .copy button:hover,
+.expressive-code .copy button:focus-visible {
+  opacity: 1 !important;
+  background-color: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+}
+
+/* Hide Expressive Code's default tiny black floating tooltip — replaced by our full-block transform */
+.expressive-code .copy .feedback {
+  display: none !important;
+}
+
+/* Full-block M3 Expressive "Copied!" transform overlay */
+.expressive-code .frame[data-vf-copied] pre {
+  opacity: 0.08;
+  transform: scale(0.98);
+}
+
+.expressive-code .frame[data-vf-copied] .copy {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vf-code-copied {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 20px;
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.vf-code-copied-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--shape-full);
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  flex-shrink: 0;
+}
+
+.vf-code-copied-icon svg {
+  inline-size: 18px;
+  block-size: 18px;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.vf-code-copied-text {
+  font: var(--type-title-m-em);
+  letter-spacing: var(--track-title-m);
+  font-variation-settings: var(--font-rond-headline);
+}
+
+:root[data-motion='lite'] starlight-tabs .vf-tab-indicator {
+  transition: none;
 }

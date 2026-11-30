@@ -3,9 +3,10 @@
 // Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 /**
  * The footer wordmark. Expands dramatically as it scrolls into view while
- * each letter morphs across font styles. Once fully expanded in view,
- * individual letters keep glitching through contrasting fonts and snapping
- * back as if trying to calibrate themselves, while hover still springs.
+ * each letter morphs across font styles. Once in view, chaotic multi-letter
+ * glitch bursts tear across 3-8 letters at once — scrambling glyphs, slamming
+ * variable font axes, splitting chromatic channels, and snapping back to true
+ * "Varifocal" on M3 Expressive springs.
  */
 
 // [letter, size, weight, width, roundness] at rest, then the hover mix.
@@ -30,6 +31,7 @@ const letters: [string, number, number, number, number, number, number, number][
           class="letter"
           aria-hidden="true"
           data-wordmark-letter
+          data-char={char}
           style={`--i: ${i}; --size: ${size}; --wght: ${wght}; --wdth: ${wdth}%; --rond: ${rond}; --h-wght: ${hWght}; --h-wdth: ${hWdth}%; --h-rond: ${hRond}`}
         >
           {char}
@@ -42,103 +44,190 @@ const letters: [string, number, number, number, number, number, number, number][
 <script>
   const stages = document.querySelectorAll<HTMLElement>('[data-wordmark-stage]');
 
+  const CORRUPT_MAP: Record<string, string[]> = {
+    V: ['v', 'Λ', '7', '#', 'X', 'V'],
+    a: ['A', '@', '4', 'ä', '*', 'a'],
+    r: ['R', '/', '7', '?', 'г', 'r'],
+    i: ['I', '!', '1', '|', ':', 'i'],
+    f: ['F', 'ƒ', '#', '7', '+', 'f'],
+    o: ['O', '0', 'Ø', '¤', '*', 'o'],
+    c: ['C', '(', '<', '¢', '[', 'c'],
+    l: ['L', '1', '|', '/', '!', 'l'],
+  };
+
+  const GLITCH_MODES = ['1', '2', '3', '4', '5', '6', '7', '8'] as const;
+
+  const isDisabled = () =>
+    document.documentElement.dataset.motion === 'lite' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function shuffle<T>(arr: T[]): T[] {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+    }
+    return copy;
+  }
+
   for (const stage of stages) {
     const glyphs = [...stage.querySelectorAll<HTMLElement>('[data-wordmark-letter]')];
     if (!glyphs.length) continue;
 
-    const styles = ['1', '2', '3', '4', '5', '6'];
     const timers = new WeakMap<HTMLElement, number[]>();
+    const burstTimers = new Set<number>();
     let visible = false;
     let loopId = 0;
+    let scrollingUntil = 0;
 
-    const clearGlyph = (el: HTMLElement) => {
+    // Never fight active scroll frames: pause chaos mutations while flinging the page.
+    window.addEventListener(
+      'scroll',
+      () => {
+        scrollingUntil = performance.now() + 180;
+      },
+      { passive: true },
+    );
+
+    const scheduleBurstTimer = (fn: () => void, ms: number) => {
+      const id = window.setTimeout(() => {
+        burstTimers.delete(id);
+        fn();
+      }, ms);
+      burstTimers.add(id);
+    };
+
+    const restoreGlyph = (el: HTMLElement) => {
       const list = timers.get(el);
       if (list) {
         for (const id of list) clearTimeout(id);
         timers.delete(el);
       }
       delete el.dataset.glitch;
+      const orig = el.dataset.char;
+      if (orig && el.textContent !== orig) el.textContent = orig;
     };
 
     const clearAll = () => {
       clearTimeout(loopId);
       loopId = 0;
-      for (const el of glyphs) clearGlyph(el);
+      for (const id of burstTimers) clearTimeout(id);
+      burstTimers.clear();
+      for (const el of glyphs) restoreGlyph(el);
     };
 
-    const glitchOne = (el: HTMLElement) => {
-      if (el.matches(':hover') || document.documentElement.dataset.motion === 'lite') return;
-      clearGlyph(el);
+    const glitchGlyph = (el: HTMLElement, intensity: 'normal' | 'heavy') => {
+      if (!visible || el.matches(':hover') || isDisabled()) return;
+      restoreGlyph(el);
 
-      // Flicker through 2-3 contrasting font states, then release so the M3
-      // spring snaps the letter back to its true Google Sans Flex mix.
-      const steps = 2 + Math.floor(Math.random() * 2);
+      const orig = el.dataset.char ?? el.textContent ?? '';
+      const pool = CORRUPT_MAP[orig] ?? [orig.toUpperCase(), '#', '/', '*'];
+      const frames = intensity === 'heavy' ? 3 + Math.floor(Math.random() * 4) : 2 + Math.floor(Math.random() * 3);
       const scheduled: number[] = [];
       let delay = 0;
-      let prev = '';
+      let prevMode = '';
 
-      for (let s = 0; s < steps; s++) {
-        const choices = styles.filter((code) => code !== prev);
-        const pick = choices[Math.floor(Math.random() * choices.length)]!;
-        prev = pick;
-        const hold = 75 + Math.floor(Math.random() * 95);
+      for (let f = 0; f < frames; f++) {
+        const modeChoices = GLITCH_MODES.filter((m) => m !== prevMode);
+        const mode = modeChoices[Math.floor(Math.random() * modeChoices.length)]!;
+        prevMode = mode;
+
+        // Fast frantic stutter frames (40ms - 95ms)
+        const hold = (intensity === 'heavy' ? 38 : 48) + Math.floor(Math.random() * 58);
+        const swapChar = Math.random() < (intensity === 'heavy' ? 0.72 : 0.48);
+        const nextChar = swapChar ? pool[Math.floor(Math.random() * pool.length)]! : orig;
+
         scheduled.push(
           window.setTimeout(() => {
-            if (!visible || el.matches(':hover') || document.documentElement.dataset.motion === 'lite') {
-              clearGlyph(el);
+            if (!visible || el.matches(':hover') || isDisabled()) {
+              restoreGlyph(el);
               return;
             }
-            el.dataset.glitch = pick;
+            el.dataset.glitch = mode;
+            el.textContent = nextChar;
           }, delay),
         );
         delay += hold;
       }
 
+      // Snap cleanly back to true glyph so the M3 spring recoils it home.
       scheduled.push(
         window.setTimeout(() => {
-          delete el.dataset.glitch;
-          timers.delete(el);
+          restoreGlyph(el);
         }, delay),
       );
       timers.set(el, scheduled);
     };
 
-    const tick = () => {
+    const triggerChaosBurst = () => {
       if (!visible) return;
-      if (document.documentElement.dataset.motion === 'lite') {
+      if (isDisabled()) {
         clearAll();
-        loopId = window.setTimeout(tick, 900);
+        loopId = window.setTimeout(triggerChaosBurst, 900);
         return;
       }
 
-      const idx = Math.floor(Math.random() * glyphs.length);
-      glitchOne(glyphs[idx]!);
-
-      // Occasionally ripple to a second letter shortly after.
-      if (Math.random() < 0.35) {
-        const other = (idx + 1 + Math.floor(Math.random() * (glyphs.length - 1))) % glyphs.length;
-        window.setTimeout(() => {
-          if (visible) glitchOne(glyphs[other]!);
-        }, 90 + Math.floor(Math.random() * 120));
+      // Wait until active scroll settles so the scroll-grow phase stays locked 120fps.
+      const remainingScroll = scrollingUntil - performance.now();
+      if (remainingScroll > 0) {
+        loopId = window.setTimeout(triggerChaosBurst, Math.ceil(remainingScroll) + 40);
+        return;
       }
 
-      loopId = window.setTimeout(tick, 280 + Math.floor(Math.random() * 440));
+      const roll = Math.random();
+
+      if (roll < 0.34) {
+        // 1. Simultaneous chaotic swarm: 4 to 7 letters glitching at once!
+        const count = 4 + Math.floor(Math.random() * 4);
+        const chosen = shuffle(glyphs).slice(0, Math.min(count, glyphs.length));
+        for (const el of chosen) {
+          scheduleBurstTimer(() => glitchGlyph(el, 'heavy'), Math.floor(Math.random() * 65));
+        }
+      } else if (roll < 0.68) {
+        // 2. Rapid directional tear wave across 4 to 8 adjacent letters!
+        const reverse = Math.random() < 0.5;
+        const ordered = reverse ? glyphs.slice().reverse() : glyphs;
+        const span = 4 + Math.floor(Math.random() * 5);
+        const start = Math.floor(Math.random() * Math.max(1, ordered.length - span + 1));
+        const slice = ordered.slice(start, start + span);
+        slice.forEach((el, idx) => {
+          scheduleBurstTimer(() => glitchGlyph(el, 'normal'), idx * (28 + Math.floor(Math.random() * 24)));
+        });
+      } else {
+        // 3. Full-word violent double-glitch seizure (6-9 letters, then aftershock)!
+        const chosen = shuffle(glyphs).slice(0, 6 + Math.floor(Math.random() * 4));
+        for (const el of chosen) {
+          scheduleBurstTimer(() => glitchGlyph(el, 'heavy'), Math.floor(Math.random() * 40));
+        }
+        // Quick chaotic aftershock 220-340ms later
+        scheduleBurstTimer(() => {
+          const shock = shuffle(glyphs).slice(0, 3 + Math.floor(Math.random() * 4));
+          for (const el of shock) glitchGlyph(el, 'normal');
+        }, 230 + Math.floor(Math.random() * 110));
+      }
+
+      // Unpredictable pacing: quick back-to-back stutters OR brief eerie calm.
+      const nextDelay =
+        Math.random() < 0.42
+          ? 240 + Math.floor(Math.random() * 260)
+          : 580 + Math.floor(Math.random() * 620);
+      loopId = window.setTimeout(triggerChaosBurst, nextDelay);
     };
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        const nextVisible = Boolean(entry && entry.isIntersecting && entry.intersectionRatio >= 0.45);
+        const nextVisible = Boolean(entry && entry.isIntersecting && entry.intersectionRatio >= 0.72);
         if (nextVisible === visible) return;
         visible = nextVisible;
-        if (visible) {
+        if (visible && document.visibilityState === 'visible') {
           clearTimeout(loopId);
-          loopId = window.setTimeout(tick, 220);
+          loopId = window.setTimeout(triggerChaosBurst, 220);
         } else {
           clearAll();
         }
       },
-      { threshold: [0, 0.45, 0.8] },
+      { threshold: [0, 0.72] },
     );
 
     observer.observe(stage);
@@ -148,12 +237,12 @@ const letters: [string, number, number, number, number, number, number, number][
         clearAll();
       } else if (visible) {
         clearTimeout(loopId);
-        loopId = window.setTimeout(tick, 220);
+        loopId = window.setTimeout(triggerChaosBurst, 180);
       }
     });
 
     for (const el of glyphs) {
-      el.addEventListener('pointerenter', () => clearGlyph(el));
+      el.addEventListener('pointerenter', () => restoreGlyph(el));
     }
   }
 </script>
@@ -186,75 +275,117 @@ const letters: [string, number, number, number, number, number, number, number][
     font-stretch: var(--wdth);
     font-variation-settings: 'ROND' var(--rond);
     transition:
-      font-weight var(--spring-slow-spatial),
-      font-stretch var(--spring-slow-spatial),
-      font-variation-settings var(--spring-slow-spatial),
+      font-weight var(--spring-fast-spatial),
+      font-stretch var(--spring-fast-spatial),
+      font-variation-settings var(--spring-fast-spatial),
       translate var(--spring-fast-spatial),
       transform var(--spring-fast-spatial),
-      color var(--spring-default-effects);
+      color var(--spring-fast-effects),
+      text-shadow var(--spring-fast-effects),
+      opacity var(--spring-fast-effects);
   }
 
-  /* Glitchy self-correcting states: quick unstable snap, then M3 spring recovery. */
+  /* Chaotic glitch states: razor-sharp 35ms snap, then M3 Expressive spring recovery. */
   .letter[data-glitch] {
-    transition-duration: 70ms;
+    transition-duration: 35ms;
   }
 
+  /* 1: Chromatic RGB tear + violent skew */
   .letter[data-glitch='1'] {
     font-family: var(--font-mono);
-    font-style: normal;
-    font-weight: 300;
-    font-stretch: 75%;
-    font-variation-settings: 'ROND' 0;
-    translate: 0 -0.05em;
-    transform: skewX(-7deg);
-    color: #b8b8b8;
-  }
-
-  .letter[data-glitch='2'] {
-    font-family: ui-serif, Georgia, 'Times New Roman', serif;
-    font-style: italic;
-    font-weight: 400;
-    font-variation-settings: 'ROND' 0;
-    translate: 0.015em 0.04em;
+    font-weight: 800;
+    translate: -0.04em -0.06em;
+    transform: skewX(-16deg) scaleY(1.12);
     color: #ffffff;
+    text-shadow:
+      -4px 1px 0 #ff3b5c,
+      4px -1px 0 #3df2ff;
   }
 
+  /* 2: Razor ultra-condensed italic slash */
+  .letter[data-glitch='2'] {
+    font-family: var(--font-sans);
+    font-weight: 200;
+    font-stretch: 25%;
+    font-variation-settings: 'ROND' 0;
+    translate: 0.03em 0.06em;
+    transform: skewX(14deg) scaleY(1.18);
+    color: #e37e81;
+    text-shadow: 3px 0 0 rgb(255 255 255 / 0.5);
+  }
+
+  /* 3: Hollow wireframe ghost outline */
   .letter[data-glitch='3'] {
     font-family: var(--font-sans);
-    font-style: normal;
-    font-weight: 220;
-    font-stretch: 28%;
-    font-variation-settings: 'ROND' 0;
-    translate: 0 -0.04em;
-    color: #cfcfcf;
+    font-weight: 900;
+    font-stretch: 135%;
+    font-variation-settings: 'ROND' 100;
+    color: transparent;
+    -webkit-text-stroke: 2px #f5f5f5;
+    translate: 0 -0.05em;
+    transform: scale(1.06, 0.92);
   }
 
+  /* 4: Ultra-wide crushed block + crimson echo */
   .letter[data-glitch='4'] {
     font-family: var(--font-sans);
-    font-style: normal;
     font-weight: 1000;
     font-stretch: 151%;
     font-variation-settings: 'ROND' 100;
-    translate: 0 0.03em;
+    translate: 0.02em 0.04em;
+    transform: scaleY(0.84) skewX(-9deg);
+    color: #fedad9;
+    text-shadow:
+      -3px -2px 0 #973b42,
+      3px 2px 0 rgb(0 0 0 / 0.7);
+  }
+
+  /* 5: Serif invert glitch + vertical jump */
+  .letter[data-glitch='5'] {
+    font-family: ui-serif, Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 700;
+    translate: -0.03em 0.07em;
+    transform: skewX(18deg) rotate(-5deg);
+    color: #ffffff;
+    text-shadow: 4px 0 0 #ff3b5c;
+  }
+
+  /* 6: Signal dropout flicker */
+  .letter[data-glitch='6'] {
+    font-family: var(--font-mono);
+    font-weight: 300;
+    translate: 0.04em -0.04em;
+    transform: scaleX(0.75) skewX(-12deg);
+    opacity: 0.28;
     color: #ffffff;
   }
 
-  .letter[data-glitch='5'] {
-    font-family: var(--font-mono);
-    font-style: italic;
-    font-weight: 700;
-    font-variation-settings: 'ROND' 0;
-    translate: -0.015em -0.03em;
-    transform: skewX(6deg);
-    color: #d6d6d6;
+  /* 7: Horizontal scanline clip slice */
+  .letter[data-glitch='7'] {
+    font-family: var(--font-sans);
+    font-weight: 900;
+    font-stretch: 120%;
+    translate: -0.05em 0.02em;
+    transform: skewX(11deg);
+    clip-path: inset(12% 0 18% 0);
+    color: #ffffff;
+    text-shadow:
+      -5px 0 0 #3df2ff,
+      5px 0 0 #e37e81;
   }
 
-  .letter[data-glitch='6'] {
-    font-family: ui-serif, Georgia, 'Times New Roman', serif;
-    font-style: normal;
-    font-weight: 700;
-    translate: 0 0.045em;
-    color: #c2c2c2;
+  /* 8: High-energy crisp flash (zero blur cost) */
+  .letter[data-glitch='8'] {
+    font-family: var(--font-mono);
+    font-style: italic;
+    font-weight: 900;
+    translate: 0 -0.07em;
+    transform: scale(1.12, 0.9) rotate(4deg);
+    color: #ffffff;
+    text-shadow:
+      -3px 2px 0 #e37e81,
+      3px -2px 0 #3df2ff;
   }
 
   .letter:hover {
@@ -266,6 +397,10 @@ const letters: [string, number, number, number, number, number, number, number][
     translate: 0 -0.08em;
     transform: none;
     color: #ffffff;
+    text-shadow: none;
+    -webkit-text-stroke: 0;
+    clip-path: none;
+    opacity: 1;
   }
 
   .letter:has(+ .letter:hover) {
@@ -279,9 +414,9 @@ const letters: [string, number, number, number, number, number, number, number][
   }
 
   /*
-   * As the wordmark scrolls into view, it expands from small to huge while
-   * each letter ripples through distinct fonts before landing in its final
-   * Google Sans Flex mix.
+   * 100% GPU compositor-only scroll-driven grow + staggered letter entrance
+   * (scale, translate, opacity only — zero font re-shaping or layout reflow
+   * during scroll so it runs locked 60/90/120fps on mobile).
    */
   @supports (animation-timeline: view()) {
     :global(:root:not([data-motion='lite'])) .wordmark {
@@ -294,62 +429,40 @@ const letters: [string, number, number, number, number, number, number, number][
     }
 
     :global(:root:not([data-motion='lite'])) .letter {
-      animation-name: wordmark-font-morph;
+      animation-name: wordmark-letter-rise;
       animation-timing-function: linear;
       animation-fill-mode: backwards;
       animation-timeline: --wordmark;
-      animation-range: entry calc(var(--i) * 3.5%) cover calc(32% + var(--i) * 1.4%);
+      animation-range: entry calc(var(--i) * 3%) cover calc(30% + var(--i) * 1.4%);
     }
   }
 
   @keyframes wordmark-grow {
     0% {
-      scale: 0.34;
-      translate: 0 0.45em;
+      scale: 0.36;
+      translate: 0 0.42em;
       opacity: 0.35;
-      letter-spacing: 0.06em;
     }
-    45% {
-      scale: 0.62;
-      translate: 0 0.2em;
-      opacity: 0.78;
-      letter-spacing: 0.02em;
+    55% {
+      scale: 0.72;
+      translate: 0 0.14em;
+      opacity: 0.85;
     }
     100% {
       scale: 1;
       translate: 0 0;
       opacity: 1;
-      letter-spacing: -0.02em;
     }
   }
 
-  @keyframes wordmark-font-morph {
+  @keyframes wordmark-letter-rise {
     0% {
-      font-family: var(--font-mono);
-      font-style: normal;
-      font-weight: 300;
-      font-stretch: 75%;
-      font-variation-settings: 'ROND' 0;
-      color: #9a9a9a;
-      translate: 0 0.22em;
+      translate: 0 0.24em;
+      opacity: 0.3;
     }
-    35% {
-      font-family: ui-serif, Georgia, 'Times New Roman', serif;
-      font-style: italic;
-      font-weight: 400;
-      font-stretch: 100%;
-      font-variation-settings: 'ROND' 0;
-      color: #c8c8c8;
-      translate: 0 0.1em;
-    }
-    68% {
-      font-family: var(--font-sans);
-      font-style: normal;
-      font-weight: 260;
-      font-stretch: 25%;
-      font-variation-settings: 'ROND' 0;
-      color: #e2e2e2;
-      translate: 0 0.03em;
+    100% {
+      translate: 0 0;
+      opacity: 1;
     }
   }
 </style>

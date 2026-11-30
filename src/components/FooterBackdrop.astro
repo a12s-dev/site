@@ -236,4 +236,10 @@ import { morphStyle } from '../lib/shapes';
   :global(:root[data-motion='lite']) .m3-shape {
     animation: none;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-shape {
+      animation: none;
+    }
+  }
 </style>

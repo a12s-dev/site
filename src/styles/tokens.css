@@ -267,3 +267,17 @@
     --top-bar-height: 4rem;
   }
 }
+
+/* High-contrast accessibility preference (M3 inclusive color principles) */
+@media (prefers-contrast: more) {
+  :root {
+    --md-sys-color-on-background: #ffffff;
+    --md-sys-color-on-surface: #ffffff;
+    --md-sys-color-on-surface-variant: #f4e6e6;
+    --md-sys-color-outline: #cfbdbd;
+    --md-sys-color-outline-variant: #856e6e;
+    --md-sys-color-primary: #ff9c9f;
+    --md-sys-color-primary-fixed: #fff0f0;
+    --md-sys-color-secondary: #eccbc4;
+  }
+}

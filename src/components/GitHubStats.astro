@@ -363,7 +363,13 @@ const joinedYear = new Date(profile.createdAt).getUTCFullYear();
               <path class="vel-line" d={spline.line} />
 
               {points.map((pt, i) => (
-                <g class="vel-node" data-week-point={pt.label}>
+                <g
+                  class="vel-node"
+                  data-week-point={pt.label}
+                  tabindex="0"
+                  role="button"
+                  aria-label={pt.label}
+                >
                   <rect
                     class="vel-hit"
                     x={(pt.x - innerW / (points.length * 2)).toFixed(1)}
@@ -508,6 +514,9 @@ const joinedYear = new Date(profile.createdAt).getUTCFullYear();
       show((e.target as Element | null)?.closest('[data-week-point]') ?? null);
     });
     card.addEventListener('click', (e) => {
+      show((e.target as Element | null)?.closest('[data-week-point]') ?? null);
+    });
+    card.addEventListener('focusin', (e) => {
       show((e.target as Element | null)?.closest('[data-week-point]') ?? null);
     });
   });

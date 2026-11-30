@@ -58,8 +58,45 @@ samp {
 /* Focus and state layers -------------------------------------------------- */
 
 :focus-visible {
-  outline: 3px solid var(--md-sys-color-secondary);
+  outline: 3px solid var(--md-sys-color-primary-fixed);
   outline-offset: 2px;
+}
+
+/* M3 touch target comfort on touchscreens (minimum 44-48dp hit targets) */
+@media (pointer: coarse) {
+  .btn:not(.btn-xs),
+  .segment,
+  .meta a {
+    min-block-size: 44px;
+  }
+}
+
+/* Windows / OS Forced Colors (High Contrast) accessibility compliance */
+@media (forced-colors: active) {
+  .btn,
+  .segment,
+  .xcard,
+  .card,
+  .device-card,
+  .category-card,
+  .list-row,
+  .floating-toolbar,
+  dialog {
+    border: 1px solid CanvasText;
+  }
+
+  .btn-filled,
+  .segment:has(:checked),
+  .floating-toolbar .item.active {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 
 .btn,
