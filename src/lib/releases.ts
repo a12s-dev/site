@@ -75,23 +75,46 @@ async function fetchReleases(repo: string): Promise<GitHubRelease[]> {
   }
 }
 
-/** Tidy release notes written for GitHub so they sit well inside a page. */
+/** Tidy release notes written for GitHub so they render with Starlight's Markdown pipeline. */
 export function cleanNotes(body: string): string {
   const lines = body
     .replace(/\r\n?/g, '\n')
-    // GitHub alerts (> [!NOTE]) are not Markdown anywhere else: make them a bold lead-in.
-    .replace(/^(\s*>\s*)\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*$/gim, (_m, quote: string, kind: string) => `${quote}**${kind[0]}${kind.slice(1).toLowerCase()}**  `)
     // House style uses plain hyphens.
     .replace(/[ \t]*\u2014[ \t]*/g, ' - ')
     .replace(/\u2013/g, '-')
     .split('\n');
 
+  const alertMap: Record<string, string> = {
+    NOTE: 'note',
+    TIP: 'tip',
+    IMPORTANT: 'note[Important]',
+    WARNING: 'caution',
+    CAUTION: 'danger',
+  };
+
   const out: string[] = [];
   let fenced = false;
   let seenContent = false;
 
-  for (const line of lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
     if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+
+    // Convert GitHub alerts (> [!NOTE], > [!WARNING], etc.) into native Starlight :::aside blocks.
+    if (!fenced) {
+      const alertMatch = line.match(/^\s*>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*$/i);
+      if (alertMatch) {
+        const variant = alertMap[alertMatch[1]!.toUpperCase()] ?? 'note';
+        const inner: string[] = [];
+        while (i + 1 < lines.length && /^\s*>/.test(lines[i + 1]!)) {
+          i++;
+          inner.push(lines[i]!.replace(/^\s*>[ \t]?/, ''));
+        }
+        out.push(`:::${variant}`, ...inner, ':::');
+        seenContent = true;
+        continue;
+      }
+    }
 
     if (!fenced && /^#\s/.test(line)) {
       // The page already prints the release name as its h1, so a leading h1

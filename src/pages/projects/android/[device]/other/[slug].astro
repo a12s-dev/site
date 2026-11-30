@@ -1,6 +1,8 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+import '@astrojs/starlight/style/markdown.css';
+import '../../../../../styles/starlight.css';
 import Base from '../../../../../layouts/Base.astro';
 import Icon from '../../../../../components/Icon.astro';
 import ReleaseLogo from '../../../../../components/ReleaseLogo.astro';
@@ -167,7 +169,7 @@ const fileIcon =
 
       <section class="notes" aria-labelledby="notes">
         <h2 id="notes">Usage &amp; flashing notes</h2>
-        <div class="prose">
+        <div class="sl-markdown-content">
           <p>{file.summary}</p>
           <p>{file.note}</p>
         </div>

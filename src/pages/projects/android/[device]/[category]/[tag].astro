@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import { render } from 'astro:content';
+import '@astrojs/starlight/style/markdown.css';
+import '../../../../../styles/starlight.css';
 import Base from '../../../../../layouts/Base.astro';
 import BuildBadges from '../../../../../components/BuildBadges.astro';
 import CopyButton from '../../../../../components/CopyButton.astro';
@@ -307,7 +309,7 @@ const curatedIcon = (kind: string) =>
         {
           isGithub ? (
             Content ? (
-              <div class="prose">
+              <div class="sl-markdown-content">
                 <Content />
               </div>
             ) : (
@@ -315,7 +317,7 @@ const curatedIcon = (kind: string) =>
             )
           ) : (
             curated && (
-              <div class="prose">
+              <div class="sl-markdown-content">
                 <p>{curated.summary}</p>
                 <p>{curated.note}</p>
               </div>
