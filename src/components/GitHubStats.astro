@@ -525,6 +525,7 @@ const joinedYear = new Date(profile.createdAt).getUTCFullYear();
 <style>
   .gh-stats {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     margin-block-end: clamp(2.5rem, 6vw, 4rem);
   }
@@ -624,10 +625,13 @@ const joinedYear = new Date(profile.createdAt).getUTCFullYear();
   .velocity-card,
   .rhythm-card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
-    padding: clamp(18px, 3vw, 26px);
+    min-inline-size: 0;
+    padding: clamp(16px, 3vw, 26px);
     border-radius: var(--md-sys-shape-corner-extra-large);
     background-color: var(--md-sys-color-surface-container-low);
+    overflow: hidden;
     contain: layout style;
   }
 
@@ -637,6 +641,7 @@ const joinedYear = new Date(profile.createdAt).getUTCFullYear();
     align-items: flex-start;
     justify-content: space-between;
     gap: 10px 16px;
+    min-inline-size: 0;
   }
 
   .panel-head h3 {
@@ -656,20 +661,23 @@ const joinedYear = new Date(profile.createdAt).getUTCFullYear();
   .readout {
     display: inline-flex;
     align-items: center;
+    max-inline-size: 100%;
     padding: 6px 12px;
-    border-radius: var(--md-sys-shape-corner-full);
+    border-radius: var(--md-sys-shape-corner-large);
     background-color: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
     font: var(--type-label-m);
     letter-spacing: var(--track-label-m);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   /* Heatmap calendar ------------------------------------------------------ */
 
   .cal-scroll {
+    max-inline-size: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     padding-block-end: 6px;
     scrollbar-width: thin;
   }
@@ -959,5 +967,54 @@ const joinedYear = new Date(profile.createdAt).getUTCFullYear();
 
   .lang-pct {
     color: var(--md-sys-color-on-surface-variant);
+  }
+
+  @media (max-width: 40rem) {
+    .gh-stats {
+      gap: 14px;
+    }
+
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi {
+      padding: 14px;
+      gap: 4px;
+      border-radius: var(--shape-l-plus);
+    }
+
+    .kpi .shape-icon {
+      --shape-icon-size: 38px;
+      margin-block-end: 4px;
+    }
+
+    .kpi-label {
+      font: var(--type-label-m-em);
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+    }
+
+    .kpi-sub {
+      font: var(--type-body-s);
+    }
+
+    .heatmap-card,
+    .velocity-card,
+    .rhythm-card {
+      gap: 14px;
+      border-radius: var(--shape-xl);
+    }
+
+    .weekday-bars {
+      gap: 6px;
+    }
+
+    .wday-track {
+      block-size: 74px;
+    }
   }
 </style>

@@ -479,15 +479,32 @@ const fileIcon =
     margin-inline-start: -12px;
   }
 
-  @media (max-width: 36rem) {
+  @media (max-width: 40rem) {
     .hero {
-      padding: 20px;
+      padding: 18px;
       border-radius: var(--shape-xl);
     }
 
     .hero-top {
       flex-direction: column-reverse;
       gap: 14px;
+    }
+
+    .download {
+      inline-size: 100%;
+      gap: 12px;
+    }
+
+    .dl {
+      --btn-height: 58px;
+      --btn-pad: 24px;
+      --icon-size: 24px;
+      inline-size: 100%;
+    }
+
+    .card,
+    .notes {
+      padding: 18px;
     }
   }
 </style>

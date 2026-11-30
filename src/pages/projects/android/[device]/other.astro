@@ -434,10 +434,41 @@ const iconFor = (kind: string) =>
   @media (max-width: 40rem) {
     .folder-card {
       border-radius: var(--shape-xl);
-      padding: 16px;
+      padding: 14px;
+    }
+
+    .folder-head {
+      gap: 10px 14px;
+    }
+
+    .folder-head .shape-icon {
+      --shape-icon-size: 46px;
+    }
+
+    .item-row {
+      grid-template-columns: minmax(0, 1fr) auto;
     }
 
     .item-row .shape-icon {
+      display: none;
+    }
+
+    .item-name {
+      font: var(--type-title-m-em);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .actions .btn {
+      inline-size: 100%;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .item-trail :global(.list-row-arrow) {
       display: none;
     }
   }

@@ -242,7 +242,7 @@ const iconFor = (kind: string) =>
 
   .panel-text {
     flex: 1;
-    min-inline-size: 14rem;
+    min-inline-size: min(100%, 14rem);
   }
 
   h1 {
@@ -382,16 +382,34 @@ const iconFor = (kind: string) =>
 
   @media (max-width: 40rem) {
     .panel {
-      gap: 16px;
-      padding: 20px;
+      gap: 14px;
+      padding: 18px;
       border-radius: var(--shape-xl);
     }
 
     .panel .shape-icon {
-      --shape-icon-size: 60px;
+      --shape-icon-size: 54px;
+    }
+
+    .panel .guide {
+      inline-size: 100%;
+    }
+
+    .curated-row {
+      grid-template-columns: minmax(0, 1fr) auto;
     }
 
     .curated-row .shape-icon {
+      display: none;
+    }
+
+    .file-name {
+      font: var(--type-title-m-em);
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .curated-trail :global(.list-row-arrow) {
       display: none;
     }
   }

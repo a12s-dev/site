@@ -431,8 +431,10 @@ const curatedIcon = (kind: string) =>
 
   h1 {
     font: var(--type-display-m-em);
-    font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+    font-size: clamp(1.75rem, 1.3rem + 2.8vw, 3.5rem);
+    line-height: 1.08;
     letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
   }
 
   .sub {
@@ -493,9 +495,9 @@ const curatedIcon = (kind: string) =>
 
   @media (max-width: 40rem) {
     .dl {
-      --btn-height: 72px;
-      --btn-pad: 32px;
-      --icon-size: 28px;
+      --btn-height: 58px;
+      --btn-pad: 24px;
+      --icon-size: 24px;
       inline-size: 100%;
     }
   }

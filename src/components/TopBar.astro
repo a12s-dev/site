@@ -62,14 +62,14 @@ const hasTrail = trail.length > 0;
         const isLast = i === trail.length - 1;
         const isChip = item.chip ?? isLast;
         const Tag = item.href ? 'a' : 'span';
-        const showOnMobile = isLast || isChip;
+        const showOnMobile = isLast;
 
         return (
           <>
             <Icon name="chevron_right" class:list={['sep', { 'hide-mobile': !showOnMobile }]} />
             {isChip ? (
               <Tag
-                class:list={['crumb-chip', { state: Boolean(item.href) }]}
+                class:list={['crumb-chip', { state: Boolean(item.href), 'hide-mobile': !showOnMobile }]}
                 href={item.href ? url(item.href) : undefined}
                 aria-current={isLast && !item.href ? 'page' : undefined}
                 style={item.transitionName ? `view-transition-name: ${item.transitionName}` : undefined}
@@ -253,9 +253,12 @@ const hasTrail = trail.length > 0;
   @media (max-width: 42rem) {
     .top-bar {
       gap: 8px;
+      min-inline-size: 0;
     }
 
     .trail {
+      flex: 1 1 auto;
+      min-inline-size: 0;
       overflow: hidden;
     }
 
@@ -266,6 +269,7 @@ const hasTrail = trail.length > 0;
 
     .crumb-chip {
       gap: 8px;
+      max-inline-size: 100%;
       padding: 4px 12px 4px 4px;
       border-radius: var(--shape-l);
     }

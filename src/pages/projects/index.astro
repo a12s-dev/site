@@ -279,6 +279,7 @@ const filterOptions = [
 
   .directory {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
@@ -366,8 +367,22 @@ const filterOptions = [
       --shape-icon-size: 56px;
     }
 
+    .hub-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hub-actions .btn {
+      inline-size: 100%;
+    }
+
     .dir-head {
       align-items: stretch;
+    }
+
+    .dir-head > * {
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
   }
 </style>

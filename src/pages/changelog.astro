@@ -124,4 +124,20 @@ for (const build of builds) {
   .where::first-letter {
     text-transform: uppercase;
   }
+
+  @media (max-width: 34rem) {
+    .list-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .list-row .shape-icon,
+    .list-row-arrow {
+      display: none;
+    }
+
+    .title {
+      font: var(--type-title-m-em);
+      overflow-wrap: anywhere;
+    }
+  }
 </style>

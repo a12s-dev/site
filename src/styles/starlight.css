@@ -167,6 +167,11 @@
 }
 
 @media (max-width: 49.999rem) {
+  /* Keep TopBar's Search button completely clear of Starlight's fixed mobile menu button. */
+  [data-has-sidebar] .header {
+    padding-inline-end: calc(var(--sl-nav-pad-x) + var(--sl-menu-button-size) + 0.5rem);
+  }
+
   #starlight__sidebar.sidebar-pane {
     inline-size: min(21rem, 88vw);
     border-radius: 0 var(--shape-xl) var(--shape-xl) 0;
@@ -333,6 +338,8 @@
 }
 
 .sl-markdown-content {
+  min-inline-size: 0;
+  overflow-wrap: break-word;
   font-variation-settings: var(--font-rond-body);
 }
 
@@ -810,6 +817,13 @@ mobile-starlight-toc .dropdown a[aria-current='true'] {
 
 starlight-tabs [role='tablist'] {
   position: relative;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+starlight-tabs [role='tablist']::-webkit-scrollbar {
+  display: none;
 }
 
 starlight-tabs .vf-tab-indicator {
@@ -842,9 +856,14 @@ starlight-tabs [role='tab'] {
 /* Expressive Code blocks: clean M3 block (no macOS traffic lights) + copy
  * transform overlay that turns the whole block into "Copied!" and restores. */
 
+.expressive-code {
+  max-inline-size: 100%;
+}
+
 .expressive-code .frame {
   position: relative;
   isolation: isolate;
+  max-inline-size: 100%;
   overflow: hidden;
   border-radius: var(--shape-xl);
   border: 1px solid var(--md-sys-color-outline-variant);
@@ -982,4 +1001,26 @@ starlight-tabs [role='tab'] {
 
 :root[data-motion='lite'] starlight-tabs .vf-tab-indicator {
   transition: none;
+}
+
+@media (max-width: 38rem) {
+  .starlight-aside {
+    padding: 0.95rem 1.05rem;
+    border-radius: var(--shape-l-plus);
+  }
+
+  .sl-steps > li {
+    padding-inline-start: 2.3rem;
+  }
+
+  .sl-link-card,
+  .sl-markdown-content .card {
+    padding: 1rem 1.1rem;
+    border-radius: var(--shape-l-plus);
+  }
+
+  .pagination-links a {
+    padding: 0.9rem 1.05rem;
+    border-radius: var(--shape-l-plus);
+  }
 }

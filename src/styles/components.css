@@ -192,6 +192,7 @@ samp {
   align-items: center;
   justify-content: center;
   gap: var(--btn-gap);
+  max-inline-size: 100%;
   min-block-size: var(--btn-height);
   padding-inline: var(--btn-pad);
   border: 1px solid var(--btn-border, transparent);
@@ -486,8 +487,9 @@ dialog:not([open]) .shape-icon::before {
 }
 
 .push-grid > * {
-  flex: 1 1 var(--push-basis, 20rem);
+  flex: 1 1 min(100%, var(--push-basis, 20rem));
   min-inline-size: 0;
+  max-inline-size: 100%;
   transition: flex-grow var(--spring-default-spatial);
 }
 
@@ -1095,11 +1097,12 @@ dialog:not([open]) .shape-icon::before {
 
 .display {
   font: var(--type-display-l-em);
-  font-size: clamp(2.35rem, 1.55rem + 3.8vw, 3.85rem);
-  line-height: 1.04;
+  font-size: clamp(1.85rem, 1.25rem + 3.6vw, 3.85rem);
+  line-height: 1.06;
   letter-spacing: var(--track-editorial);
   font-stretch: var(--wdth-editorial);
   font-variation-settings: var(--font-rond-display);
+  overflow-wrap: break-word;
 }
 
 @media (max-width: 40rem) {
@@ -1289,8 +1292,29 @@ a.stretch::after {
 
 /* Mobile spacing and single-row filter segments --------------------------- */
 @media (max-width: 40rem) {
+  .btn-m {
+    --btn-height: 46px;
+    --btn-pad: 18px;
+    --btn-square: 14px;
+    --icon-size: 20px;
+    font: var(--type-label-l-em);
+  }
+
+  .btn-l {
+    --btn-height: 58px;
+    --btn-pad: 24px;
+    --btn-gap: 10px;
+    --btn-square: 20px;
+    --icon-size: 24px;
+    font: var(--type-title-l-em);
+  }
+
   .push-grid {
     gap: 14px;
+  }
+
+  .push-grid > * {
+    flex-basis: 100%;
   }
 
   .connected-group {
@@ -1311,8 +1335,27 @@ a.stretch::after {
   }
 
   .xcard-trigger {
-    padding: 20px;
-    gap: 14px;
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .xcard-title {
+    font-size: 1.3rem;
+    line-height: 1.22;
+    overflow-wrap: break-word;
+  }
+
+  .xcard-summary {
+    font: var(--type-body-m);
+  }
+
+  .xdialog-head,
+  .xdialog-body {
+    padding: 18px;
+  }
+
+  .xdialog-head-top .shape-icon {
+    --shape-icon-size: 52px;
   }
 
   .list-row {

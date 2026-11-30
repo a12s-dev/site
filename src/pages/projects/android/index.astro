@@ -133,4 +133,22 @@ const telegram = socials.find((social) => social.icon === 'telegram')!;
     color: var(--md-sys-color-primary);
     translate: 3px -3px;
   }
+
+  @media (max-width: 30rem) {
+    .soon {
+      padding: 14px 16px;
+      gap: 12px;
+      min-block-size: 6rem;
+    }
+
+    .soon-icon {
+      inline-size: 46px;
+      block-size: 46px;
+      --icon-size: 22px;
+    }
+
+    .soon-title {
+      font: var(--type-title-m-em);
+    }
+  }
 </style>

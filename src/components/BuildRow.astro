@@ -116,6 +116,7 @@ const brand = detectReleaseBrand(`${title} ${subtitle ?? ''} ${tag}`, category);
     letter-spacing: var(--track-title-l);
     font-variation-settings: var(--font-rond-title);
     color: var(--md-sys-color-on-surface);
+    overflow-wrap: anywhere;
   }
 
   .title:focus-visible {
@@ -166,6 +167,22 @@ const brand = detectReleaseBrand(`${title} ${subtitle ?? ''} ${tag}`, category);
   .build-row:has(.title:focus-visible) {
     outline: 3px solid var(--md-sys-color-primary-fixed);
     outline-offset: 2px;
+  }
+
+  @media (max-width: 40rem) {
+    .build-row {
+      --row-pad: 14px;
+      gap: 12px;
+      padding: var(--row-pad) 14px;
+    }
+
+    .build-row .shape-icon {
+      --shape-icon-size: 44px;
+    }
+
+    .title {
+      font: var(--type-title-m-em);
+    }
   }
 
   @media (max-width: 30rem) {

@@ -154,24 +154,32 @@ const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 
       gap: 14px;
     }
 
+    .browse > li {
+      flex: none;
+    }
+
     .tile {
       min-block-size: auto;
-      padding: 22px;
+      padding: 20px;
       border-radius: var(--shape-xl);
     }
 
     .tile .shape-icon {
-      --shape-icon-size: 56px;
-      margin-block-end: 8px;
+      --shape-icon-size: 52px;
+      margin-block-end: 6px;
     }
 
     .tile-title {
       font: var(--type-headline-m-em);
     }
 
+    .tile-detail {
+      font: var(--type-body-m);
+    }
+
     .go {
-      inline-size: 46px;
-      block-size: 46px;
+      inline-size: 44px;
+      block-size: 44px;
     }
   }
 
