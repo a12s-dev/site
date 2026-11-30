@@ -11,9 +11,15 @@
   font: var(--type-body-l);
   line-height: 1.68;
   letter-spacing: var(--track-body-l);
-  max-inline-size: var(--measure-prose);
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
   color: var(--md-sys-color-on-surface-variant);
   overflow-wrap: break-word;
+}
+
+.prose > :is(p, ul, ol, blockquote) {
+  max-inline-size: var(--measure-prose);
 }
 
 .prose > * + * {
@@ -80,12 +86,24 @@
 }
 
 .prose pre {
+  max-inline-size: 100%;
   padding: 1rem 1.25rem;
   border-radius: var(--shape-l);
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
   background-color: var(--md-sys-color-surface-container-lowest);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   font-size: 0.875rem;
   line-height: 1.6;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  color: var(--md-sys-color-on-surface);
+  font-size: inherit;
+  white-space: pre;
+  overflow-wrap: normal;
 }
 
 .prose blockquote {
@@ -105,8 +123,10 @@
   inline-size: max-content;
   max-inline-size: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-collapse: separate;
   border-spacing: 0;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
   border-radius: var(--shape-l);
   background-color: var(--md-sys-color-surface-container-low);
   font: var(--type-body-m);
@@ -114,9 +134,13 @@
 }
 
 .prose :is(th, td) {
-  padding: 0.625rem 1rem;
+  padding: 0.65rem 1rem;
   text-align: start;
   vertical-align: top;
+}
+
+.prose th {
+  white-space: nowrap;
 }
 
 .prose tr + tr :is(th, td) {
@@ -153,6 +177,7 @@
 .prose hr {
   border: 0;
   border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  margin-block: 1.75rem;
 }
 
 /* GFM task lists: the checkbox is the marker. */
@@ -180,8 +205,4 @@
 
 .prose details[open] > summary {
   margin-block-end: 0.75rem;
-}
-
-.prose pre {
-  max-inline-size: 100%;
 }
