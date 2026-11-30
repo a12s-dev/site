@@ -16,7 +16,6 @@ const [devices, builds, projects] = await Promise.all([
 ]);
 
 const latest = builds[0];
-const device = devices[0];
 const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 3);
 ---
 
@@ -25,7 +24,7 @@ const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 
     <p class="eyebrow">varifocal · a12s-dev · themiddlezone</p>
     <h1 class="display">ROMs, kernels, and whatever I'm cooking.</h1>
     <p class="lede">
-      Flashable LineageOS and SukiSU builds for the Galaxy A12, the repos behind them, and a bit about me.
+      Flashable LineageOS and SukiSU builds, root &amp; GSI guides, the repos behind them, and a bit about me.
     </p>
   </section>
 
@@ -51,8 +50,7 @@ const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 
           }
           <span class="tile-foot">
             <span>
-              {plural(builds.length, 'build')}
-              {device && ` for the ${device.data.name}`}
+              {plural(builds.length, 'build')} · {plural(devices.length, 'phone')}
             </span>
             <span class="go" aria-hidden="true">
               <Icon name="arrow_forward" />
@@ -232,6 +230,14 @@ const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 
   .tile-title {
     font: var(--type-headline-l-em);
     letter-spacing: var(--track-headline);
+    font-variation-settings: var(--font-rond-display);
+    transition: font-stretch var(--spring-default-spatial);
+  }
+
+  @media (hover: hover) {
+    .tile:hover .tile-title {
+      font-stretch: 106%;
+    }
   }
 
   .tile-detail {
@@ -264,6 +270,7 @@ const highlights = projects.filter((project) => project.noteworthyOrg).slice(0, 
     margin-block-start: 12px;
     font: var(--type-label-l);
     letter-spacing: var(--track-label-l);
+    font-variant-numeric: tabular-nums;
   }
 
   .go {

@@ -1,0 +1,642 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+import Icon from './Icon.astro';
+import { morphStyle } from '../lib/shapes';
+
+/**
+ * Global M3 Expressive external-link confirmation popup using true FLIP
+ * container-transform physics: clicking any 3rd-party link expands the clicked
+ * button/element itself into this modal popup, and dismissing or confirming
+ * collapses it smoothly right back into that exact button.
+ */
+---
+
+<dialog
+  class="ext-dialog"
+  aria-labelledby="ext-dialog-title"
+  aria-describedby="ext-dialog-desc"
+  data-ext-confirm
+>
+  <div class="ext-inner" data-ext-inner>
+    <header class="ext-head morph-host">
+      <span
+        class="ext-decor-a morph"
+        style={`${morphStyle('Cookie9Sided', 'SoftBurst')}; --spin: 28s`}
+        aria-hidden="true"></span>
+      <span
+        class="ext-decor-b morph"
+        style={`${morphStyle('Clover4Leaf', 'Sunny')}; --spin: 36s; --i: 2`}
+        aria-hidden="true"></span>
+
+      <div class="ext-head-top">
+        <span class="shape-icon" style={`${morphStyle('Cookie9Sided', 'Sunny')}; --spin: 12s`} aria-hidden="true">
+          <Icon name="open_in_new" fill />
+        </span>
+        <button
+          type="button"
+          class="btn btn-icon ext-close"
+          aria-label="Cancel and stay on page"
+          data-ext-cancel
+        >
+          <Icon name="close" />
+        </button>
+      </div>
+
+      <div class="ext-titles">
+        <p class="ext-kicker" data-ext-kicker>Leaving Varifocal</p>
+        <h2 id="ext-dialog-title" class="ext-host" data-ext-host>External site</h2>
+      </div>
+    </header>
+
+    <div class="ext-body">
+      <p id="ext-dialog-desc" class="ext-desc" data-ext-desc>
+        This link opens an external 3rd-party page in a new tab.
+      </p>
+
+      <div class="ext-url-box">
+        <code class="ext-url" data-ext-url></code>
+        <button
+          type="button"
+          class="btn btn-icon btn-xs ext-copy"
+          aria-label="Copy link URL"
+          data-ext-copy
+        >
+          <Icon name="content_copy" />
+        </button>
+      </div>
+
+      <div class="button-group ext-actions">
+        <button type="button" class="btn btn-m btn-tonal" data-ext-cancel>
+          Stay here
+        </button>
+        <a
+          class="btn btn-m btn-filled ext-go"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-no-confirm
+          data-ext-go
+        >
+          <span data-ext-go-label>Continue</span>
+          <Icon name="open_in_new" />
+        </a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const win = window as Window & { __vfExtConfirmBound?: boolean };
+  if (!win.__vfExtConfirmBound) {
+    win.__vfExtConfirmBound = true;
+
+    const dialog = document.querySelector<HTMLDialogElement>('[data-ext-confirm]');
+    const inner = dialog?.querySelector<HTMLElement>('[data-ext-inner]');
+    const hostEl = dialog?.querySelector<HTMLElement>('[data-ext-host]');
+    const kickerEl = dialog?.querySelector<HTMLElement>('[data-ext-kicker]');
+    const descEl = dialog?.querySelector<HTMLElement>('[data-ext-desc]');
+    const urlEl = dialog?.querySelector<HTMLElement>('[data-ext-url]');
+    const goEl = dialog?.querySelector<HTMLAnchorElement>('[data-ext-go]');
+    const goLabelEl = dialog?.querySelector<HTMLElement>('[data-ext-go-label]');
+    const copyBtn = dialog?.querySelector<HTMLButtonElement>('[data-ext-copy]');
+
+    if (dialog && inner && hostEl && kickerEl && descEl && urlEl && goEl && goLabelEl && copyBtn) {
+      let originEl: HTMLElement | null = null;
+      let closing = false;
+      let activeShellAnim: Animation | null = null;
+      let activeInnerAnim: Animation | null = null;
+      let currentUrl = '';
+
+      const KNOWN_HOSTS: Record<string, { label: string; note: string }> = {
+        'github.com': {
+          label: 'GitHub',
+          note: 'Opens source code, commits, or release files on GitHub.',
+        },
+        'raw.githubusercontent.com': {
+          label: 'GitHub Raw',
+          note: 'Opens a raw file hosted directly on GitHub.',
+        },
+        't.me': {
+          label: 'Telegram',
+          note: 'Opens a Telegram channel or chat outside Varifocal.',
+        },
+        'discord.gg': {
+          label: 'Discord',
+          note: 'Opens a Discord server invite outside Varifocal.',
+        },
+        'discord.com': {
+          label: 'Discord',
+          note: 'Opens Discord in a new tab.',
+        },
+        'xdaforums.com': {
+          label: 'XDA Forums',
+          note: 'Opens an Android development thread on XDA Forums.',
+        },
+        'twrp.me': {
+          label: 'TWRP',
+          note: 'Opens the official Team Win Recovery Project site.',
+        },
+        'lineageos.org': {
+          label: 'LineageOS',
+          note: 'Opens the official LineageOS website.',
+        },
+        'wiki.lineageos.org': {
+          label: 'LineageOS Wiki',
+          note: 'Opens documentation on the official LineageOS Wiki.',
+        },
+        'drive.google.com': {
+          label: 'Google Drive',
+          note: 'Opens an externally hosted download on Google Drive.',
+        },
+        'archive.org': {
+          label: 'Internet Archive',
+          note: 'Opens an archived download hosted on archive.org.',
+        },
+      };
+
+      const isReduced = () =>
+        document.documentElement.dataset.motion === 'lite' ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /** Analytical damped spring progress for Container Transform keyframes. */
+      function evalSpring(tSec: number, stiffness: number, dampingRatio: number): number {
+        if (tSec <= 0) return 0;
+        const wn = Math.sqrt(stiffness);
+        if (dampingRatio < 1) {
+          const wd = wn * Math.sqrt(1 - dampingRatio * dampingRatio);
+          const decay = Math.exp(-dampingRatio * wn * tSec);
+          return (
+            1 -
+            decay *
+              (Math.cos(wd * tSec) + (dampingRatio / Math.sqrt(1 - dampingRatio * dampingRatio)) * Math.sin(wd * tSec))
+          );
+        }
+        const decay = Math.exp(-wn * tSec);
+        return 1 - decay * (1 + wn * tSec);
+      }
+
+      function computeFlip(fromRect: DOMRect, toRect: DOMRect, fromRadiusPx: number) {
+        const sx = Math.max(0.12, fromRect.width / Math.max(1, toRect.width));
+        const sy = Math.max(0.12, fromRect.height / Math.max(1, toRect.height));
+        const dx = fromRect.left + fromRect.width / 2 - (toRect.left + toRect.width / 2);
+        const dy = fromRect.top + fromRect.height / 2 - (toRect.top + toRect.height / 2);
+        const visualR = Math.min(fromRadiusPx, fromRect.width / 2, fromRect.height / 2);
+        const rx = Math.min(toRect.width / 2, visualR / sx);
+        const ry = Math.min(toRect.height / 2, visualR / sy);
+        return { dx, dy, sx, sy, rx, ry };
+      }
+
+      function parseRadius(el: HTMLElement): number {
+        const raw = getComputedStyle(el).borderTopLeftRadius;
+        const n = Number.parseFloat(raw);
+        return Number.isFinite(n) ? n : 16;
+      }
+
+      function buildSpringKeyframes(
+        from: { dx: number; dy: number; sx: number; sy: number; rx: number; ry: number; opacity: number },
+        to: { dx: number; dy: number; sx: number; sy: number; rx: number; ry: number; opacity: number },
+        durationMs: number,
+        stiffness: number,
+        dampingRatio: number,
+      ): Keyframe[] {
+        const steps = 28;
+        const frames: Keyframe[] = [];
+        for (let i = 0; i <= steps; i++) {
+          const frac = i / steps;
+          const p = i === steps ? 1 : evalSpring((frac * durationMs) / 1000, stiffness, dampingRatio);
+          const x = from.dx + (to.dx - from.dx) * p;
+          const y = from.dy + (to.dy - from.dy) * p;
+          const sx = Math.max(0.05, from.sx + (to.sx - from.sx) * p);
+          const sy = Math.max(0.05, from.sy + (to.sy - from.sy) * p);
+          const rx = Math.max(0, from.rx + (to.rx - from.rx) * p);
+          const ry = Math.max(0, from.ry + (to.ry - from.ry) * p);
+          const opacity = Math.max(0, Math.min(1, from.opacity + (to.opacity - from.opacity) * Math.min(1, frac * 3)));
+          frames.push({
+            offset: frac,
+            transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`,
+            borderRadius: `${rx.toFixed(1)}px / ${ry.toFixed(1)}px`,
+            opacity,
+          });
+        }
+        return frames;
+      }
+
+      function openFrom(trigger: HTMLElement, targetUrl: URL) {
+        if (dialog!.open && !closing) return;
+        closing = false;
+        activeShellAnim?.cancel();
+        activeInnerAnim?.cancel();
+
+        const host = targetUrl.hostname.replace(/^www\./, '');
+        const known = KNOWN_HOSTS[host];
+        currentUrl = targetUrl.href;
+
+        kickerEl!.textContent = known ? `External · ${known.label}` : 'Leaving Varifocal';
+        hostEl!.textContent = host;
+        descEl!.textContent =
+          known?.note ?? `You're about to leave Varifocal and open ${host} in a new tab.`;
+        urlEl!.textContent = targetUrl.href;
+        goEl!.href = targetUrl.href;
+        goLabelEl!.textContent = `Open ${known ? known.label : host}`;
+
+        // Reset copy icon state
+        const copyIcon = copyBtn!.querySelector('.icon');
+        if (copyIcon) copyIcon.textContent = 'content_copy';
+
+        originEl = trigger;
+        const fromRect = trigger.getBoundingClientRect();
+        const fromRadius = parseRadius(trigger);
+
+        dialog!.dataset.state = 'opening';
+        dialog!.showModal();
+
+        if (isReduced() || fromRect.width === 0 || fromRect.height === 0) {
+          dialog!.dataset.state = 'open';
+          return;
+        }
+
+        const toRect = dialog!.getBoundingClientRect();
+        const toRadius = parseRadius(dialog!);
+        const flip = computeFlip(fromRect, toRect, fromRadius);
+
+        // Hide the source button while it is transformed into the dialog.
+        trigger.style.visibility = 'hidden';
+
+        const isStandard = document.documentElement.dataset.motion === 'standard';
+        const dur = isStandard ? 300 : 440;
+        const stiffness = isStandard ? 760 : 420;
+        const damping = isStandard ? 0.92 : 0.78;
+
+        const frames = buildSpringKeyframes(
+          { dx: flip.dx, dy: flip.dy, sx: flip.sx, sy: flip.sy, rx: flip.rx, ry: flip.ry, opacity: 0.72 },
+          { dx: 0, dy: 0, sx: 1, sy: 1, rx: toRadius, ry: toRadius, opacity: 1 },
+          dur,
+          stiffness,
+          damping,
+        );
+
+        dialog!.style.willChange = 'transform, border-radius';
+        activeShellAnim = dialog!.animate(frames, { duration: dur, easing: 'linear' });
+        activeInnerAnim = inner!.animate(
+          [
+            { opacity: 0, transform: 'scale(0.92)' },
+            { opacity: 0, transform: 'scale(0.92)', offset: 0.16 },
+            { opacity: 1, transform: 'scale(1)' },
+          ],
+          { duration: Math.round(dur * 0.72), easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'both' },
+        );
+
+        requestAnimationFrame(() => {
+          dialog!.dataset.state = 'open';
+        });
+
+        activeShellAnim.onfinish = () => {
+          dialog!.style.willChange = '';
+          activeShellAnim = null;
+          activeInnerAnim?.cancel();
+          activeInnerAnim = null;
+        };
+      }
+
+      function closeToOrigin() {
+        if (!dialog!.open || closing) return;
+        closing = true;
+        activeShellAnim?.cancel();
+        activeInnerAnim?.cancel();
+
+        const target = originEl;
+        const finishClose = () => {
+          closing = false;
+          delete dialog!.dataset.state;
+          if (dialog!.open) dialog!.close();
+          if (target) {
+            target.style.visibility = '';
+            // Subtle tactile settle pulse as the popup lands back into the button.
+            if (!isReduced() && target.isConnected) {
+              target.animate(
+                [
+                  { transform: 'scale(0.95)' },
+                  { transform: 'scale(1.025)', offset: 0.55 },
+                  { transform: 'scale(1)' },
+                ],
+                { duration: 240, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+              );
+            }
+          }
+          originEl = null;
+        };
+
+        if (isReduced() || !target || !target.isConnected) {
+          finishClose();
+          return;
+        }
+
+        const toRect = dialog!.getBoundingClientRect();
+        const fromRect = target.getBoundingClientRect();
+        const inView =
+          fromRect.width > 0 &&
+          fromRect.height > 0 &&
+          fromRect.bottom >= -80 &&
+          fromRect.top <= window.innerHeight + 80;
+
+        if (!inView) {
+          finishClose();
+          return;
+        }
+
+        const fromRadius = parseRadius(target);
+        const toRadius = parseRadius(dialog!);
+        const flip = computeFlip(fromRect, toRect, fromRadius);
+
+        dialog!.dataset.state = 'closing';
+
+        activeInnerAnim = inner!.animate(
+          [
+            { opacity: 1, transform: 'scale(1)' },
+            { opacity: 0, transform: 'scale(0.92)' },
+          ],
+          { duration: 120, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+        );
+
+        const collapseDur = 290;
+        dialog!.style.willChange = 'transform, border-radius';
+        activeShellAnim = dialog!.animate(
+          [
+            {
+              transform: 'translate3d(0px, 0px, 0) scale(1, 1)',
+              borderRadius: `${toRadius}px / ${toRadius}px`,
+              opacity: 1,
+            },
+            {
+              transform: `translate3d(${flip.dx.toFixed(2)}px, ${flip.dy.toFixed(2)}px, 0) scale(${flip.sx.toFixed(4)}, ${flip.sy.toFixed(4)})`,
+              borderRadius: `${flip.rx.toFixed(1)}px / ${flip.ry.toFixed(1)}px`,
+              opacity: 0.9,
+              offset: 0.88,
+            },
+            {
+              transform: `translate3d(${flip.dx.toFixed(2)}px, ${flip.dy.toFixed(2)}px, 0) scale(${flip.sx.toFixed(4)}, ${flip.sy.toFixed(4)})`,
+              borderRadius: `${flip.rx.toFixed(1)}px / ${flip.ry.toFixed(1)}px`,
+              opacity: 0,
+            },
+          ],
+          { duration: collapseDur, easing: 'cubic-bezier(0.3, 0, 0.15, 1)', fill: 'forwards' },
+        );
+
+        activeShellAnim.onfinish = () => {
+          dialog!.style.willChange = '';
+          activeShellAnim?.cancel();
+          activeInnerAnim?.cancel();
+          activeShellAnim = null;
+          activeInnerAnim = null;
+          finishClose();
+        };
+      }
+
+      // Intercept external 3rd-party links across the whole site.
+      document.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        const target = event.target as Element | null;
+        const link = target?.closest<HTMLAnchorElement>('a[href]');
+        if (!link) return;
+        if (link.hasAttribute('data-no-confirm') || link.closest('[data-ext-confirm]')) return;
+
+        let parsed: URL;
+        try {
+          parsed = new URL(link.href, location.href);
+        } catch {
+          return;
+        }
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return;
+        if (parsed.origin === location.origin) return;
+
+        event.preventDefault();
+        // If the link is a stretched anchor inside a card/row, morph from the card/row itself.
+        const visualSource =
+          link.classList.contains('stretch')
+            ? (link.closest<HTMLElement>('.xcard, .device-card, .category-card, .build-row, .list-row, .card') ?? link)
+            : link;
+
+        openFrom(visualSource, parsed);
+      });
+
+      // Cancel buttons
+      dialog.querySelectorAll<HTMLElement>('[data-ext-cancel]').forEach((btn) => {
+        btn.addEventListener('click', () => closeToOrigin());
+      });
+
+      // Confirm button opens the external tab and collapses the popup smoothly back.
+      goEl.addEventListener('click', () => {
+        window.setTimeout(() => closeToOrigin(), 60);
+      });
+
+      // Backdrop click collapses back into the button.
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) closeToOrigin();
+      });
+
+      // Escape key collapses back into the button instead of snapping shut.
+      dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeToOrigin();
+      });
+
+      // Copy URL button inside the popup.
+      copyBtn.addEventListener('click', async () => {
+        if (!currentUrl) return;
+        try {
+          await navigator.clipboard.writeText(currentUrl);
+          const icon = copyBtn.querySelector('.icon');
+          if (icon) {
+            icon.textContent = 'check';
+            window.setTimeout(() => {
+              icon.textContent = 'content_copy';
+            }, 1500);
+          }
+        } catch {
+          // Ignore clipboard denial cleanly.
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .ext-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    inline-size: min(30rem, 100% - 28px);
+    max-inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    box-shadow: var(--md-sys-elevation-level4);
+    overflow: hidden;
+    transform-origin: center center;
+  }
+
+  .ext-dialog::backdrop {
+    background-color: rgb(0 0 0 / 0);
+    transition: background-color 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .ext-dialog[data-state='open']::backdrop {
+    background-color: rgb(0 0 0 / 0.62);
+  }
+
+  .ext-dialog[data-state='closing']::backdrop {
+    background-color: rgb(0 0 0 / 0);
+    transition-duration: 180ms;
+  }
+
+  .ext-inner {
+    display: grid;
+  }
+
+  .ext-head {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 14px;
+    padding: 22px 24px 20px;
+    overflow: hidden;
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .ext-decor-a,
+  .ext-decor-b {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--md-sys-color-primary);
+  }
+
+  .ext-decor-a {
+    inset-block-start: -45%;
+    inset-inline-end: -14%;
+    inline-size: 13rem;
+    aspect-ratio: 1;
+    opacity: 0.22;
+  }
+
+  .ext-decor-b {
+    inset-block-end: -55%;
+    inset-inline-start: -10%;
+    inline-size: 10rem;
+    aspect-ratio: 1;
+    opacity: 0.14;
+  }
+
+  .ext-dialog[open] .ext-decor-a,
+  .ext-dialog[open] .ext-decor-b,
+  .ext-dialog[open] .ext-head .shape-icon::before {
+    animation-play-state: running;
+  }
+
+  .ext-head-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ext-head-top .shape-icon {
+    --shape-icon-size: 56px;
+    --shape-bg: var(--md-sys-color-primary);
+    --shape-fg: var(--md-sys-color-on-primary);
+  }
+
+  .ext-close {
+    --btn-height: 40px;
+    --btn-bg: color-mix(in srgb, var(--md-sys-color-on-primary-container) 14%, transparent);
+    --btn-fg: var(--md-sys-color-on-primary-container);
+  }
+
+  .ext-titles {
+    display: grid;
+    gap: 4px;
+  }
+
+  .ext-kicker {
+    font: var(--type-label-l-em);
+    letter-spacing: var(--track-label-l);
+    opacity: 0.88;
+  }
+
+  .ext-host {
+    margin: 0;
+    font: var(--type-headline-s-em);
+    letter-spacing: var(--track-editorial);
+    font-variation-settings: var(--font-rond-display);
+    overflow-wrap: anywhere;
+  }
+
+  .ext-body {
+    display: grid;
+    gap: 16px;
+    padding: 20px 24px 24px;
+  }
+
+  .ext-desc {
+    margin: 0;
+    font: var(--type-body-l);
+    letter-spacing: var(--track-body-l);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .ext-url-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 10px 10px 14px;
+    border-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--md-sys-color-surface-container-lowest);
+    border: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .ext-url {
+    flex: 1;
+    min-inline-size: 0;
+    font-family: var(--md-ref-typeface-mono);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--md-sys-color-on-surface);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ext-copy {
+    --btn-bg: var(--md-sys-color-surface-container-high);
+    --btn-fg: var(--md-sys-color-on-surface-variant);
+    flex-shrink: 0;
+  }
+
+  .ext-actions {
+    justify-content: flex-end;
+    padding-block-start: 4px;
+  }
+
+  .ext-go {
+    flex: 1 1 auto;
+  }
+
+  @media (max-width: 30rem) {
+    .ext-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .ext-actions > * {
+      inline-size: 100%;
+    }
+  }
+</style>

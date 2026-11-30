@@ -89,8 +89,259 @@ async function ghJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** Fallback snapshot so local offline dev never renders an empty page. */
-function fallbackPortfolio() {
+/** Pulls up to 300 public repos per owner/org so large accounts never truncate. */
+async function ghAllRepos(basePath: string): Promise<RawRepo[]> {
+  const out: RawRepo[] = [];
+  for (let page = 1; page <= 3; page++) {
+    const sep = basePath.includes('?') ? '&' : '?';
+    const batch = await ghJson<RawRepo[]>(`${basePath}${sep}per_page=100&sort=pushed&page=${page}`);
+    out.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return out;
+}
+
+interface ContributionDay {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+interface ContributionSummary {
+  total: number;
+  activeDays: number;
+  currentStreak: number;
+  longestStreak: number;
+  avgPerActiveDay: number;
+  bestDay: { date: string; count: number } | null;
+  days: ContributionDay[];
+  weeklyTotals: Array<{ weekStart: string; count: number }>;
+  weekdayTotals: Array<{ day: string; count: number }>;
+}
+
+const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+function emptyContributions(): ContributionSummary {
+  return {
+    total: 0,
+    activeDays: 0,
+    currentStreak: 0,
+    longestStreak: 0,
+    avgPerActiveDay: 0,
+    bestDay: null,
+    days: [],
+    weeklyTotals: [],
+    weekdayTotals: WEEKDAY_NAMES.map((day) => ({ day, count: 0 })),
+  };
+}
+
+function summarizeContributions(days: ContributionDay[], declaredTotal?: number): ContributionSummary {
+  if (days.length === 0) return emptyContributions();
+
+  const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
+  let sum = 0;
+  let activeDays = 0;
+  let longestStreak = 0;
+  let run = 0;
+  let bestDay: { date: string; count: number } | null = null;
+  const weekdayCounts = [0, 0, 0, 0, 0, 0, 0];
+  const weeklyMap = new Map<string, number>();
+
+  for (const day of sorted) {
+    sum += day.count;
+    if (day.count > 0) {
+      activeDays++;
+      run++;
+      if (run > longestStreak) longestStreak = run;
+      if (!bestDay || day.count > bestDay.count) {
+        bestDay = { date: day.date, count: day.count };
+      }
+    } else {
+      run = 0;
+    }
+
+    const dt = new Date(`${day.date}T00:00:00Z`);
+    const dow = dt.getUTCDay();
+    weekdayCounts[dow] = (weekdayCounts[dow] ?? 0) + day.count;
+
+    // Group into Sunday-start weeks matching GitHub's calendar grid.
+    const weekStartDate = new Date(dt.getTime() - dow * 86_400_000);
+    const weekKey = weekStartDate.toISOString().slice(0, 10);
+    weeklyMap.set(weekKey, (weeklyMap.get(weekKey) ?? 0) + day.count);
+  }
+
+  // Current streak: count backwards from the latest day (allowing today to be 0 if yesterday was active).
+  let currentStreak = 0;
+  let idx = sorted.length - 1;
+  if (idx >= 0 && sorted[idx]!.count === 0) idx--;
+  while (idx >= 0 && sorted[idx]!.count > 0) {
+    currentStreak++;
+    idx--;
+  }
+
+  const total = Math.max(sum, declaredTotal ?? 0);
+  const avgPerActiveDay = activeDays > 0 ? Math.round((total / activeDays) * 10) / 10 : 0;
+
+  const weeklyTotals = [...weeklyMap.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([weekStart, count]) => ({ weekStart, count }));
+
+  const weekdayTotals = WEEKDAY_NAMES.map((day, i) => ({
+    day,
+    count: weekdayCounts[i] ?? 0,
+  }));
+
+  return {
+    total,
+    activeDays,
+    currentStreak,
+    longestStreak,
+    avgPerActiveDay,
+    bestDay,
+    days: sorted,
+    weeklyTotals,
+    weekdayTotals,
+  };
+}
+
+/** Fetches daily contributions via GitHub GraphQL (when GITHUB_TOKEN is set). */
+async function fetchContributionsGraphQL(): Promise<ContributionSummary | null> {
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  if (!token) return null;
+
+  const query = `
+    query($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+                contributionLevel
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: {
+      ...ghHeaders(),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ query, variables: { login: GITHUB_USER } }),
+  });
+
+  if (!res.ok) return null;
+
+  interface GqlResponse {
+    data?: {
+      user?: {
+        contributionsCollection?: {
+          contributionCalendar?: {
+            totalContributions: number;
+            weeks: Array<{
+              contributionDays: Array<{
+                date: string;
+                contributionCount: number;
+                contributionLevel: string;
+              }>;
+            }>;
+          };
+        };
+      };
+    };
+  }
+
+  const json = (await res.json()) as GqlResponse;
+  const cal = json.data?.user?.contributionsCollection?.contributionCalendar;
+  if (!cal) return null;
+
+  const levelMap: Record<string, 0 | 1 | 2 | 3 | 4> = {
+    NONE: 0,
+    FIRST_QUARTILE: 1,
+    SECOND_QUARTILE: 2,
+    THIRD_QUARTILE: 3,
+    FOURTH_QUARTILE: 4,
+  };
+
+  const days: ContributionDay[] = [];
+  for (const week of cal.weeks) {
+    for (const d of week.contributionDays) {
+      days.push({
+        date: d.date,
+        count: d.contributionCount,
+        level: levelMap[d.contributionLevel] ?? 0,
+      });
+    }
+  }
+  return summarizeContributions(days, cal.totalContributions);
+}
+
+/**
+ * Parses GitHub's public contribution calendar HTML fragment so daily counts
+ * work locally even without a GITHUB_TOKEN.
+ */
+async function fetchContributionsPublicHtml(): Promise<ContributionSummary | null> {
+  const res = await fetch(`https://github.com/users/${GITHUB_USER}/contributions`, {
+    headers: { 'User-Agent': 'varifocal-site' },
+  });
+  if (!res.ok) return null;
+  const html = await res.text();
+
+  const totalMatch = html.match(/([\d,]+)\s+contributions?\s+in the last year/i);
+  const declaredTotal = totalMatch ? Number(totalMatch[1]!.replace(/,/g, '')) : undefined;
+
+  // Map tooltip element id -> contribution count.
+  const countById = new Map<string, number>();
+  const tipRegex = /<tool-tip[^>]*\bfor="([^"]+)"[^>]*>([^<]+)<\/tool-tip>/g;
+  let tipMatch: RegExpExecArray | null;
+  while ((tipMatch = tipRegex.exec(html)) !== null) {
+    const id = tipMatch[1]!;
+    const text = tipMatch[2]!.trim();
+    const numMatch = text.match(/^([\d,]+)\s+contribution/i);
+    countById.set(id, numMatch ? Number(numMatch[1]!.replace(/,/g, '')) : 0);
+  }
+
+  const days: ContributionDay[] = [];
+  const tdRegex = /<td\b[^>]*\bdata-date="(\d{4}-\d{2}-\d{2})"[^>]*>/g;
+  let tdMatch: RegExpExecArray | null;
+  while ((tdMatch = tdRegex.exec(html)) !== null) {
+    const tag = tdMatch[0];
+    const date = tdMatch[1]!;
+    const idMatch = tag.match(/\bid="([^"]+)"/);
+    const levelMatch = tag.match(/\bdata-level="([0-4])"/);
+    const level = (levelMatch ? Number(levelMatch[1]) : 0) as 0 | 1 | 2 | 3 | 4;
+    const count = idMatch ? (countById.get(idMatch[1]!) ?? (level > 0 ? level : 0)) : 0;
+    days.push({ date, count, level });
+  }
+
+  return days.length > 0 ? summarizeContributions(days, declaredTotal) : null;
+}
+
+async function fetchContributions(): Promise<ContributionSummary> {
+  try {
+    const gql = await fetchContributionsGraphQL();
+    if (gql && gql.days.length > 0) return gql;
+  } catch {
+    // Fall through to public HTML calendar fragment.
+  }
+  try {
+    const html = await fetchContributionsPublicHtml();
+    if (html && html.days.length > 0) return html;
+  } catch {
+    // Fall through to empty summary.
+  }
+  return emptyContributions();
+}
+
+/** Fallback snapshot so local offline dev or mid-reload never throws a 500. */
+export function fallbackPortfolio() {
   return {
     profile: {
       login: 'varifocal',
@@ -144,6 +395,7 @@ function fallbackPortfolio() {
       date: string;
       url: string;
     }>,
+    contributions: emptyContributions(),
     fetchedAt: new Date().toISOString(),
   };
 }
@@ -154,10 +406,11 @@ export function githubPortfolio(): Loader {
     async load({ store, logger, parseData, generateDigest }) {
       const id = 'varifocal';
       try {
-        const [user, userRepos, ...orgRepoBatches] = await Promise.all([
+        const [user, userRepos, contributions, ...orgRepoBatches] = await Promise.all([
           ghJson<RawUser>(`/users/${GITHUB_USER}`),
-          ghJson<RawRepo[]>(`/users/${GITHUB_USER}/repos?per_page=100&sort=pushed`),
-          ...GITHUB_ORGS.map((org) => ghJson<RawRepo[]>(`/orgs/${org}/repos?per_page=100&sort=pushed`)),
+          ghAllRepos(`/users/${GITHUB_USER}/repos?type=owner`),
+          fetchContributions(),
+          ...GITHUB_ORGS.map((org) => ghAllRepos(`/orgs/${org}/repos?type=public`)),
         ]);
 
         const orgReposList = orgRepoBatches.flat();
@@ -267,6 +520,7 @@ export function githubPortfolio(): Loader {
             defaultBranch: repo.default_branch,
           })),
           commits,
+          contributions,
           fetchedAt: new Date().toISOString(),
         };
 
@@ -275,14 +529,29 @@ export function githubPortfolio(): Loader {
           const data = await parseData({ id, data: raw });
           store.set({ id, data, digest });
         }
-        logger.info(`github-portfolio: ${allRepos.length} repos, ${commits.length} recent commits`);
+        logger.info(
+          `github-portfolio: ${allRepos.length} repos, ${commits.length} recent commits, ${contributions.total} yearly contributions`,
+        );
       } catch (error) {
-        if (store.get(id)) {
+        const existing = store.get(id);
+        if (existing) {
+          // Even if the REST API rate-limits locally, still hydrate daily contributions if missing.
+          const prevData = existing.data as Record<string, unknown>;
+          const prevContribs = prevData.contributions as { days?: unknown[] } | undefined;
+          if (!prevContribs || !Array.isArray(prevContribs.days) || prevContribs.days.length === 0) {
+            const freshContribs = await fetchContributions();
+            const patched = { ...prevData, contributions: freshContribs };
+            const data = await parseData({ id, data: patched });
+            store.set({ id, data, digest: generateDigest(patched) });
+            logger.info(`github-portfolio: hydrated ${freshContribs.total} yearly contributions onto cached portfolio`);
+            return;
+          }
           logger.warn(`Keeping cached github-portfolio: ${(error as Error).message}`);
           return;
         }
         logger.warn(`Using fallback github-portfolio: ${(error as Error).message}`);
         const raw = fallbackPortfolio();
+        raw.contributions = await fetchContributions();
         const data = await parseData({ id, data: raw });
         store.set({ id, data, digest: generateDigest(raw) });
       }

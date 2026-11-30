@@ -2,14 +2,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Icon from './Icon.astro';
+import { plural } from '../lib/format';
 import { morphStyle } from '../lib/shapes';
 import { url, vtName } from '../lib/url';
 
 interface Props {
   device: string;
+  count?: number;
+  folders?: string[];
 }
 
-const { device } = Astro.props;
+const { device, count = 0, folders = [] } = Astro.props;
 ---
 
 <a
@@ -21,8 +24,14 @@ const { device } = Astro.props;
     <Icon name="folder" fill />
   </span>
   <span class="text">
-    <span class="title">Other files</span>
-    <span class="sub">Firmware, tools and extras</span>
+    <span class="title">Other files &amp; Root</span>
+    <span class="sub">
+      {
+        count > 0
+          ? `${plural(count, 'file')}${folders.length ? ` · ${folders.join(' ')}` : ''}`
+          : 'Root, GApps, flashables and tools'
+      }
+    </span>
   </span>
   <Icon name="arrow_forward" class="arrow" />
 </a>

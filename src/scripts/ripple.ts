@@ -1,17 +1,245 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 /**
- * Material 3 Expressive pointer-origin radial ripple
- * (m3.material.io/foundations/interaction/states/overview).
+ * Material 3 Expressive pointer-origin radial ripple + GPU-composited
+ * interruptible spring physics for cards, buttons, and neighbor-push recoil.
  *
- * Appends a clipped .vf-ripple-layer inside the target so the host never needs
- * overflow: hidden (preserving tooltips, outlines, and shadows), expands a
- * translucent radial wave from the exact pointer coordinates at --state-pressed
- * opacity, and fades it cleanly on release. Skipped in lite motion mode.
+ * All push/recoil motion runs purely on the Web Animations API compositor
+ * thread using analytical damped harmonic oscillator keyframes — zero CSS
+ * transition snapping, zero layout reflow, and silky 60/90/120Hz continuity
+ * even across rapid taps or mid-flight interrupts.
  */
 
-const SELECTOR =
+const RIPPLE_SELECTOR =
   '.btn, .state, .segment, .list-row, .sl-link-card, .pagination-links a, .sidebar-content a';
+
+/** Every card and surface across custom pages and Starlight docs. */
+const SPRING_CARD_SELECTOR = [
+  '.xcard',
+  '.tile',
+  '.device-card',
+  '.category-card',
+  '.build-row',
+  '.other-files',
+  '.android-hub',
+  '.hero',
+  '.card',
+  '.list-row',
+  '.shot',
+  '.spec-strip > div',
+  '.sl-link-card',
+  '.pagination-links a',
+  '.result',
+  '.folder-head',
+  '.crumb-chip',
+  '.starlight-aside',
+].join(', ');
+
+/** Buttons and controls that widen slightly and push nearby siblings on press. */
+const PUSH_CONTROL_SELECTOR = '.btn, .segment, .floating-toolbar .item, .crumb-chip, .crumb-link, .brand';
+
+/** Siblings eligible to be nudged outward by an adjacent pressed control/card. */
+const NUDGEABLE_SIBLING_SELECTOR = [
+  'li',
+  '.btn',
+  '.segment',
+  '.device-card',
+  '.category-card',
+  '.build-row',
+  '.list-row',
+  '.card',
+  '.sl-link-card',
+  '.shot',
+  '.crumb-chip',
+  '.crumb-link',
+  '.brand',
+  '.sep',
+  'a',
+].join(', ');
+
+const MIN_PRESS_MS = 95;
+const MOVE_CANCEL_PX = 12;
+
+interface Pose {
+  x: number;
+  y: number;
+  sx: number;
+  sy: number;
+}
+
+interface SpringSpec {
+  stiffness: number;
+  dampingRatio: number;
+  durationMs: number;
+}
+
+interface SpringJob {
+  from: Pose;
+  to: Pose;
+  spec: SpringSpec;
+  startedAt: number;
+  anim: Animation;
+}
+
+const IDENTITY: Pose = { x: 0, y: 0, sx: 1, sy: 1 };
+
+const PRESS_SPRING: SpringSpec = { stiffness: 620, dampingRatio: 0.78, durationMs: 240 };
+const RELEASE_EXPRESSIVE: SpringSpec = { stiffness: 520, dampingRatio: 0.56, durationMs: 480 };
+const RELEASE_STANDARD: SpringSpec = { stiffness: 900, dampingRatio: 0.88, durationMs: 280 };
+
+const activeJobs = new WeakMap<HTMLElement, SpringJob>();
+const holdTimers = new WeakMap<HTMLElement, number>();
+
+/** Evaluates analytical damped harmonic oscillator progress p(t) in [0..~1.12]. */
+function evalSpring(tSec: number, stiffness: number, dampingRatio: number): number {
+  if (tSec <= 0) return 0;
+  const wn = Math.sqrt(stiffness);
+  if (dampingRatio < 1) {
+    const wd = wn * Math.sqrt(1 - dampingRatio * dampingRatio);
+    const decay = Math.exp(-dampingRatio * wn * tSec);
+    return (
+      1 -
+      decay * (Math.cos(wd * tSec) + (dampingRatio / Math.sqrt(1 - dampingRatio * dampingRatio)) * Math.sin(wd * tSec))
+    );
+  }
+  const decay = Math.exp(-wn * tSec);
+  return 1 - decay * (1 + wn * tSec);
+}
+
+function lerp(a: number, b: number, p: number): number {
+  return a + (b - a) * p;
+}
+
+function poseAt(job: SpringJob, now: number): Pose {
+  const elapsedMs = now - job.startedAt;
+  if (elapsedMs >= job.spec.durationMs) return job.to;
+  const p = evalSpring(elapsedMs / 1000, job.spec.stiffness, job.spec.dampingRatio);
+  return {
+    x: lerp(job.from.x, job.to.x, p),
+    y: lerp(job.from.y, job.to.y, p),
+    sx: lerp(job.from.sx, job.to.sx, p),
+    sy: lerp(job.from.sy, job.to.sy, p),
+  };
+}
+
+function poseToTransform(pose: Pose): string {
+  return `translate3d(${pose.x.toFixed(2)}px, ${pose.y.toFixed(2)}px, 0) scale(${pose.sx.toFixed(4)}, ${pose.sy.toFixed(4)})`;
+}
+
+function isIdentity(pose: Pose): boolean {
+  return (
+    Math.abs(pose.x) < 0.01 &&
+    Math.abs(pose.y) < 0.01 &&
+    Math.abs(pose.sx - 1) < 0.0005 &&
+    Math.abs(pose.sy - 1) < 0.0005
+  );
+}
+
+function springTo(el: HTMLElement, to: Pose, spec: SpringSpec, holdFinal: boolean): void {
+  const now = performance.now();
+  const prev = activeJobs.get(el);
+  const from = prev ? poseAt(prev, now) : IDENTITY;
+  if (prev) prev.anim.cancel();
+
+  const steps = 28;
+  const keyframes: Keyframe[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const frac = i / steps;
+    const p = i === steps ? 1 : evalSpring((frac * spec.durationMs) / 1000, spec.stiffness, spec.dampingRatio);
+    const pose: Pose = {
+      x: lerp(from.x, to.x, p),
+      y: lerp(from.y, to.y, p),
+      sx: lerp(from.sx, to.sx, p),
+      sy: lerp(from.sy, to.sy, p),
+    };
+    keyframes.push({
+      offset: frac,
+      transform: i === steps && isIdentity(to) ? 'none' : poseToTransform(pose),
+    });
+  }
+
+  const anim = el.animate(keyframes, {
+    duration: spec.durationMs,
+    easing: 'linear',
+    fill: holdFinal ? 'forwards' : 'none',
+  });
+
+  const job: SpringJob = { from, to, spec, startedAt: now, anim };
+  activeJobs.set(el, job);
+
+  if (!holdFinal) {
+    anim.onfinish = () => {
+      if (activeJobs.get(el) === job) {
+        activeJobs.delete(el);
+      }
+    };
+  }
+}
+
+interface NudgeTarget {
+  el: HTMLElement;
+  nx: number;
+  ny: number;
+}
+
+/** Pure DOM-read pass: computes immediate visual neighbors and push vectors. */
+function measureNeighbors(originEl: HTMLElement, strengthPx: number): NudgeTarget[] {
+  const layoutItem =
+    originEl.parentElement?.tagName === 'LI' && originEl.parentElement.parentElement
+      ? originEl.parentElement
+      : originEl;
+
+  const parent = layoutItem.parentElement;
+  if (!parent) return [];
+  if (/^(BODY|HTML|MAIN|SECTION|ARTICLE)$/i.test(parent.tagName)) return [];
+
+  const siblings = Array.from(parent.children).filter(
+    (child): child is HTMLElement =>
+      child instanceof HTMLElement &&
+      child !== layoutItem &&
+      !child.hidden &&
+      !child.hasAttribute('data-filtered-out') &&
+      (child.matches(NUDGEABLE_SIBLING_SELECTOR) || parent.classList.contains('spec-strip')),
+  );
+  if (siblings.length === 0) return [];
+
+  const rect = layoutItem.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return [];
+
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const maxGap = 56;
+  const results: NudgeTarget[] = [];
+
+  for (const sib of siblings) {
+    const sr = sib.getBoundingClientRect();
+    if (sr.width === 0 || sr.height === 0) continue;
+
+    const gapX = Math.max(0, sr.left - rect.right, rect.left - sr.right);
+    const gapY = Math.max(0, sr.top - rect.bottom, rect.top - sr.bottom);
+    const edgeDist = Math.hypot(gapX, gapY);
+
+    const sameRow = gapY === 0 && gapX <= 140;
+    if (edgeDist > maxGap && !sameRow) continue;
+
+    const scx = sr.left + sr.width / 2;
+    const scy = sr.top + sr.height / 2;
+    const vx = scx - cx;
+    const vy = scy - cy;
+    const len = Math.hypot(vx, vy);
+    if (len < 1) continue;
+
+    const falloff = edgeDist <= maxGap ? 1 : 0.42;
+    const push = strengthPx * falloff;
+    results.push({
+      el: sib,
+      nx: (vx / len) * push,
+      ny: (vy / len) * push,
+    });
+  }
+
+  return results;
+}
 
 function getLayer(host: HTMLElement): HTMLElement {
   let layer = host.querySelector<HTMLElement>(':scope > .vf-ripple-layer');
@@ -24,6 +252,13 @@ function getLayer(host: HTMLElement): HTMLElement {
   return layer;
 }
 
+function reducedMotion(): boolean {
+  return (
+    document.documentElement.dataset.motion === 'lite' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 export function initRipples(): void {
   const win = window as Window & { __vfRippleBound?: boolean };
   if (win.__vfRippleBound) return;
@@ -33,62 +268,147 @@ export function initRipples(): void {
     'pointerdown',
     (event) => {
       if (event.button !== 0 && event.pointerType === 'mouse') return;
-      if (document.documentElement.dataset.motion === 'lite') return;
+      if (reducedMotion()) return;
 
       const target = event.target as Element | null;
-      const host = target?.closest<HTMLElement>(SELECTOR);
-      if (!host) return;
-      if (
-        host.hasAttribute('disabled') ||
-        host.getAttribute('aria-disabled') === 'true' ||
-        host.hasAttribute('data-no-ripple')
-      ) {
-        return;
+      if (!target) return;
+
+      // ---- 1. Pure READ phase (batch all geometry queries before any DOM write) ----
+      const control = target.closest<HTMLElement>(PUSH_CONTROL_SELECTOR);
+      const card = target.closest<HTMLElement>(SPRING_CARD_SELECTOR);
+      const isButtonPress =
+        Boolean(control) &&
+        (!card || (card.contains(control!) && control !== card && !control!.classList.contains('xcard-trigger')));
+      const springTarget = isButtonPress ? control! : card;
+      const springAllowed =
+        Boolean(springTarget) &&
+        !springTarget!.hasAttribute('disabled') &&
+        springTarget!.getAttribute('aria-disabled') !== 'true';
+
+      let primaryRect: DOMRect | null = null;
+      let neighbors: NudgeTarget[] = [];
+      if (springAllowed && springTarget) {
+        primaryRect = springTarget.getBoundingClientRect();
+        if (primaryRect.width > 0 && primaryRect.height > 0) {
+          neighbors = measureNeighbors(springTarget, isButtonPress ? 7.5 : 5.5);
+        } else {
+          primaryRect = null;
+        }
       }
 
-      const rect = host.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
+      const rippleHost = target.closest<HTMLElement>(RIPPLE_SELECTOR);
+      const rippleAllowed =
+        Boolean(rippleHost) &&
+        !rippleHost!.hasAttribute('disabled') &&
+        rippleHost!.getAttribute('aria-disabled') !== 'true' &&
+        !rippleHost!.hasAttribute('data-no-ripple');
+      const rippleRect = rippleAllowed && rippleHost ? rippleHost.getBoundingClientRect() : null;
 
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      const maxX = Math.max(x, rect.width - x);
-      const maxY = Math.max(y, rect.height - y);
-      const diameter = Math.hypot(maxX, maxY) * 2;
+      // ---- 2. Pure WRITE phase (GPU compositor animations + radial ripple) ----
+      const releaseSpec =
+        document.documentElement.dataset.motion === 'standard' ? RELEASE_STANDARD : RELEASE_EXPRESSIVE;
 
-      const wave = document.createElement('span');
-      wave.className = 'vf-ripple-wave';
-      wave.style.width = `${diameter}px`;
-      wave.style.height = `${diameter}px`;
-      wave.style.left = `${x - diameter / 2}px`;
-      wave.style.top = `${y - diameter / 2}px`;
+      if (springTarget && primaryRect) {
+        const prevHold = holdTimers.get(springTarget);
+        if (prevHold) clearTimeout(prevHold);
 
-      const layer = getLayer(host);
-      layer.append(wave);
+        const targetPose: Pose = isButtonPress
+          ? { x: 0, y: 0, sx: 1.045, sy: 0.955 }
+          : {
+              x: 0,
+              y: 0,
+              sx: primaryRect.width > 560 ? 0.985 : primaryRect.width > 380 ? 0.975 : 0.964,
+              sy: primaryRect.width > 560 ? 0.985 : primaryRect.width > 380 ? 0.975 : 0.964,
+            };
 
-      // Force initial frame before triggering the radial expansion.
-      wave.getBoundingClientRect();
-      wave.dataset.active = '';
+        springTo(springTarget, targetPose, PRESS_SPRING, true);
+        for (const n of neighbors) {
+          springTo(n.el, { x: n.nx, y: n.ny, sx: 1, sy: 1 }, PRESS_SPRING, true);
+        }
 
-      let released = false;
-      const release = () => {
-        if (released) return;
-        released = true;
-        wave.dataset.fade = '';
-        const cleanup = () => wave.remove();
-        wave.addEventListener('transitionend', cleanup, { once: true });
-        window.setTimeout(cleanup, 480);
-      };
+        const startX = event.clientX;
+        const startY = event.clientY;
+        const downAt = performance.now();
+        let ended = false;
 
-      const onUp = () => {
-        release();
-        window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', onUp);
-        host.removeEventListener('pointerleave', onUp);
-      };
+        const finishSpring = (cancelled: boolean) => {
+          if (ended) return;
+          ended = true;
+          window.removeEventListener('pointerup', onSpringUp);
+          window.removeEventListener('pointercancel', onSpringCancel);
+          window.removeEventListener('pointermove', onSpringMove);
 
-      window.addEventListener('pointerup', onUp, { passive: true });
-      window.addEventListener('pointercancel', onUp, { passive: true });
-      host.addEventListener('pointerleave', onUp, { passive: true });
+          const releaseAll = () => {
+            springTo(springTarget, IDENTITY, releaseSpec, false);
+            for (const n of neighbors) {
+              springTo(n.el, IDENTITY, releaseSpec, false);
+            }
+          };
+
+          const elapsed = performance.now() - downAt;
+          if (cancelled || elapsed >= MIN_PRESS_MS) {
+            releaseAll();
+          } else {
+            const t = window.setTimeout(releaseAll, MIN_PRESS_MS - elapsed);
+            holdTimers.set(springTarget, t);
+          }
+        };
+
+        const onSpringUp = () => finishSpring(false);
+        const onSpringCancel = () => finishSpring(true);
+        const onSpringMove = (moveEvent: PointerEvent) => {
+          if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > MOVE_CANCEL_PX) {
+            finishSpring(true);
+          }
+        };
+
+        window.addEventListener('pointerup', onSpringUp, { passive: true });
+        window.addEventListener('pointercancel', onSpringCancel, { passive: true });
+        window.addEventListener('pointermove', onSpringMove, { passive: true });
+      }
+
+      if (rippleHost && rippleRect && rippleRect.width > 0 && rippleRect.height > 0) {
+        const x = event.clientX - rippleRect.left;
+        const y = event.clientY - rippleRect.top;
+        const maxX = Math.max(x, rippleRect.width - x);
+        const maxY = Math.max(y, rippleRect.height - y);
+        const diameter = Math.hypot(maxX, maxY) * 2;
+
+        const wave = document.createElement('span');
+        wave.className = 'vf-ripple-wave';
+        wave.style.width = `${diameter}px`;
+        wave.style.height = `${diameter}px`;
+        wave.style.left = `${x - diameter / 2}px`;
+        wave.style.top = `${y - diameter / 2}px`;
+
+        const layer = getLayer(rippleHost);
+        layer.append(wave);
+
+        requestAnimationFrame(() => {
+          wave.dataset.active = '';
+        });
+
+        let released = false;
+        const releaseRipple = () => {
+          if (released) return;
+          released = true;
+          wave.dataset.fade = '';
+          const cleanup = () => wave.remove();
+          wave.addEventListener('transitionend', cleanup, { once: true });
+          window.setTimeout(cleanup, 480);
+        };
+
+        const onUp = () => {
+          releaseRipple();
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          rippleHost.removeEventListener('pointerleave', onUp);
+        };
+
+        window.addEventListener('pointerup', onUp, { passive: true });
+        window.addEventListener('pointercancel', onUp, { passive: true });
+        rippleHost.addEventListener('pointerleave', onUp, { passive: true });
+      }
     },
     { passive: true },
   );

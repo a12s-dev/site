@@ -212,6 +212,246 @@ export const projectCatalog: ProjectMeta[] = [
   },
 ];
 
+export interface RepoSnapshot {
+  fullName: string;
+  name: string;
+  owner: string;
+  htmlUrl: string;
+  homepage: string | null;
+  description: string | null;
+  fork: boolean;
+  archived: boolean;
+  language: string | null;
+  stars: number;
+  forks: number;
+  topics: string[];
+  pushedAt: string;
+  defaultBranch: string;
+}
+
+/** Meta/profile repos excluded from the dynamic projects grid. */
+export const hiddenProjectRepos = new Set([
+  'a12s-dev/.github',
+  'themiddlezone/.github',
+  'varifocal/.github',
+  'varifocal/varifocal',
+]);
+
+const RANDOM_SHAPES: readonly ShapeName[] = [
+  'Cookie9Sided',
+  'Cookie12Sided',
+  'Cookie4Sided',
+  'Sunny',
+  'Gem',
+  'Clover4Leaf',
+  'SoftBurst',
+  'Arch',
+  'Pill',
+  'Pentagon',
+  'Arrow',
+];
+
+const RANDOM_ROLES: readonly ('primary' | 'secondary' | 'tertiary')[] = [
+  'primary',
+  'secondary',
+  'tertiary',
+];
+
+// Strictly limited to icons subsetted in scripts/fonts.sh.
+const FALLBACK_ICONS: readonly string[] = [
+  'deployed_code',
+  'terminal',
+  'build',
+  'bolt',
+  'science',
+  'memory',
+  'folder',
+  'description',
+  'construction',
+];
+
+const FORK_NOTES: readonly string[] = [
+  'Forked and tweaked to fit my own setup and workflow.',
+  'Upstream repo with my own patches and experiments layered on top.',
+  'Tracked as a fork so I can rebase changes cleanly whenever upstream moves.',
+];
+
+const ANDROID_NOTES: readonly string[] = [
+  'Part of the Android bring-up puzzle — one repo closer to a solid daily driver.',
+  'Synced straight from GitHub Actions whenever new Android tree commits land.',
+  'Built around keeping older hardware running clean, modern Android.',
+];
+
+const GENERAL_NOTES: readonly string[] = [
+  'Pulled straight from GitHub at build time — check the repo for the latest commits.',
+  'Lives out in the open on GitHub. Poke around the commits to see what changed last.',
+  'Built in the terminal and synced automatically whenever GitHub Actions rebuilds this site.',
+  'Auto-generated card straight from the repository metadata — tap Code to jump into the source.',
+];
+
+const ACRONYMS = new Map<string, string>([
+  ['aosp', 'AOSP'],
+  ['gsi', 'GSI'],
+  ['gki', 'GKI'],
+  ['twrp', 'TWRP'],
+  ['rom', 'ROM'],
+  ['roms', 'ROMs'],
+  ['usb', 'USB'],
+  ['cli', 'CLI'],
+  ['api', 'API'],
+  ['ui', 'UI'],
+  ['os', 'OS'],
+  ['xml', 'XML'],
+  ['dtbo', 'DTBO'],
+  ['hal', 'HAL'],
+  ['ksu', 'KSU'],
+  ['sm', 'SM'],
+  ['los', 'LOS'],
+  ['a12s', 'A12s'],
+  ['m12', 'M12'],
+  ['k8', 'K8'],
+  ['ndk', 'NDK'],
+  ['vndk', 'VNDK'],
+]);
+
+/** Deterministic FNV-1a 32-bit hash so auto-generated cards feel varied yet stay stable across builds. */
+function hashString(input: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+function pick<T>(list: readonly T[], seed: number): T {
+  return list[seed % list.length]!;
+}
+
+export function normalizeProjectOrg(owner: string): ProjectOrg {
+  const lower = owner.toLowerCase();
+  if (lower === 'a12s-dev' || lower === 'themiddlezone') return lower;
+  return 'varifocal';
+}
+
+function humanizeRepoName(name: string): string {
+  return name
+    .replace(/[_-]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .map((word) => {
+      const lower = word.toLowerCase();
+      const acronym = ACRONYMS.get(lower);
+      if (acronym) return acronym;
+      if (/^[a-z]\d+[a-z]?$/i.test(word)) return word.toUpperCase();
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(' ');
+}
+
+function inferKind(repo: RepoSnapshot): ProjectKind {
+  const haystack = `${repo.name} ${repo.description ?? ''} ${repo.topics.join(' ')} ${repo.owner}`.toLowerCase();
+  if (
+    repo.owner.toLowerCase() === 'a12s-dev' ||
+    /\b(android|lineage|kernel|exynos|samsung|device|vendor|twrp|gsi|gki|recovery|magisk|sukisu|root|marino)\b/.test(
+      haystack,
+    )
+  ) {
+    return 'android';
+  }
+  if (
+    /\b(astro|web|site|html|css|react|svelte|nextjs|docs|blog|frontend|dashboard|parfocal)\b/.test(haystack) ||
+    repo.language === 'Astro' ||
+    repo.language === 'TypeScript' ||
+    repo.language === 'HTML' ||
+    repo.language === 'CSS'
+  ) {
+    return 'web';
+  }
+  return 'tools';
+}
+
+function inferIcon(repo: RepoSnapshot, kind: ProjectKind, seed: number): string {
+  const haystack = `${repo.name} ${repo.description ?? ''} ${repo.topics.join(' ')}`.toLowerCase();
+  if (/\b(kernel|exynos|gki|dtbo|linux)\b/.test(haystack)) return 'memory';
+  if (/\b(device|phone|samsung|lenovo|marino|a12|m12|gsi|rom|lineage)\b/.test(haystack)) return 'android';
+  if (/\b(guide|docs|wiki|manifest|readme)\b/.test(haystack)) return 'menu_book';
+  if (/\b(twrp|recovery|vendor|blob|zip)\b/.test(haystack)) return 'folder_zip';
+  if (/\b(usb|flash|heimdall|odin|termux|fastboot)\b/.test(haystack)) return 'bolt';
+  if (/\b(test|exp|lab|proto|sandbox)\b/.test(haystack)) return 'science';
+  if (kind === 'web') return pick(['deployed_code', 'terminal', 'bolt'] as const, seed);
+  if (kind === 'android') return pick(['android', 'smartphone', 'build', 'memory'] as const, seed);
+  return pick(FALLBACK_ICONS, seed);
+}
+
+/**
+ * Generates a full M3 Expressive card definition for any GitHub repository
+ * that does not have a hand-written entry in `projectCatalog`.
+ */
+export function synthesizeProject(repo: RepoSnapshot): ProjectMeta {
+  const key = repo.fullName.toLowerCase();
+  const h1 = hashString(key);
+  const h2 = hashString(`${key}:role`);
+  const h3 = hashString(`${key}:icon`);
+  const h4 = hashString(`${key}:note`);
+
+  const org = normalizeProjectOrg(repo.owner);
+  const kind = inferKind(repo);
+  const shape = pick(RANDOM_SHAPES, h1);
+  const role = pick(RANDOM_ROLES, h2);
+  const icon = inferIcon(repo, kind, h3);
+
+  const cleanDesc = repo.description?.trim();
+  const langPhrase = repo.language ? `${repo.language} ` : '';
+  const summary = cleanDesc
+    ? cleanDesc.length > 110
+      ? `${cleanDesc.slice(0, 107).trimEnd()}…`
+      : cleanDesc
+    : repo.fork
+      ? `Forked ${langPhrase}repository under ${repo.owner}.`
+      : `${langPhrase ? `${langPhrase}repository` : 'Open-source repository'} under ${repo.owner}.`;
+
+  const description =
+    cleanDesc ??
+    (repo.fork
+      ? `Forked ${langPhrase}project maintained under ${repo.owner} on the ${repo.defaultBranch} branch.`
+      : `Public ${langPhrase}repository hosted under ${repo.owner} (default branch: ${repo.defaultBranch}).`);
+
+  const notePool = repo.fork ? FORK_NOTES : kind === 'android' ? ANDROID_NOTES : GENERAL_NOTES;
+  const note = pick(notePool, h4);
+
+  const stackSet = new Set<string>();
+  if (repo.language) stackSet.add(repo.language);
+  for (const topic of repo.topics.slice(0, 4)) {
+    stackSet.add(humanizeRepoName(topic));
+  }
+  if (repo.fork) stackSet.add('Fork');
+  if (repo.archived) stackSet.add('Archived');
+  if (stackSet.size === 0) stackSet.add(orgInfo[org].label);
+
+  const id = repo.fullName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+  return {
+    id,
+    name: humanizeRepoName(repo.name),
+    repo: repo.fullName,
+    org,
+    kind,
+    noteworthyOrg: false,
+    role,
+    icon,
+    shape,
+    summary,
+    description,
+    note,
+    stack: [...stackSet],
+    fallbackLanguage: repo.language ?? undefined,
+  };
+}
+
 export const orgInfo: Record<ProjectOrg, { label: string; href: string; tagline: string }> = {
   'a12s-dev': {
     label: 'a12s-dev',

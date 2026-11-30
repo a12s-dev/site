@@ -9,7 +9,7 @@
 import { morphStyle } from '../lib/shapes';
 ---
 
-<div class="backdrop" aria-hidden="true">
+<div class="backdrop" data-footer-backdrop aria-hidden="true">
   <span class="m3-shape s-1" style={morphStyle('Cookie12Sided', 'SoftBurst')}></span>
   <span class="m3-shape s-2" style={morphStyle('Clover4Leaf', 'Cookie9Sided')}></span>
   <span class="m3-shape s-3" style={morphStyle('Sunny', 'Cookie12Sided')}></span>
@@ -18,12 +18,38 @@ import { morphStyle } from '../lib/shapes';
 </div>
 <div class="seam" aria-hidden="true"></div>
 
+<script>
+  // Pause footer shape animations whenever the footer is offscreen or tab is hidden.
+  const backdrops = document.querySelectorAll<HTMLElement>('[data-footer-backdrop]');
+  if (backdrops.length > 0 && 'IntersectionObserver' in window) {
+    const sync = (el: HTMLElement, visible: boolean) => {
+      el.toggleAttribute('data-active', visible && document.visibilityState === 'visible');
+    };
+    const visibleMap = new WeakMap<HTMLElement, boolean>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement;
+          visibleMap.set(el, entry.isIntersecting);
+          sync(el, entry.isIntersecting);
+        }
+      },
+      { rootMargin: '120px 0px' },
+    );
+    backdrops.forEach((el) => io.observe(el));
+    document.addEventListener('visibilitychange', () => {
+      backdrops.forEach((el) => sync(el, Boolean(visibleMap.get(el))));
+    });
+  }
+</script>
+
 <style>
   .backdrop {
     position: absolute;
     inset: 0;
     z-index: -1;
     overflow: clip;
+    contain: strict;
     background-color: #5c5c5c;
     pointer-events: none;
     user-select: none;
@@ -64,8 +90,8 @@ import { morphStyle } from '../lib/shapes';
       color-mix(in srgb, #292929 32%, transparent) 58%,
       transparent 100%
     );
-    -webkit-backdrop-filter: blur(28px);
-    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
     mask-image: linear-gradient(
       to bottom,
       transparent 0%,
@@ -76,13 +102,16 @@ import { morphStyle } from '../lib/shapes';
     );
   }
 
-  /* Passive floating, rotating, and morphing Material 3 shapes. */
+  /* Passive floating, rotating, and morphing Material 3 shapes (paused offscreen). */
   .m3-shape {
     position: absolute;
     aspect-ratio: 1;
     clip-path: var(--morph-from);
     background-color: #3b3b3b;
-    will-change: transform, clip-path;
+  }
+
+  .backdrop:not([data-active]) .m3-shape {
+    animation-play-state: paused !important;
   }
 
   .s-1 {

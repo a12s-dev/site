@@ -2,7 +2,13 @@
 // Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import type { CategoryId } from './categories';
-import { projectCatalog, type ProjectMeta } from './projects';
+import { fallbackPortfolio } from './github';
+import {
+  hiddenProjectRepos,
+  projectCatalog,
+  synthesizeProject,
+  type ProjectMeta,
+} from './projects';
 
 export type Device = CollectionEntry<'devices'>;
 export type Build = CollectionEntry<'builds'>;
@@ -11,11 +17,15 @@ export type Portfolio = CollectionEntry<'portfolio'>['data'];
 
 export interface EnrichedProject extends ProjectMeta {
   htmlUrl: string;
+  homepage: string | null;
   language: string | null;
   stars: number;
   forks: number;
   pushedAt: string | null;
   isFork: boolean;
+  archived: boolean;
+  /** True when curated with custom copy in src/lib/projects.ts; false when auto-generated from GitHub. */
+  isCustom: boolean;
 }
 
 export async function getDevices(): Promise<Device[]> {
@@ -38,27 +48,80 @@ export async function getBuilds(device?: string, category?: CategoryId): Promise
 
 export async function getPortfolio(): Promise<Portfolio> {
   const entry = await getEntry('portfolio', 'varifocal');
-  if (!entry) throw new Error('Missing portfolio collection entry');
-  return entry.data;
+  return entry?.data ?? fallbackPortfolio();
 }
 
-/** Project catalog enriched with live GitHub repository stats. */
+/**
+ * Dynamic project list populated from all GitHub repos fetched at build time.
+ * Repos with a custom entry in src/lib/projects.ts keep their curated copy,
+ * icon, shape, and links; every other repo gets a deterministic card generated
+ * from its live GitHub metadata.
+ */
 export async function getEnrichedProjects(): Promise<EnrichedProject[]> {
   const portfolio = await getPortfolio();
-  const byFullName = new Map(portfolio.repos.map((repo) => [repo.fullName.toLowerCase(), repo]));
+  const liveByRepo = new Map(portfolio.repos.map((repo) => [repo.fullName.toLowerCase(), repo]));
+  const customByRepo = new Map(projectCatalog.map((project, index) => [project.repo.toLowerCase(), { project, index }]));
 
-  return projectCatalog.map((project) => {
-    const live = byFullName.get(project.repo.toLowerCase());
-    return {
-      ...project,
-      htmlUrl: live?.htmlUrl ?? `https://github.com/${project.repo}`,
-      language: live?.language ?? project.fallbackLanguage ?? null,
-      stars: live?.stars ?? 0,
-      forks: live?.forks ?? 0,
-      pushedAt: live?.pushedAt ?? null,
-      isFork: live?.fork ?? false,
-    };
+  const customResults: Array<{ order: number; item: EnrichedProject }> = [];
+  const dynamicResults: EnrichedProject[] = [];
+  const seen = new Set<string>();
+
+  // 1. Always merge curated custom overrides first (works offline too).
+  for (const [key, { project, index }] of customByRepo) {
+    seen.add(key);
+    const live = liveByRepo.get(key);
+    customResults.push({
+      order: index,
+      item: {
+        ...project,
+        htmlUrl: live?.htmlUrl ?? `https://github.com/${project.repo}`,
+        homepage: live?.homepage ?? null,
+        language: live?.language ?? project.fallbackLanguage ?? null,
+        stars: live?.stars ?? 0,
+        forks: live?.forks ?? 0,
+        pushedAt: live?.pushedAt ?? null,
+        isFork: live?.fork ?? false,
+        archived: live?.archived ?? false,
+        isCustom: true,
+      },
+    });
+  }
+
+  // 2. Dynamically synthesize cards for every other live GitHub repository.
+  for (const live of portfolio.repos) {
+    const key = live.fullName.toLowerCase();
+    if (seen.has(key) || hiddenProjectRepos.has(key) || live.name.toLowerCase() === '.github') {
+      continue;
+    }
+    seen.add(key);
+
+    const meta = synthesizeProject(live);
+    dynamicResults.push({
+      ...meta,
+      htmlUrl: live.htmlUrl,
+      homepage: live.homepage,
+      language: live.language,
+      stars: live.stars,
+      forks: live.forks,
+      pushedAt: live.pushedAt,
+      isFork: live.fork,
+      archived: live.archived,
+      isCustom: false,
+    });
+  }
+
+  // Sort dynamic repos: active original repos first, then recently pushed and starred.
+  dynamicResults.sort((a, b) => {
+    if (a.archived !== b.archived) return a.archived ? 1 : -1;
+    if (a.isFork !== b.isFork) return a.isFork ? 1 : -1;
+    const ta = a.pushedAt ? new Date(a.pushedAt).getTime() : 0;
+    const tb = b.pushedAt ? new Date(b.pushedAt).getTime() : 0;
+    if (tb !== ta) return tb - ta;
+    return b.stars - a.stars || a.name.localeCompare(b.name);
   });
+
+  customResults.sort((a, b) => a.order - b.order);
+  return [...customResults.map((entry) => entry.item), ...dynamicResults];
 }
 
 /** The file most people want: the flashable zip, or the first asset otherwise. */
@@ -81,6 +144,11 @@ export function buildPath(build: Build): string {
 
 /** Which install guide covers a category. */
 export function guideFor(device: string, category: CategoryId): string | undefined {
+  if (device === 'marino') {
+    if (category === 'roms') return '/docs/marino/install-gsi/';
+    if (category === 'recoveries') return '/docs/marino/root-and-twrp/';
+    return '/docs/marino/root-and-twrp/';
+  }
   if (category === 'roms') return `/docs/${device}/install-lineageos/`;
   if (category === 'kernels') return `/docs/${device}/flash-kernel/`;
   return undefined;

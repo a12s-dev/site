@@ -5,20 +5,29 @@ import Base from '../../layouts/Base.astro';
 import BrandIcon from '../../components/BrandIcon.astro';
 import ExpandCard from '../../components/ExpandCard.astro';
 import FilterSegments from '../../components/FilterSegments.astro';
+import GitHubStats from '../../components/GitHubStats.astro';
 import Icon from '../../components/Icon.astro';
-import { getBuilds, getDevices, getEnrichedProjects } from '../../lib/data';
+import { getBuilds, getDevices, getEnrichedProjects, getPortfolio } from '../../lib/data';
 import { formatDate, plural } from '../../lib/format';
 import { orgInfo } from '../../lib/projects';
 import { morphStyle } from '../../lib/shapes';
 import { url } from '../../lib/url';
 
-const [projects, devices, builds] = await Promise.all([getEnrichedProjects(), getDevices(), getBuilds()]);
+const [projects, devices, builds, portfolio] = await Promise.all([
+  getEnrichedProjects(),
+  getDevices(),
+  getBuilds(),
+  getPortfolio(),
+]);
+
+const countByOrg = (org: 'a12s-dev' | 'themiddlezone' | 'varifocal') =>
+  projects.filter((project) => project.org === org).length;
 
 const filterOptions = [
   { value: 'all', label: `All (${projects.length})` },
-  { value: 'a12s-dev', label: 'a12s-dev' },
-  { value: 'themiddlezone', label: 'TheMiddleZone' },
-  { value: 'varifocal', label: 'Personal' },
+  { value: 'a12s-dev', label: `a12s-dev (${countByOrg('a12s-dev')})` },
+  { value: 'themiddlezone', label: `TheMiddleZone (${countByOrg('themiddlezone')})` },
+  { value: 'varifocal', label: `Personal (${countByOrg('varifocal')})` },
 ];
 ---
 
@@ -74,6 +83,8 @@ const filterOptions = [
     </div>
   </section>
 
+  <GitHubStats portfolio={portfolio} />
+
   <section class="page directory" aria-labelledby="all-projects" data-filter-scope>
     <div class="dir-head">
       <div>
@@ -96,7 +107,7 @@ const filterOptions = [
               title={project.name}
               summary={project.summary}
               note={project.note}
-              pills={[project.language]}
+              pills={[project.language, project.isFork ? 'Fork' : null, project.archived ? 'Archived' : null]}
               index={i}
             >
               <p class="xcard-desc">{project.description}</p>
@@ -130,6 +141,12 @@ const filterOptions = [
                   <a class="btn btn-m btn-tonal" href={url(project.internalHref)}>
                     <Icon name="arrow_forward" />
                     {project.internalLabel ?? 'Open'}
+                  </a>
+                )}
+                {!project.internalHref && project.homepage && /^https?:\/\//i.test(project.homepage) && (
+                  <a class="btn btn-m btn-tonal" href={project.homepage} rel="noopener noreferrer">
+                    <Icon name="open_in_new" />
+                    Website
                   </a>
                 )}
                 <a class="btn btn-m btn-outlined" href={project.htmlUrl}>

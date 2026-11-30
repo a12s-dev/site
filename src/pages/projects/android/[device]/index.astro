@@ -50,14 +50,15 @@ const builds = await getBuilds(device.id);
       {
         categoryIds.map((category, i) => {
           const source = device.data.categories[category];
+          const count = builds.filter((build) => build.data.category === category).length + source.files.length;
           return (
             <li class="rise" style={`--i: ${i}`}>
               <CategoryCard
                 device={device.id}
                 category={category}
                 summary={source.summary}
-                count={builds.filter((build) => build.data.category === category).length}
-                available={Boolean(source.repo)}
+                count={count}
+                available={Boolean(source.repo) || source.files.length > 0}
               />
             </li>
           );
@@ -65,7 +66,11 @@ const builds = await getBuilds(device.id);
       }
     </ul>
     <div class="rise" style="--i: 3">
-      <OtherFilesPill device={device.id} />
+      <OtherFilesPill
+        device={device.id}
+        count={device.data.extras.length}
+        folders={[...new Set(device.data.extras.map((e) => `${e.folder}/`))]}
+      />
     </div>
     <div class="rise" style="--i: 4">
       <SpecStrip device={device} />

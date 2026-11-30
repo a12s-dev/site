@@ -1,0 +1,144 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { url } from '../lib/url';
+
+/**
+ * Clean Material 3 figure grid for step-by-step phone/Odin/TWRP screenshots
+ * inside Starlight guides. Reads PNG/JPEG dimensions at build time so lazy
+ * images reserve exact layout space with zero Cumulative Layout Shift (CLS).
+ */
+interface Shot {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+interface Props {
+  shots: Shot[];
+  /** Compact 2-3 column layout for narrow portrait TWRP screenshots. */
+  compact?: boolean;
+}
+
+const dimCache = new Map<string, { width: number; height: number } | null>();
+
+function readImageDimensions(src: string): { width: number; height: number } | null {
+  if (dimCache.has(src)) return dimCache.get(src)!;
+  try {
+    const file = join(process.cwd(), 'public', src.replace(/^\/+/, ''));
+    const buf = readFileSync(file);
+
+    // PNG header: 8-byte signature + IHDR chunk (width @ 16, height @ 20).
+    if (buf.length >= 24 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+      const dims = { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+      dimCache.set(src, dims);
+      return dims;
+    }
+
+    // JPEG SOF0/SOF1/SOF2 marker scan.
+    if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+      let offset = 2;
+      while (offset + 9 < buf.length) {
+        if (buf[offset] !== 0xff) break;
+        const marker = buf[offset + 1]!;
+        if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+          const dims = { width: buf.readUInt16BE(offset + 7), height: buf.readUInt16BE(offset + 5) };
+          dimCache.set(src, dims);
+          return dims;
+        }
+        const len = buf.readUInt16BE(offset + 2);
+        if (len < 2) break;
+        offset += 2 + len;
+      }
+    }
+  } catch {
+    // External or missing asset: skip intrinsic dimensions cleanly.
+  }
+  dimCache.set(src, null);
+  return null;
+}
+
+const { shots, compact = false } = Astro.props;
+const resolved = shots.map((shot) => ({ ...shot, dims: readImageDimensions(shot.src) }));
+---
+
+<div class:list={['not-content', 'guide-shots', { compact, single: shots.length === 1 }]}>
+  {
+    resolved.map((shot) => (
+      <figure class="shot">
+        <a class="shot-frame" href={url(shot.src)} target="_blank" rel="noopener" title="Open full size">
+          <img
+            src={url(shot.src)}
+            alt={shot.alt}
+            width={shot.dims?.width}
+            height={shot.dims?.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        {shot.caption && <figcaption>{shot.caption}</figcaption>}
+      </figure>
+    ))
+  }
+</div>
+
+<style>
+  .guide-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 12px;
+    margin-block: 1rem 1.25rem;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 260px;
+  }
+
+  .guide-shots.single {
+    max-inline-size: 28rem;
+  }
+
+  .guide-shots.compact {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  }
+
+  .shot {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 10px;
+    contain: layout style;
+    border-radius: var(--shape-xl);
+    background-color: var(--md-sys-color-surface-container-low);
+    transition: background-color var(--spring-default-effects);
+  }
+
+  .shot:hover {
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  .shot-frame {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--shape-l);
+    background-color: var(--md-sys-color-surface-container-lowest);
+  }
+
+  .shot-frame img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    transition: scale var(--spring-std-fast-spatial);
+  }
+
+  .shot-frame:hover img {
+    scale: 1.02;
+  }
+
+  figcaption {
+    padding-inline: 4px;
+    font: var(--type-label-m);
+    color: var(--md-sys-color-on-surface-variant);
+    text-align: center;
+  }
+</style>

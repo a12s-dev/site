@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Base from '../../../../layouts/Base.astro';
+import FilterSegments from '../../../../components/FilterSegments.astro';
 import Icon from '../../../../components/Icon.astro';
 import Shape from '../../../../components/Shape.astro';
 import { getDevices, type Device } from '../../../../lib/data';
+import { plural } from '../../../../lib/format';
+import { morphStyle, type ShapeName } from '../../../../lib/shapes';
 import { url, vtName } from '../../../../lib/url';
 
 export async function getStaticPaths() {
@@ -17,11 +20,76 @@ interface Props {
 }
 
 const { device } = Astro.props;
-const { name, codename } = device.data;
+const { name, codename, guide, extras } = device.data;
+
+type FolderId = 'root' | 'gapps' | 'flashables' | 'tools';
+
+const folderOrder: FolderId[] = ['root', 'gapps', 'flashables', 'tools'];
+const folderMeta: Record<
+  FolderId,
+  { label: string; slug: string; desc: string; icon: string; shape: ShapeName; role: 'primary' | 'secondary' | 'tertiary' }
+> = {
+  root: {
+    label: 'Root & Magisk',
+    slug: 'root/',
+    desc: 'Magisk packages, Zygisk, and root modules.',
+    icon: 'lock_open',
+    shape: 'Cookie9Sided',
+    role: 'primary',
+  },
+  gapps: {
+    label: 'GApps',
+    slug: 'gapps/',
+    desc: 'Google Apps modules and Play certification helpers for vanilla GSIs.',
+    icon: 'deployed_code',
+    shape: 'Gem',
+    role: 'tertiary',
+  },
+  flashables: {
+    label: 'Flashables & Fixes',
+    slug: 'flashables/',
+    desc: 'Device-specific touch fixes, boot splashes, and Odin/TWRP zips.',
+    icon: 'folder_zip',
+    shape: 'Clover4Leaf',
+    role: 'secondary',
+  },
+  tools: {
+    label: 'Apps & PC Tools',
+    slug: 'tools/',
+    desc: 'Flashing utilities, unbrick software, and companion APKs.',
+    icon: 'build',
+    shape: 'Sunny',
+    role: 'secondary',
+  },
+};
+
+const folders = folderOrder
+  .map((id) => ({
+    id,
+    meta: folderMeta[id],
+    items: extras.filter((item) => item.folder === id),
+  }))
+  .filter((group) => group.items.length > 0);
+
+const filterOptions = [
+  { value: 'all', label: `All (${extras.length})` },
+  ...folders.map((f) => ({ value: f.id, label: `${f.meta.slug} (${f.items.length})` })),
+];
+
+const iconFor = (kind: string) =>
+  kind === 'zip' || kind === 'tar'
+    ? 'folder_zip'
+    : kind === 'img' || kind === 'apk'
+      ? 'deployed_code'
+      : 'open_in_new';
+
+const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(href));
 ---
 
 <Base
-  title={`Other files for ${name}`}
+  title={`Other files & Root for ${name}`}
+  description={`Root packages, GApps, flashables, and PC tools organized in folders for ${device.data.brand} ${name} (${codename}), with flashing notes.`}
+  searchTitle={`Other files & Root for ${device.data.brand} ${name}`}
   trail={[
     { label: 'Android', href: '/projects/android/', transitionName: 'section-android' },
     {
@@ -32,29 +100,116 @@ const { name, codename } = device.data;
       chip: true,
       transitionName: vtName('device', device.id),
     },
-    { label: 'Other files', icon: 'folder', transitionName: vtName('crumb-other', device.id) },
+    { label: 'Other files & Root', icon: 'folder', transitionName: vtName('crumb-other', device.id) },
   ]}
 >
   <section class="page intro">
-    <h1 class="display">Other files</h1>
-    <p class="lede">Firmware, tools and anything else that is not a ROM, recovery or kernel.</p>
+    <h1 class="display">Other files &amp; Root</h1>
+    <p class="lede">
+      Organized into folders for the {name} ({codename}) — Magisk, GApps, flashable fixes, and PC tools with notes on
+      when and how to use each file.
+    </p>
   </section>
 
-  <section class="page">
-    <div class="empty" style={`view-transition-name: ${vtName('other', device.id)}`}>
-      <div class="art" aria-hidden="true">
-        <Shape name="Clover4Leaf" class="back" />
-        <span class="folder">
-          <Icon name="folder" fill />
-        </span>
-      </div>
-      <h2>Empty for now</h2>
-      <p>Nothing to drop here yet — extras will land here once there's something worth sharing.</p>
-      <a class="btn btn-tonal btn-m" href={url(`/projects/android/${device.id}/`)}>
-        <Icon name="arrow_back" />
-        Back to {name}
-      </a>
-    </div>
+  <section class="page content" data-filter-scope>
+    {
+      folders.length > 0 ? (
+        <div class="files-wrap" style={`view-transition-name: ${vtName('other', device.id)}`}>
+          {folders.length > 1 && (
+            <FilterSegments name="folder" label="Filter folders" options={filterOptions} />
+          )}
+
+          <div class="folder-stack">
+            {folders.map((group, gi) => (
+              <section
+                class:list={['folder-card', `role-${group.meta.role}`, 'rise']}
+                data-filter-value={group.id}
+                style={`--i: ${gi}`}
+                aria-labelledby={`folder-${group.id}`}
+              >
+                <header class="folder-head morph-host">
+                  <span
+                    class="shape-icon"
+                    style={`${morphStyle(group.meta.shape, 'Sunny')}; --i: ${gi}`}
+                    aria-hidden="true"
+                  >
+                    <Icon name={group.meta.icon} fill />
+                  </span>
+                  <div class="folder-meta">
+                    <p class="folder-path">{group.meta.slug}</p>
+                    <h2 id={`folder-${group.id}`}>{group.meta.label}</h2>
+                    <p class="folder-desc">{group.meta.desc}</p>
+                  </div>
+                  <span class="badge folder-count">{plural(group.items.length, 'file')}</span>
+                </header>
+
+                <ul class="list-group">
+                  {group.items.map((item, i) => {
+                    const external = /^https?:\/\//.test(item.href);
+                    return (
+                      <li>
+                        <a
+                          class="list-row item-row morph-host"
+                          href={resolveHref(item.href)}
+                          rel={external ? 'noopener' : undefined}
+                        >
+                          <span
+                            class="shape-icon"
+                            style={`${morphStyle(i % 2 === 0 ? 'Clover4Leaf' : 'Cookie9Sided', 'Sunny')}; --i: ${i}`}
+                            aria-hidden="true"
+                          >
+                            <Icon name={iconFor(item.kind)} fill />
+                          </span>
+                          <span class="item-copy">
+                            <span class="item-head">
+                              <span class="item-name">{item.name}</span>
+                              {item.tag && <span class="badge badge-official">{item.tag}</span>}
+                              {item.size && <span class="badge">{item.size}</span>}
+                            </span>
+                            <span class="item-desc">{item.summary}</span>
+                            <span class="item-note">
+                              <Icon name="info" />
+                              <span>{item.note}</span>
+                            </span>
+                          </span>
+                          <Icon name={item.kind === 'link' ? 'arrow_outward' : 'download'} class="list-row-arrow" />
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+
+          <div class="actions button-group">
+            <a class="btn btn-tonal btn-m" href={url(guide)}>
+              <Icon name="menu_book" />
+              Read the guide
+            </a>
+            <a class="btn btn-outlined btn-m" href={url(`/projects/android/${device.id}/`)}>
+              <Icon name="arrow_back" />
+              Back to {name}
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div class="empty" style={`view-transition-name: ${vtName('other', device.id)}`}>
+          <div class="art" aria-hidden="true">
+            <Shape name="Clover4Leaf" class="back" />
+            <span class="folder">
+              <Icon name="folder" fill />
+            </span>
+          </div>
+          <h2>Empty for now</h2>
+          <p>Nothing to drop here yet — extras will land here once there's something worth sharing.</p>
+          <a class="btn btn-tonal btn-m" href={url(`/projects/android/${device.id}/`)}>
+            <Icon name="arrow_back" />
+            Back to {name}
+          </a>
+        </div>
+      )
+    }
   </section>
 </Base>
 
@@ -63,6 +218,146 @@ const { name, codename } = device.data;
     display: grid;
     gap: 12px;
     padding-block: clamp(1.5rem, 4vw, 2.5rem) 2rem;
+  }
+
+  .files-wrap {
+    view-transition-class: morph;
+    display: grid;
+    gap: 20px;
+  }
+
+  .folder-stack {
+    display: grid;
+    gap: 20px;
+  }
+
+  .folder-card {
+    --f-container: var(--md-sys-color-primary-container);
+    --f-on-container: var(--md-sys-color-on-primary-container);
+    --f-accent: var(--md-sys-color-primary);
+    --f-on-accent: var(--md-sys-color-on-primary);
+    display: grid;
+    gap: 14px;
+    padding: clamp(16px, 3vw, 24px);
+    border-radius: var(--shape-xxl);
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  .folder-card.role-secondary {
+    --f-container: var(--md-sys-color-secondary-container);
+    --f-on-container: var(--md-sys-color-on-secondary-container);
+    --f-accent: var(--md-sys-color-secondary);
+    --f-on-accent: var(--md-sys-color-on-secondary);
+  }
+
+  .folder-card.role-tertiary {
+    --f-container: var(--md-sys-color-tertiary-container);
+    --f-on-container: var(--md-sys-color-on-tertiary-container);
+    --f-accent: var(--md-sys-color-tertiary);
+    --f-on-accent: var(--md-sys-color-on-tertiary);
+  }
+
+  .folder-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+    padding-inline: 4px;
+  }
+
+  .folder-head .shape-icon {
+    --shape-icon-size: 56px;
+    --shape-bg: var(--f-container);
+    --shape-fg: var(--f-on-container);
+  }
+
+  .folder-meta {
+    display: grid;
+    gap: 2px;
+    flex: 1;
+    min-inline-size: min(100%, 14rem);
+  }
+
+  .folder-path {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--f-accent);
+  }
+
+  .folder-meta h2 {
+    font: var(--type-headline-s-em);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .folder-desc {
+    font: var(--type-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .folder-count {
+    padding-inline: 12px;
+    block-size: 28px;
+    background-color: var(--f-container);
+    color: var(--f-on-container);
+    font: var(--type-label-m-em);
+  }
+
+  .item-row {
+    align-items: start;
+  }
+
+  .item-row .shape-icon {
+    --shape-icon-size: 46px;
+    --shape-bg: var(--f-container);
+    --shape-fg: var(--f-on-container);
+    margin-block-start: 2px;
+  }
+
+  .item-row:hover .shape-icon {
+    --shape-bg: var(--f-accent);
+    --shape-fg: var(--f-on-accent);
+  }
+
+  .item-copy {
+    display: grid;
+    gap: 6px;
+    min-inline-size: 0;
+  }
+
+  .item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .item-name {
+    font: var(--type-title-l-em);
+    overflow-wrap: anywhere;
+  }
+
+  .item-desc {
+    font: var(--type-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .item-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-block-start: 4px;
+    padding: 10px 12px;
+    border-radius: var(--shape-m);
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--type-body-m);
+    --icon-size: 18px;
+  }
+
+  .item-note :global(.icon) {
+    color: var(--f-accent);
+    margin-block-start: 2px;
   }
 
   .empty {
@@ -110,18 +405,29 @@ const { name, codename } = device.data;
     animation: none;
   }
 
-  h2 {
+  .empty h2 {
     font: var(--type-headline-m-em);
     letter-spacing: var(--track-headline);
   }
 
-  p {
+  .empty p {
     font: var(--type-body-l);
     color: var(--md-sys-color-on-surface-variant);
     max-inline-size: 38ch;
   }
 
-  .btn {
+  .empty .btn {
     margin-block-start: 12px;
+  }
+
+  @media (max-width: 40rem) {
+    .folder-card {
+      border-radius: var(--shape-xl);
+      padding: 16px;
+    }
+
+    .item-row .shape-icon {
+      display: none;
+    }
   }
 </style>

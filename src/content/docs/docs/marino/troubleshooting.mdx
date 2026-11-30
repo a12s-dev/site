@@ -1,0 +1,65 @@
+---
+title: Troubleshooting & FAQ
+description: Common fixes, unbricking with Lenovo Rescue & Smart Assistant, and FAQ for the Lenovo K8 Plus (marino).
+---
+
+{/* SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE. */}
+
+import { Aside } from '@astrojs/starlight/components';
+
+Quick fixes for the issues that come up most often when unlocking, rooting, or flashing GSIs on the **Lenovo K8 Plus
+(`XT1902-2` / `marino`)**.
+
+<Aside type="tip" title="Unbricking & returning to stock">
+  If your phone is soft-bricked, stuck in a bootloop, or you just want to unroot and go back to stock Lenovo firmware,
+  download and run
+  [Lenovo Rescue and Smart Assistant (LMSA)](https://support.lenovo.com/us/en/downloads/ds101291-rescue-and-smart-assistant-lmsa)
+  on a Windows PC.
+</Aside>
+
+## Common issues
+
+### Phone won't reboot into TWRP
+
+Stock Android can overwrite recovery on first boot if TWRP wasn't booted cleanly. Re-flash `twrp.img` from fastboot:
+
+```sh
+fastboot flash recovery twrp.img
+```
+
+Then boot straight into recovery (or run `adb reboot recovery` once Android is up).
+
+### Magisk app is missing after sideload
+
+Reboot back into TWRP, enter **Advanced → ADB Sideload**, and run `adb sideload magisk.zip` again. If it still doesn't
+appear in the launcher, install the Magisk APK manually after booting Android.
+
+### ADB or Fastboot doesn't detect the phone
+
+- Make sure **USB debugging** is enabled under **Developer options** and tap **Allow** on the RSA fingerprint popup on
+  the phone screen.
+- Swap to a data-capable USB cable (charge-only cables won't show up) and try a rear USB port on your PC.
+- On Windows, install Lenovo/MediaTek USB drivers (LMSA installs them automatically) and restart both PC and phone.
+
+### GSI bootloops or won't finish first boot
+
+- Wait a full 10–15 minutes — first boot on a fresh GSI is slow and may reboot once on its own.
+- Make sure you flashed the **Marino LineageOS 15.1 GSI Activator** first (Part 1 of [Install a GSI ROM](../install-gsi/))
+  and cycled **Data** from **EXT2 → EXT4** in TWRP before flashing `system.img`.
+- If a specific GSI refuses to boot, try a different Android 10–12 A/B-vs-A-only arm64 GSI build.
+
+## FAQ
+
+### Will rooting void my warranty?
+
+Yes. Unlocking the bootloader and rooting voids Lenovo's warranty.
+
+### Will I lose my data?
+
+Yes. Both `fastboot oem unlock` and formatting **Data** for a GSI wipe everything on internal storage. Back up first.
+
+### Can I unroot and go back to stock?
+
+Yes — flash official stock firmware using **Lenovo Rescue and Smart Assistant (LMSA)**.
+
+Still stuck? Check the [main FAQ](../../../faq/) or reach out on the [Support](../../../support/) page.

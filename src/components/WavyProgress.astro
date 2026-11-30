@@ -1,0 +1,231 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+
+/**
+ * Material 3 Expressive wavy progress indicator (linear and circular).
+ * Follows the M3 Progress Indicators spec and Material Web component tokens
+ * (--md-comp-progress-indicator-*).
+ *
+ * - variant="linear": real-time analytical Hermite cubic-Bezier sine wave
+ *   (src/scripts/wavy.ts) with true rounded caps, M3 track gaps, and smooth
+ *   amplitude damping at 0% and 100%.
+ * - variant="circular": closed sinusoidal wavy ring with determinate or
+ *   indeterminate sweep.
+ */
+interface Props {
+  variant?: 'linear' | 'circular';
+  mode?: 'determinate' | 'indeterminate' | 'scroll';
+  /** Progress percentage (0 to 100) for determinate mode. */
+  value?: number;
+  /** Compact stroke for header seams and search bars. */
+  compact?: boolean;
+  label?: string;
+  class?: string;
+}
+
+const {
+  variant = 'linear',
+  mode = 'indeterminate',
+  value = 0,
+  compact = false,
+  label = 'Progress',
+  class: className,
+} = Astro.props;
+
+const clamped = Math.max(0, Math.min(100, value));
+const progress = mode === 'determinate' ? clamped / 100 : 0;
+
+/**
+ * Closed sinusoidal wavy ring around (24, 24) for variant="circular".
+ * 8 wave cycles at amplitude 1.65px around r=18.5px, sampled at 96 points.
+ */
+function wavyRingPath(): string {
+  const cx = 24;
+  const cy = 24;
+  const r = 18.5;
+  const amp = 1.65;
+  const cycles = 8;
+  const steps = 96;
+  const pts: string[] = [];
+  for (let i = 0; i < steps; i++) {
+    const t = (i / steps) * Math.PI * 2;
+    const rad = r + Math.sin(t * cycles) * amp;
+    const x = cx + Math.cos(t) * rad;
+    const y = cy + Math.sin(t) * rad;
+    pts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`);
+  }
+  return `${pts.join(' ')} Z`;
+}
+
+const ringD = variant === 'circular' ? wavyRingPath() : '';
+const ringCircumference = 122;
+const ringDashOffset = mode === 'determinate' ? ringCircumference * (1 - progress) : 0;
+---
+
+{
+  variant === 'linear' ? (
+    <div
+      class:list={['wavy-progress', 'wavy-linear', { compact }, className]}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={mode === 'indeterminate' ? undefined : 0}
+      aria-valuemax={mode === 'indeterminate' ? undefined : 100}
+      aria-valuenow={mode === 'determinate' ? Math.round(clamped) : mode === 'scroll' ? 0 : undefined}
+      data-wavy-progress={mode}
+      data-wavy-value={mode === 'determinate' ? Math.round(clamped) : undefined}
+      data-wavy-compact={compact ? '' : undefined}
+    >
+      <svg class="wavy-canvas" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wavy-track" />
+        <path class="wavy-active" />
+      </svg>
+    </div>
+  ) : (
+    <div
+      class:list={['wavy-progress', 'wavy-circular', className]}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={mode === 'indeterminate' ? undefined : 0}
+      aria-valuemax={mode === 'indeterminate' ? undefined : 100}
+      aria-valuenow={mode === 'determinate' ? Math.round(clamped) : undefined}
+      data-wavy-circular={mode}
+    >
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="ring-track" cx="24" cy="24" r="18.5" />
+        <path
+          class="ring-active"
+          d={ringD}
+          pathLength={ringCircumference}
+          style={mode === 'determinate' ? `stroke-dashoffset: ${ringDashOffset}` : undefined}
+        />
+      </svg>
+    </div>
+  )
+}
+
+<script>
+  import { startWavyBars } from '../scripts/wavy';
+  startWavyBars();
+</script>
+
+<style>
+  /* Linear wavy indicator -------------------------------------------------- */
+
+  .wavy-linear {
+    --_active: var(--md-comp-progress-indicator-active-color, var(--md-sys-color-primary));
+    --_track: var(--md-comp-progress-indicator-track-color, var(--md-sys-color-surface-container-highest));
+    --_stroke: var(--md-comp-progress-indicator-track-height, 3.8px);
+
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 12px;
+    pointer-events: none;
+  }
+
+  .wavy-linear.compact {
+    --_stroke: 3px;
+  }
+
+  .wavy-canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 12px;
+    overflow: visible;
+  }
+
+  .wavy-track,
+  .wavy-active {
+    fill: none;
+    stroke-width: var(--_stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .wavy-track {
+    stroke: var(--_track);
+  }
+
+  .wavy-active {
+    stroke: var(--_active);
+  }
+
+  /* Scroll-driven reading progress fades in cleanly once you start scrolling */
+  .wavy-linear[data-wavy-progress='scroll'] {
+    opacity: 0;
+    transition: opacity var(--spring-fast-effects);
+  }
+
+  .wavy-linear[data-wavy-progress='scroll'][data-scrolled] {
+    opacity: 1;
+  }
+
+  /* Circular wavy indicator ------------------------------------------------ */
+
+  .wavy-circular {
+    --_size: var(--md-comp-progress-indicator-size, 44px);
+    --_active: var(--md-comp-progress-indicator-active-color, var(--md-sys-color-primary));
+    --_track: var(--md-comp-progress-indicator-track-color, var(--md-sys-color-surface-container-highest));
+
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+  }
+
+  .wavy-circular svg {
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .ring-track {
+    fill: none;
+    stroke: var(--_track);
+    stroke-width: 3.2;
+  }
+
+  .ring-active {
+    fill: none;
+    stroke: var(--_active);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-dasharray: 122;
+    transform-origin: 24px 24px;
+    transform: rotate(-90deg);
+  }
+
+  .wavy-circular[data-wavy-circular='indeterminate'] svg {
+    animation: vf-ring-spin 2.2s linear infinite;
+  }
+
+  .wavy-circular[data-wavy-circular='indeterminate'] .ring-active {
+    animation: vf-ring-dash 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes vf-ring-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @keyframes vf-ring-dash {
+    0% {
+      stroke-dasharray: 14 122;
+      stroke-dashoffset: 0;
+    }
+    50% {
+      stroke-dasharray: 82 122;
+      stroke-dashoffset: -24;
+    }
+    100% {
+      stroke-dasharray: 14 122;
+      stroke-dashoffset: -122;
+    }
+  }
+
+  :global(:root[data-motion='lite']) .wavy-circular[data-wavy-circular='indeterminate'] svg {
+    animation: none;
+  }
+</style>

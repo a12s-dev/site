@@ -11,14 +11,140 @@
   "categories": {
     "roms": {
       "repo": "a12s-dev/android_device_samsung_a12s",
-      "summary": "LineageOS 23.2, Android 16"
+      "summary": "LineageOS 23.2 (Android 16) & LineageOS 20 GSI",
+      "files": [
+        {
+          "name": "LineageOS 20 GSI (lineageos-20.tar)",
+          "summary": "Pre-packed Odin .tar GSI bundle with TWRP and patched vbmeta included",
+          "note": "Flash in Odin's AP slot with Auto Reboot unchecked, then boot straight into TWRP (Vol Up + Power), format Data to EXT4, run 'multidisabler && multidisabler', convert Data back to F2FS, and flash the permissive KSU kernel.",
+          "href": "https://sourceforge.net/projects/g-flame-oss-file-host/files/sm-a127f/lineageos-20.tar/download",
+          "tag": "GSI · Odin .tar",
+          "folder": "flashables",
+          "kind": "tar"
+        }
+      ]
     },
     "recoveries": {
-      "summary": "Custom recovery images"
+      "summary": "TWRP 3.6.1 custom recovery for SM-A127F",
+      "files": [
+        {
+          "name": "TWRP 3.6.1 (twrp-3.6.1_11-1-a12.img)",
+          "summary": "Custom TWRP recovery image for Galaxy A12 SM-A127F by edward0181",
+          "note": "Requires an unlocked bootloader and patched vbmeta. Right after flashing, reboot directly into recovery (hold Volume Up + Power as the screen turns off) so stock One UI does not overwrite TWRP.",
+          "href": "https://github.com/edward0181/android_device_samsung_a12/releases/download/twrp-3.6.1_11-1/twrp-3.6.1_11-1-a12.img",
+          "tag": "TWRP 3.6.1",
+          "folder": "flashables",
+          "kind": "img"
+        }
+      ]
     },
     "kernels": {
       "repo": "a12s-dev/android_kernel_samsung_exynos850",
-      "summary": "Linux 4.19 with SukiSU Ultra"
+      "summary": "Linux 4.19 with SukiSU Ultra & Permissive KSU",
+      "files": [
+        {
+          "name": "Permissive KernelSU Kernel (kernel-perm-ksu.zip)",
+          "summary": "Permissive KernelSU kernel zip used in the SM-A127F Root & GSI guide",
+          "note": "Intended for GSI setups (like LineageOS 20 GSI). Copy to your SD card and flash in TWRP right after formatting Data to F2FS, then wipe Cache & Dalvik before booting.",
+          "href": "https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/kernel/kernel-perm-ksu.zip",
+          "size": "19 MB",
+          "tag": "GSI · KernelSU",
+          "folder": "flashables",
+          "kind": "zip"
+        }
+      ]
     }
-  }
+  },
+  "extras": [
+    {
+      "name": "magisk.apk",
+      "summary": "Magisk root manager APK and TWRP-flashable installer",
+      "note": "Install as a normal APK to patch your stock AP_*.tar.md5 file, or rename it to magisk.zip and flash directly in TWRP after installing a GSI.",
+      "href": "https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/apks/magisk.apk",
+      "size": "11 MB",
+      "tag": "Magisk",
+      "folder": "root",
+      "kind": "apk"
+    },
+    {
+      "name": "Zygisk.zip",
+      "summary": "Zygisk runtime module for Magisk / KernelSU root setups",
+      "note": "Flash inside Magisk → Modules and reboot. Required if you want to run LSPosed or other Zygisk-based modules on stock or GSI.",
+      "href": "https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/customization/Zygisk.zip",
+      "size": "3.4 MB",
+      "tag": "Module",
+      "folder": "root",
+      "kind": "zip"
+    },
+    {
+      "name": "LSPosed.zip",
+      "summary": "Zygisk-based Xposed framework for system customization",
+      "note": "Requires Zygisk enabled first. Flash in Magisk Modules, reboot, and open the LSPosed shortcut from your notifications to manage modules.",
+      "href": "https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/customization/LSPosed.zip",
+      "size": "2.4 MB",
+      "tag": "Module",
+      "folder": "root",
+      "kind": "zip"
+    },
+    {
+      "name": "MagiskGApps.zip",
+      "summary": "Systemless Google Apps Magisk module for vanilla GSIs",
+      "note": "Flash through Magisk Modules on a vanilla GSI to get Play Store & Play Services without modifying /system. If Play Store says uncertified, grab your GSF ID with deviceid.apk.",
+      "href": "https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/magisk-modules/MagiskGApps.zip",
+      "size": "77 MB",
+      "tag": "GApps",
+      "folder": "gapps",
+      "kind": "zip"
+    },
+    {
+      "name": "deviceid.apk",
+      "summary": "Reads your Google Services Framework (GSF) ID",
+      "note": "Install after flashing GApps on a GSI, copy the GSF hex/decimal ID, and register it at google.com/android/uncertified so Play Store stops blocking sign-in.",
+      "href": "https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/apks/deviceid.apk",
+      "size": "774 KB",
+      "tag": "GApps helper",
+      "folder": "gapps",
+      "kind": "apk"
+    },
+    {
+      "name": "Touch-fix.zip",
+      "summary": "Magisk module fixing unresponsive touchscreen on SM-A127F GSIs",
+      "note": "Self-hosted here. If touch doesn't respond after booting a GSI, flash Magisk in TWRP and enable this module to restore touchscreen input on non-BOE panels.",
+      "href": "/guides/a12s/Touch-fix.zip",
+      "size": "2.4 KB",
+      "tag": "GSI fix",
+      "folder": "flashables",
+      "kind": "zip"
+    },
+    {
+      "name": "Boot-splash.tar",
+      "summary": "Custom Odin-flashable boot splash logo for SM-A127F",
+      "note": "Replaces the default Samsung boot splash screen. Flash via Odin Patched on an unlocked bootloader — purely cosmetic and reversible by reflashing stock BL/up_param.",
+      "href": "https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/customization/Boot-splash.tar",
+      "size": "770 KB",
+      "tag": "Odin .tar",
+      "folder": "flashables",
+      "kind": "tar"
+    },
+    {
+      "name": "Odin3 v3.14.1 Patched",
+      "summary": "Patched Windows flashing tool for custom Samsung .tar images",
+      "note": "Bypasses stock Odin's SHA-256 and model checks so custom/patched AP tars flash cleanly. Always uncheck Auto Reboot in the Options tab before hitting Start.",
+      "href": "https://forum.xda-developers.com/attachments/odin3-v3-14-1_3b_patched-zip.5158507/",
+      "tag": "Windows PC",
+      "folder": "tools",
+      "kind": "link"
+    },
+    {
+      "name": "AppManager.apk",
+      "summary": "Open-source root & ADB package manager for Android",
+      "note": "Great for debloating stock One UI apps, freezing services, exporting APKs, and inspecting app permissions once rooted.",
+      "href": "https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/apks/AppManager.apk",
+      "size": "26 MB",
+      "tag": "Utility APK",
+      "folder": "tools",
+      "kind": "apk"
+    }
+  ]
 }
+

@@ -139,13 +139,21 @@ const iconShape = {
   }
 
   .title {
-    font: var(--type-headline-m);
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font: var(--type-headline-m-em);
+    letter-spacing: var(--track-headline);
+    font-variation-settings: var(--font-rond-headline);
+    transition: font-stretch var(--spring-default-spatial);
+  }
+
+  @media (hover: hover) {
+    .morph-host:hover .title {
+      font-stretch: 105%;
+    }
   }
 
   .sub {
     font: var(--type-body-m);
+    font-variant-numeric: tabular-nums;
     opacity: 0.9;
   }
 

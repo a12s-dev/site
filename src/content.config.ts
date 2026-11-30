@@ -8,10 +8,23 @@ import { docsSchema } from '@astrojs/starlight/schema';
 import { githubPortfolio } from './lib/github';
 import { githubReleases } from './lib/releases';
 
+const curatedFile = z.object({
+  name: z.string(),
+  summary: z.string(),
+  note: z.string(),
+  href: z.string(),
+  size: z.string().optional(),
+  tag: z.string().optional(),
+  folder: z.enum(['root', 'gapps', 'flashables', 'tools']).default('tools'),
+  kind: z.enum(['zip', 'img', 'apk', 'tar', 'link']).default('zip'),
+});
+
 const category = z.object({
   /** owner/name of the repo whose GitHub releases are the builds. */
   repo: z.string().optional(),
   summary: z.string(),
+  /** Curated direct downloads (e.g. TWRP images, LOS 15.1 activator, GSI tars). */
+  files: z.array(curatedFile).default([]),
 });
 
 const devices = defineCollection({
@@ -31,6 +44,7 @@ const devices = defineCollection({
       recoveries: category,
       kernels: category,
     }),
+    extras: z.array(curatedFile).default([]),
   }),
 });
 
@@ -117,6 +131,38 @@ const portfolio = defineCollection({
         url: z.url(),
       }),
     ),
+    contributions: z.object({
+      total: z.number(),
+      activeDays: z.number(),
+      currentStreak: z.number(),
+      longestStreak: z.number(),
+      avgPerActiveDay: z.number(),
+      bestDay: z
+        .object({
+          date: z.string(),
+          count: z.number(),
+        })
+        .nullable(),
+      days: z.array(
+        z.object({
+          date: z.string(),
+          count: z.number(),
+          level: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+        }),
+      ),
+      weeklyTotals: z.array(
+        z.object({
+          weekStart: z.string(),
+          count: z.number(),
+        }),
+      ),
+      weekdayTotals: z.array(
+        z.object({
+          day: z.string(),
+          count: z.number(),
+        }),
+      ),
+    }),
     fetchedAt: z.string(),
   }),
 });

@@ -163,6 +163,7 @@ samp {
   color: var(--btn-fg, var(--md-sys-color-primary));
   font: var(--type-label-l);
   letter-spacing: var(--track-label-l);
+  font-variation-settings: var(--font-rond-ui);
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
@@ -170,15 +171,25 @@ samp {
   transition:
     border-radius var(--spring-fast-spatial),
     padding-inline var(--spring-fast-spatial),
+    font-weight var(--spring-fast-spatial),
+    font-variation-settings var(--spring-fast-spatial),
     background-color var(--spring-default-effects),
     color var(--spring-default-effects),
     box-shadow var(--spring-default-effects),
     scale var(--spring-fast-spatial);
 }
 
+@media (hover: hover) {
+  .btn:hover {
+    font-weight: 600;
+    font-variation-settings: 'ROND' 72;
+  }
+}
+
 .btn:active {
   border-radius: var(--btn-pressed);
-  scale: 0.97;
+  font-weight: 660;
+  font-variation-settings: 'ROND' 100;
 }
 
 .btn.square,
@@ -290,6 +301,9 @@ samp {
   padding-inline: 6px 10px;
   border-radius: var(--shape-full);
   font: var(--type-label-m);
+  letter-spacing: var(--track-label-m);
+  font-variation-settings: var(--font-rond-ui);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   background-color: var(--md-sys-color-surface-container-highest);
   color: var(--md-sys-color-on-surface-variant);
@@ -396,7 +410,9 @@ samp {
 }
 
 :root[data-motion='lite'] .morph,
-:root[data-motion='lite'] .shape-icon::before {
+:root[data-motion='lite'] .shape-icon::before,
+dialog:not([open]) .morph,
+dialog:not([open]) .shape-icon::before {
   animation: none;
 }
 
@@ -479,10 +495,6 @@ samp {
   }
 }
 
-.button-group .btn:active {
-  padding-inline: calc(var(--btn-pad) + 16px);
-}
-
 /* Connected button group (M3 Expressive, replaces segmented buttons). Widths
  * stay fixed; the selected segment morphs into a full pill. */
 .connected-group {
@@ -507,11 +519,16 @@ samp {
   color: var(--md-sys-color-on-surface-variant);
   font: var(--type-label-l);
   letter-spacing: var(--track-label-l);
+  font-variation-settings: var(--font-rond-body);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
     border-radius var(--spring-fast-spatial),
+    font-weight var(--spring-fast-spatial),
+    font-stretch var(--spring-fast-spatial),
+    font-variation-settings var(--spring-fast-spatial),
     background-color var(--spring-default-effects),
     color var(--spring-default-effects),
     scale var(--spring-fast-spatial);
@@ -532,11 +549,12 @@ samp {
   background-color: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   font: var(--type-label-l-em);
+  font-stretch: 104%;
+  font-variation-settings: 'ROND' 80;
 }
 
 .segment:active {
   border-radius: var(--shape-xs);
-  scale: 0.96;
 }
 
 .segment input {
@@ -566,6 +584,7 @@ samp {
   display: grid;
   block-size: 100%;
   overflow: hidden;
+  contain: layout style;
   border-radius: var(--shape-xl);
   background-color: var(--md-sys-color-surface-container-low);
   color: var(--md-sys-color-on-surface);
@@ -590,10 +609,6 @@ samp {
 
 .xcard:hover {
   background-color: var(--md-sys-color-surface-container);
-}
-
-.xcard:has(.xcard-trigger:active) {
-  scale: 0.985;
 }
 
 .xcard-trigger {
@@ -666,7 +681,15 @@ samp {
   margin: 0;
   font: var(--type-headline-s-em);
   letter-spacing: var(--track-headline);
+  font-variation-settings: var(--font-rond-headline);
   color: var(--md-sys-color-on-surface);
+  transition: font-stretch var(--spring-default-spatial);
+}
+
+@media (hover: hover) {
+  .xcard:hover .xcard-title {
+    font-stretch: 104%;
+  }
 }
 
 .xcard-summary {
@@ -753,26 +776,19 @@ samp {
 
 .xcard-dialog::backdrop {
   background-color: rgb(0 0 0 / 0);
-  -webkit-backdrop-filter: blur(0px);
-  backdrop-filter: blur(0px);
   transition:
     background-color var(--spring-default-effects),
-    backdrop-filter var(--spring-default-effects),
     display var(--duration-default-effects) allow-discrete,
     overlay var(--duration-default-effects) allow-discrete;
 }
 
 .xcard-dialog[open]::backdrop {
-  background-color: rgb(0 0 0 / 0.58);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background-color: rgb(0 0 0 / 0.64);
 }
 
 @starting-style {
   .xcard-dialog[open]::backdrop {
     background-color: rgb(0 0 0 / 0);
-    -webkit-backdrop-filter: blur(0px);
-    backdrop-filter: blur(0px);
   }
 }
 
@@ -891,8 +907,9 @@ samp {
 .xdialog-title {
   font: var(--type-headline-m-em);
   font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2rem);
-  line-height: 1.15;
-  letter-spacing: var(--track-headline);
+  line-height: 1.12;
+  letter-spacing: var(--track-editorial);
+  font-variation-settings: var(--font-rond-display);
 }
 
 .xdialog-summary {
@@ -999,6 +1016,7 @@ samp {
   gap: 10px 18px;
   font: var(--type-label-l);
   letter-spacing: var(--track-label-l);
+  font-variant-numeric: tabular-nums;
   color: var(--md-sys-color-on-surface-variant);
 }
 
@@ -1034,20 +1052,29 @@ samp {
 .eyebrow {
   font: var(--type-title-s-em);
   letter-spacing: var(--track-title-s);
+  font-variation-settings: var(--font-rond-ui);
   color: var(--md-sys-color-primary);
 }
 
 .display {
   font: var(--type-display-l-em);
-  font-size: clamp(2.5rem, 1.6rem + 3.8vw, 3.75rem);
-  line-height: 1.06;
-  letter-spacing: var(--track-display-l);
-  font-variation-settings: 'ROND' 60;
+  font-size: clamp(2.35rem, 1.55rem + 3.8vw, 3.85rem);
+  line-height: 1.04;
+  letter-spacing: var(--track-editorial);
+  font-stretch: var(--wdth-editorial);
+  font-variation-settings: var(--font-rond-display);
+}
+
+@media (max-width: 40rem) {
+  .display {
+    font-stretch: var(--wdth-normal);
+  }
 }
 
 .lede {
   font: var(--type-body-l);
   letter-spacing: var(--track-body-l);
+  max-inline-size: var(--measure-lede);
   color: var(--md-sys-color-on-surface-variant);
 }
 
@@ -1141,7 +1168,8 @@ a.stretch::after {
   transition:
     padding-block var(--spring-default-spatial),
     border-radius var(--spring-default-spatial),
-    background-color var(--spring-default-effects);
+    background-color var(--spring-default-effects),
+    scale var(--spring-fast-spatial);
 }
 
 .list-group > .list-row:nth-child(1 of :not([data-filtered-out])),

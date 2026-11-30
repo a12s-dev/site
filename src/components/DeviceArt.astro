@@ -4,24 +4,145 @@
 import { shapePath } from '../lib/shapes';
 
 /**
- * Stand-in device artwork: a phone outline over two Material shapes inside a
- * 1:1 square viewBox so it never clips or stretches at any card width.
+ * Hardware-modeled device SVG artwork inside a 1:1 square viewBox so it
+ * never clips or stretches at any card width. Each supported phone renders
+ * its recognizable rear hardware layout over animated Material 3 shapes.
  */
+interface Props {
+  device: string;
+}
+
+const { device } = Astro.props;
+const isMarino = device === 'marino';
+const uid = `dev-${device}`;
 ---
 
-<svg class="art" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+<svg
+  class:list={['art', { marino: isMarino }]}
+  viewBox="0 0 360 360"
+  preserveAspectRatio="xMidYMid meet"
+  aria-hidden="true"
+>
+  <defs>
+    <clipPath id={`${uid}-back`}>
+      {
+        isMarino ? (
+          <rect x="112" y="52" width="136" height="256" rx="19"></rect>
+        ) : (
+          <rect x="116" y="42" width="128" height="276" rx="22"></rect>
+        )
+      }
+    </clipPath>
+    <pattern id={`${uid}-ridges`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1.4" opacity="0.14"></line>
+    </pattern>
+  </defs>
+
   <rect class="bg" width="360" height="360"></rect>
   <g class="sun">
-    <path d={shapePath('Cookie12Sided')} transform="translate(-55 -60) scale(195)"></path>
+    <path
+      d={shapePath(isMarino ? 'Clover4Leaf' : 'Cookie12Sided')}
+      transform={isMarino ? 'translate(-45 -45) scale(185)' : 'translate(-55 -60) scale(195)'}></path>
   </g>
   <g class="blob">
     <circle cx="305" cy="365" r="225"></circle>
   </g>
-  <g class="phone">
-    <rect x="114" y="41" width="132" height="278" rx="26" class="body"></rect>
-    <rect x="120" y="47" width="120" height="266" rx="20" class="screen"></rect>
-    <circle cx="180" cy="63" r="5" class="camera"></circle>
-  </g>
+
+  {
+    isMarino ? (
+      /* Lenovo K8 Plus (XT1902-2 / marino): metal-cap hybrid unibody, left
+         Music Key, centered vertical dual-camera capsule + side flash,
+         circular rear fingerprint scanner, top & bottom antenna seams. */
+      <g class="phone">
+        {/* Side hardware buttons: left Music Key, right Volume + Power */}
+        <rect x="104" y="128" width="4" height="24" rx="2" class="frame"></rect>
+        <rect x="252" y="102" width="4" height="36" rx="2" class="frame"></rect>
+        <rect x="252" y="150" width="4" height="22" rx="2" class="frame"></rect>
+
+        {/* Outer metallic bezel + rear shell */}
+        <rect x="108" y="48" width="144" height="264" rx="23" class="frame"></rect>
+        <g clip-path={`url(#${uid}-back)`}>
+          {/* Top and bottom plastic antenna caps */}
+          <rect x="112" y="52" width="136" height="256" class="cap"></rect>
+          {/* Central brushed-metal plate */}
+          <rect x="112" y="82" width="136" height="194" class="back-main"></rect>
+          {/* Antenna seam grooves */}
+          <line x1="112" y1="82" x2="248" y2="82" class="seam"></line>
+          <line x1="112" y1="276" x2="248" y2="276" class="seam"></line>
+        </g>
+
+        {/* Centered vertical dual-camera pill */}
+        <rect x="165" y="70" width="30" height="62" rx="15" class="island"></rect>
+        {/* Top 13MP main lens */}
+        <circle cx="180" cy="86" r="9.5" class="lens-ring"></circle>
+        <circle cx="180" cy="86" r="6" class="lens"></circle>
+        <circle cx="177.5" cy="83.5" r="1.8" class="glint"></circle>
+        {/* Bottom 5MP depth lens */}
+        <circle cx="180" cy="115" r="8.5" class="lens-ring"></circle>
+        <circle cx="180" cy="115" r="5.2" class="lens"></circle>
+        <circle cx="177.8" cy="112.8" r="1.6" class="glint"></circle>
+
+        {/* Dual-tone LED flash beside camera capsule */}
+        <circle cx="208" cy="100" r="6" class="flash-ring"></circle>
+        <circle cx="208" cy="100" r="3.6" class="flash"></circle>
+
+        {/* Circular rear fingerprint scanner */}
+        <circle cx="180" cy="158" r="15" class="fp-ring"></circle>
+        <circle cx="180" cy="158" r="11.5" class="fp-pad"></circle>
+
+        {/* Subtle lower brand bar */}
+        <rect x="162" y="246" width="36" height="5" rx="2.5" class="mark"></rect>
+      </g>
+    ) : (
+      /* Samsung Galaxy A12 (SM-A127F / a12s): tall 20:9 rounded chassis,
+         side power/fingerprint + volume rocker, signature two-tone ridged
+         upper / smooth lower back, top-left 2x2 quad-camera square island
+         with external LED flash centered directly below. */
+      <g class="phone">
+        {/* Side buttons: right volume rocker + recessed power/fingerprint */}
+        <rect x="248" y="102" width="4" height="36" rx="2" class="frame"></rect>
+        <rect x="248" y="150" width="3.5" height="24" rx="1.75" class="frame"></rect>
+
+        {/* Outer frame + clipped two-tone rear panel */}
+        <rect x="112" y="38" width="136" height="284" rx="25" class="frame"></rect>
+        <g clip-path={`url(#${uid}-back)`}>
+          {/* Smooth lower third */}
+          <rect x="116" y="42" width="128" height="276" class="back-lower"></rect>
+          {/* Upper matte diagonal-textured section (~75% height) */}
+          <rect x="116" y="42" width="128" height="214" class="back-main"></rect>
+          <rect x="116" y="42" width="128" height="214" fill={`url(#${uid}-ridges)`} class="ridge-tint"></rect>
+          {/* Two-tone horizontal split seam */}
+          <line x1="116" y1="256" x2="244" y2="256" class="seam"></line>
+        </g>
+
+        {/* Top-left square 2x2 quad-camera island */}
+        <rect x="128" y="54" width="54" height="54" rx="13" class="island"></rect>
+        {/* 2x2 symmetrical quad lenses */}
+        <circle cx="143" cy="69" r="8.2" class="lens-ring"></circle>
+        <circle cx="143" cy="69" r="5" class="lens"></circle>
+        <circle cx="141" cy="67" r="1.5" class="glint"></circle>
+
+        <circle cx="167" cy="69" r="8.2" class="lens-ring"></circle>
+        <circle cx="167" cy="69" r="5" class="lens"></circle>
+        <circle cx="165" cy="67" r="1.5" class="glint"></circle>
+
+        <circle cx="143" cy="93" r="8.2" class="lens-ring"></circle>
+        <circle cx="143" cy="93" r="5" class="lens"></circle>
+        <circle cx="141" cy="91" r="1.5" class="glint"></circle>
+
+        <circle cx="167" cy="93" r="8.2" class="lens-ring"></circle>
+        <circle cx="167" cy="93" r="5" class="lens"></circle>
+        <circle cx="165" cy="91" r="1.5" class="glint"></circle>
+
+        {/* Single external LED flash centered below the square module */}
+        <circle cx="155" cy="120" r="5.5" class="flash-ring"></circle>
+        <circle cx="155" cy="120" r="3.4" class="flash"></circle>
+
+        {/* Subtle lower brand bar */}
+        <rect x="160" y="280" width="40" height="5" rx="2.5" class="mark"></rect>
+      </g>
+    )
+  }
 </svg>
 
 <style>
@@ -35,9 +156,17 @@ import { shapePath } from '../lib/shapes';
     fill: var(--md-sys-color-primary-container);
   }
 
+  .marino .bg {
+    fill: var(--md-sys-color-secondary-container);
+  }
+
   .sun {
     fill: var(--md-sys-color-tertiary);
     animation: device-sun-spin 14s linear infinite paused;
+  }
+
+  .marino .sun {
+    fill: var(--md-sys-color-primary);
   }
 
   :global(.device-card:is(:hover, :focus-visible)) .sun {
@@ -50,18 +179,79 @@ import { shapePath } from '../lib/shapes';
     animation: device-blob-alive 12s ease-in-out infinite;
   }
 
-  .body {
+  .marino .blob {
+    fill: var(--md-sys-color-tertiary);
+  }
+
+  /* Phone chassis & camera details */
+  .frame {
     fill: var(--md-sys-color-outline);
   }
 
-  .screen {
+  .back-main {
     fill: var(--md-sys-color-surface-container-highest);
-    stroke: var(--md-sys-color-surface-container-lowest);
-    stroke-width: 4;
   }
 
-  .camera {
+  .back-lower {
+    fill: var(--md-sys-color-surface-container-high);
+  }
+
+  .cap {
+    fill: var(--md-sys-color-surface-container);
+  }
+
+  .ridge-tint {
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .seam {
+    stroke: var(--md-sys-color-surface-container-lowest);
+    stroke-width: 1.6;
+    opacity: 0.65;
+  }
+
+  .island {
     fill: var(--md-sys-color-surface-container-lowest);
+    stroke: var(--md-sys-color-outline-variant);
+    stroke-width: 1.8;
+  }
+
+  .lens-ring {
+    fill: var(--md-sys-color-surface-container-high);
+    stroke: var(--md-sys-color-outline-variant);
+    stroke-width: 1.2;
+  }
+
+  .lens {
+    fill: #0d0909;
+  }
+
+  .glint {
+    fill: var(--md-sys-color-on-surface);
+    opacity: 0.45;
+  }
+
+  .flash-ring {
+    fill: var(--md-sys-color-surface-container-lowest);
+  }
+
+  .flash {
+    fill: var(--md-sys-color-tertiary-fixed);
+  }
+
+  .fp-ring {
+    fill: var(--md-sys-color-surface-container-lowest);
+    stroke: var(--md-sys-color-outline);
+    stroke-width: 1.8;
+  }
+
+  .fp-pad {
+    fill: var(--md-sys-color-surface-container);
+  }
+
+  .mark {
+    fill: var(--md-sys-color-on-surface-variant);
+    opacity: 0.4;
   }
 
   .phone {

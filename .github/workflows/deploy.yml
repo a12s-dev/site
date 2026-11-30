@@ -41,8 +41,8 @@ jobs:
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          # Release data comes from the GitHub API, a token keeps it clear of
-          # the anonymous rate limit.
+          # Pulls all public GitHub repositories (varifocal, a12s-dev, themiddlezone),
+          # recent commits, and ROM/kernel releases dynamically at build time.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: actions/upload-pages-artifact@v5

@@ -154,12 +154,19 @@ export async function getAllOgPages(): Promise<OgPage[]> {
 
   for (const dev of devices) {
     const devBuilds = builds.filter((b) => b.data.device === dev.id);
+    const catFilesCount =
+      dev.data.categories.roms.files.length +
+      dev.data.categories.recoveries.files.length +
+      dev.data.categories.kernels.files.length;
     pages.push({
       slug: `projects/android/${dev.id}`,
       kicker: `${dev.data.brand} · ${dev.data.soc}`,
       title: `${dev.data.name} (${dev.data.codename})`,
       subtitle: dev.data.tagline,
-      pills: [dev.data.model, plural(devBuilds.length, 'build'), 'ROMs & Kernels'],
+      pills:
+        devBuilds.length > 0
+          ? [dev.data.model, plural(devBuilds.length, 'build'), 'ROMs & Kernels']
+          : [dev.data.model, plural(catFilesCount + dev.data.extras.length, 'file'), 'ROM · TWRP · Root'],
       routeLabel: `/projects/android/${dev.id}`,
       role: 'primary',
       shape: 'Cookie9Sided',
@@ -168,10 +175,10 @@ export async function getAllOgPages(): Promise<OgPage[]> {
 
     pages.push({
       slug: `projects/android/${dev.id}/other`,
-      kicker: `${dev.data.name} (${dev.data.codename}) · Extras`,
-      title: 'Other files',
-      subtitle: 'Firmware, tools, and extra packages that are not a ROM, recovery, or kernel.',
-      pills: [dev.data.model, dev.data.soc, 'Downloads'],
+      kicker: `${dev.data.name} (${dev.data.codename}) · Root & Extras`,
+      title: 'Other files & Root',
+      subtitle: 'Magisk, GApps, flashables, and PC tools organized in folders with flashing notes.',
+      pills: [dev.data.model, plural(dev.data.extras.length, 'file'), 'Root & Tools'],
       routeLabel: `/projects/android/${dev.id}/other`,
       role: 'secondary',
       shape: 'Clover4Leaf',
@@ -180,20 +187,21 @@ export async function getAllOgPages(): Promise<OgPage[]> {
 
     for (const category of categoryIds) {
       const source = dev.data.categories[category];
-      if (!source.repo) continue;
+      if (!source.repo && source.files.length === 0) continue;
       const info = categories[category];
-      const catBuilds = devBuilds.filter((b) => b.data.category === category);
+      const catBuilds = source.repo ? devBuilds.filter((b) => b.data.category === category) : [];
       const newest = latestOfficial(catBuilds) ?? catBuilds[0];
+      const total = catBuilds.length + source.files.length;
 
       pages.push({
         slug: `projects/android/${dev.id}/${category}`,
         kicker: `${dev.data.brand} ${dev.data.name} · ${dev.data.codename}`,
         title: `${info.title} for ${dev.data.name}`,
-        subtitle: `${source.summary}. Verified downloads with SHA-256 checksums.`,
+        subtitle: `${source.summary}. Curated downloads with flashing notes.`,
         pills: [
-          plural(catBuilds.length, 'build'),
-          newest ? `Latest: ${newest.data.title}` : info.title,
-          'SHA-256 verified',
+          plural(total, catBuilds.length > 0 ? 'build' : 'file'),
+          newest ? `Latest: ${newest.data.title}` : (source.files[0]?.tag ?? info.title),
+          dev.data.model,
         ],
         routeLabel: `/projects/android/${dev.id}/${category}`,
         role: info.role,

@@ -1,0 +1,93 @@
+---
+title: Install a GSI ROM
+description: Enable Project Treble on the Lenovo K8 Plus (marino) with the Marino LineageOS 15.1 activator and flash Android 10+ GSIs in TWRP.
+---
+
+{/* SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE. */}
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+A **Generic System Image (GSI)** lets you run newer pure-Android builds (Android 10 and up) on Project Treble devices.
+On the **Lenovo K8 Plus (`marino`)**, you first flash a Treble-enabling LineageOS 15.1 activator zip, then flash your
+chosen `system.img` GSI in TWRP.
+
+<Aside type="caution" title="Read before flashing">
+  - This wipes **all data** on the device. Back up everything first.
+  - Finish [Root & TWRP guide](../root-and-twrp/) before starting — you need an unlocked bootloader and TWRP installed.
+  - Not every GSI behaves identically on Helio P25; keep a second GSI or stock LMSA ready just in case.
+</Aside>
+
+## Prerequisites
+
+- **Lenovo K8 Plus (`XT1902-2` / `marino`)** with unlocked bootloader, TWRP recovery, and at least 70% battery
+- PC with **ADB** installed and a reliable USB cable
+- **GSI Activation OS (`lineage-15.1-20200415-UNOFFICIAL-marino.zip`)** —
+  [Download on AndroidFileHost](https://androidfilehost.com/?fid=8889791610682874881)
+- A compatible **Android 10+ GSI** (`system.img`) from the [XDA GSI Forum](https://forum.xda-developers.com/c/google-gsis.8180/)
+
+---
+
+## Part 1: Flash the GSI Activation OS
+
+The stock K8 Plus layout needs the Marino Treble ROM flashed once to set up the Treble partition layout before a
+standard GSI will boot.
+
+<Steps>
+
+1. Verify ADB connection and reboot into TWRP:
+
+   ```sh
+   adb devices
+   adb reboot recovery
+   ```
+
+2. Format **Data** cleanly in TWRP by cycling the filesystem:
+   - Tap **Wipe** → **Advanced Wipe** → tick **Data**
+   - Tap **Repair or Change File System** → **Change File System**
+   - Pick **EXT2** and swipe to confirm
+   - Go back, pick **EXT4**, and swipe to confirm
+3. Go to **Advanced** → **ADB Sideload** and swipe to start sideloading.
+4. Sideload the Marino LineageOS 15.1 activator zip from your PC:
+
+   ```sh
+   adb sideload lineage-15.1-20200415-UNOFFICIAL-marino.zip
+   ```
+
+5. Once finished, tap **Reboot System** and let it boot through once.
+
+</Steps>
+
+---
+
+## Part 2: Flash your custom GSI (`system.img`)
+
+<Steps>
+
+1. Download a compatible **Android 10+ GSI** and extract it until you have the raw `system.img` file.
+2. Copy `system.img` to your phone's internal storage or SD card.
+3. Boot back into **TWRP** (`adb reboot recovery`).
+4. Cycle **Data** filesystem again (**Wipe** → **Advanced Wipe** → **Data** → **Repair or Change File System** →
+   **EXT2** → back to **EXT4**).
+5. Tap **Install** → **Install Image** (bottom right), browse to `system.img`, select **System Image**, and swipe to
+   flash.
+6. Wipe **Cache** and **Dalvik / ART Cache**, then tap **Reboot System**.
+
+</Steps>
+
+<Aside type="tip" title="First boot takes patience">
+  It's normal for the phone to reboot once or twice, run slightly warm, and take 10–15 minutes on first boot. Test Wi-Fi,
+  SIM, audio, and camera before restoring all your apps.
+</Aside>
+
+## If it won't boot
+
+- Boot back into TWRP, repeat the **Data** EXT2 → EXT4 wipe, and try flashing another GSI build.
+- If TWRP itself stops booting or the phone stays in a bootloop, restore stock software with
+  [Lenovo Rescue and Smart Assistant (LMSA)](https://support.lenovo.com/us/en/downloads/ds101291-rescue-and-smart-assistant-lmsa).
+
+See [Troubleshooting & FAQ](../troubleshooting/) for more fixes.
+
+## Credits
+
+- Guide curated by **Vari** ([bthavanish/lenovok8plus-root-guide](https://github.com/bthavanish/lenovok8plus-root-guide))
+- **Marino 8.1 Treble LineageOS 15.1 ROM**: [XDA Developers thread](https://xdaforums.com/t/discontinued-rom-unofficial-marino-8-1-treble-lineageos-15-1-rom.4083099/)

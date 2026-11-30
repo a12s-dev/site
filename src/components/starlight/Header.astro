@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import TopBar, { type TrailItem } from '../TopBar.astro';
+import WavyProgress from '../WavyProgress.astro';
 import { getDevices } from '../../lib/data';
 import { stripBase, vtName } from '../../lib/url';
 
@@ -40,6 +41,8 @@ if (path.startsWith('/faq/')) {
 } else if (path.startsWith('/docs/')) {
   trail.push({ label: 'Docs', sub: 'Install guides', icon: 'menu_book', chip: true, transitionName: 'section-docs' });
 }
+const isDocsPage = path.startsWith('/docs/');
 ---
 
 <TopBar trail={trail} />
+{isDocsPage && <WavyProgress variant="linear" mode="scroll" compact label="Reading progress" class="docs-read-progress" />}

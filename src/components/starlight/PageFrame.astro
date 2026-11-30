@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Default from '@astrojs/starlight/components/PageFrame.astro';
+import ExternalLinkConfirm from '../ExternalLinkConfirm.astro';
 import FloatingToolbar from '../FloatingToolbar.astro';
 import NavLoader from '../NavLoader.astro';
 import SiteFooter from '../SiteFooter.astro';
@@ -19,3 +20,4 @@ const section = sectionFor(stripBase(Astro.url.pathname));
 <SiteFooter />
 <FloatingToolbar current={section} />
 <NavLoader />
+<ExternalLinkConfirm />

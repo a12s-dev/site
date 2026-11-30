@@ -1,0 +1,158 @@
+---
+title: Root & TWRP guide
+description: Unlock the bootloader, flash TWRP 3.2.x recovery, and root the Lenovo K8 Plus (XT1902-2 / marino) with Magisk.
+---
+
+{/* SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE. */}
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import GuideShots from '../../../../components/GuideShots.astro';
+
+This guide takes a stock **Lenovo K8 Plus (`XT1902-2`, codename `marino`)** from a locked bootloader to **TWRP
+recovery** and **Magisk root** using ADB and Fastboot.
+
+<GuideShots
+  single
+  shots={[
+    { src: '/guides/marino/banner.jpg', alt: 'Lenovo K8 Plus root guide banner', caption: 'Lenovo K8 Plus (XT1902-2 · marino)' },
+  ]}
+/>
+
+<Aside type="danger" title="Back up first">
+  Unlocking the bootloader wipes everything on the phone and voids warranty. Back up your photos, messages, and accounts
+  before running any fastboot commands.
+</Aside>
+
+<Aside type="tip" title="Soft-bricked or stuck?">
+  If anything goes sideways, you can restore stock firmware anytime using
+  [Lenovo Rescue and Smart Assistant (LMSA)](https://support.lenovo.com/us/en/downloads/ds101291-rescue-and-smart-assistant-lmsa).
+</Aside>
+
+## What you need
+
+- A **Lenovo K8 Plus** (`XT1902-2` / `marino`, MediaTek Helio P25) with at least 60% battery
+- A Windows or Linux PC and a reliable USB cable
+- [Android SDK Platform Tools (ADB & Fastboot)](https://developer.android.com/tools/releases/platform-tools)
+- **TWRP recovery image** — [twrp.img](https://github.com/bthavanish/lenovok8plus-root-guide/raw/main/files/twrp.img) (15 MB)
+- **Magisk flashable zip** — [magisk.zip](https://github.com/bthavanish/lenovok8plus-root-guide/raw/main/files/magisk.zip) (12 MB)
+
+All files are also organized by category on the [Lenovo K8 Plus page](../../../projects/android/marino/) — TWRP lives
+under [Recoveries](../../../projects/android/marino/recoveries/), LineageOS 15.1 under
+[ROMs](../../../projects/android/marino/roms/), and Magisk & LMSA under
+[Other files & Root](../../../projects/android/marino/other/).
+
+---
+
+## 1. Enable Developer Options & OEM Unlocking
+
+<Steps>
+
+1. Open **Settings** → **About phone** on your K8 Plus.
+2. Tap **Build number** 7 times until it confirms **Developer options** are enabled.
+3. Go back to **Settings** → **Developer options**.
+4. Turn on both **USB debugging** and **OEM unlocking**.
+
+</Steps>
+
+## 2. Unlock the bootloader
+
+<Steps>
+
+1. Extract **Platform Tools** on your PC and open a terminal (or Command Prompt) inside that folder.
+2. Connect your phone via USB, accept the USB debugging prompt on the phone, and verify the connection:
+
+   ```sh
+   adb devices
+   ```
+
+   You should see your serial number followed by `device`.
+
+3. Reboot into fastboot mode:
+
+   ```sh
+   adb reboot bootloader
+   ```
+
+   The screen will go dark with small fastboot text along the edge.
+
+4. Unlock the bootloader (**this erases all user data**):
+
+   ```sh
+   fastboot oem unlock
+   ```
+
+   Confirm on the phone if prompted. The device will factory-reset itself.
+
+</Steps>
+
+## 3. Flash TWRP recovery
+
+<Steps>
+
+1. Put `twrp.img` inside your Platform Tools folder (or open a terminal where `twrp.img` is saved).
+2. Confirm the phone is detected in fastboot mode:
+
+   ```sh
+   fastboot devices
+   ```
+
+   Look for `<serial> fastboot`.
+
+3. Flash the TWRP recovery image:
+
+   ```sh
+   fastboot flash recovery twrp.img
+   ```
+
+   You should see output similar to:
+
+   ```text
+   Sending 'recovery' (15024 KB) OKAY
+   Writing 'recovery' OKAY
+   ```
+
+4. Reboot back into Android:
+
+   ```sh
+   fastboot reboot
+   ```
+
+</Steps>
+
+## 4. Root with Magisk via TWRP
+
+<Steps>
+
+1. Once Android boots back up, re-enable **USB debugging** under **Developer options** and plug the phone into your PC.
+2. Reboot into TWRP recovery:
+
+   ```sh
+   adb reboot recovery
+   ```
+
+3. In TWRP, tap **Advanced** → **ADB Sideload**, then swipe the slider to start sideload mode.
+4. Confirm sideload detection from your PC:
+
+   ```sh
+   adb devices
+   ```
+
+   You should see `<serial> sideload`.
+
+5. Sideload `magisk.zip`:
+
+   ```sh
+   adb sideload magisk.zip
+   ```
+
+6. Tap **Reboot System**. Once booted, open the **Magisk** app to finish first-time setup and verify root access.
+
+</Steps>
+
+Next: [install a Project Treble GSI ROM](../install-gsi/), or check [Troubleshooting & FAQ](../troubleshooting/) if you
+hit a snag.
+
+## Credits
+
+- Written from hands-on K8 Plus testing by **Vari** ([bthavanish/lenovok8plus-root-guide](https://github.com/bthavanish/lenovok8plus-root-guide))
+- **TWRP 3.2.x for Lenovo K8 Plus (`marino`)**: [XDA Developers thread](https://xdaforums.com/t/recovery-twrp-3-2-x-for-lenovo-k8-plus-marino.3838633/)

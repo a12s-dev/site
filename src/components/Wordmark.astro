@@ -143,6 +143,15 @@ const letters: [string, number, number, number, number, number, number, number][
 
     observer.observe(stage);
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        clearAll();
+      } else if (visible) {
+        clearTimeout(loopId);
+        loopId = window.setTimeout(tick, 220);
+      }
+    });
+
     for (const el of glyphs) {
       el.addEventListener('pointerenter', () => clearGlyph(el));
     }

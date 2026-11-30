@@ -1,0 +1,67 @@
+{
+  "name": "K8 Plus",
+  "brand": "Lenovo",
+  "model": "XT1902-2",
+  "codename": "marino",
+  "soc": "MediaTek Helio P25",
+  "order": 2,
+  "tagline": "MediaTek Helio P25 (XT1902-2). LineageOS 15.1 (Treble GSI activator), TWRP 3.2.x, and Magisk root.",
+  "guide": "/docs/marino/root-and-twrp/",
+  "source": "https://github.com/bthavanish/lenovok8plus-root-guide",
+  "categories": {
+    "roms": {
+      "summary": "LineageOS 15.1 (Android 8.1 · Treble GSI Activator)",
+      "files": [
+        {
+          "name": "LineageOS 15.1 Unofficial (marino)",
+          "summary": "Android 8.1 ROM for Lenovo K8 Plus that also unlocks Project Treble GSI flashing",
+          "note": "Works as a standalone LineageOS 15.1 ROM AND serves as the required GSI Activator before flashing any Android 10+ system.img GSI. In TWRP, wipe Data by changing filesystem EXT2 -> EXT4 first, then sideload via 'adb sideload lineage-15.1-20200415-UNOFFICIAL-marino.zip'.",
+          "href": "https://androidfilehost.com/?fid=8889791610682874881",
+          "tag": "LOS 15.1 · GSI Activator",
+          "folder": "flashables",
+          "kind": "link"
+        }
+      ]
+    },
+    "recoveries": {
+      "summary": "TWRP 3.2.x custom recovery for Lenovo K8 Plus",
+      "files": [
+        {
+          "name": "TWRP 3.2.x (twrp.img)",
+          "summary": "Custom TWRP recovery image for Lenovo K8 Plus (marino)",
+          "note": "Unlock the bootloader with 'fastboot oem unlock' first, then flash with 'fastboot flash recovery twrp.img'. Used for sideloading Magisk, flashing LineageOS 15.1, and installing Android 10+ GSI system images.",
+          "href": "https://github.com/bthavanish/lenovok8plus-root-guide/raw/main/files/twrp.img",
+          "size": "15 MB",
+          "tag": "TWRP 3.2.x",
+          "folder": "flashables",
+          "kind": "img"
+        }
+      ]
+    },
+    "kernels": {
+      "summary": "Uses stock kernel with Magisk root"
+    }
+  },
+  "extras": [
+    {
+      "name": "magisk.zip",
+      "summary": "Flashable Magisk root package for Lenovo K8 Plus",
+      "note": "Boot into TWRP ('adb reboot recovery'), open Advanced -> ADB Sideload, swipe to start, and run 'adb sideload magisk.zip' from your PC. Reboot and open the Magisk app to finish setup.",
+      "href": "https://github.com/bthavanish/lenovok8plus-root-guide/raw/main/files/magisk.zip",
+      "size": "12 MB",
+      "tag": "Magisk",
+      "folder": "root",
+      "kind": "zip"
+    },
+    {
+      "name": "Lenovo Rescue & Smart Assistant (LMSA)",
+      "summary": "Official Lenovo desktop recovery tool for XT1902-2",
+      "note": "Your safety net if the phone ever bootloops or soft-bricks while flashing. Also installs the official Lenovo/MediaTek USB drivers automatically on Windows.",
+      "href": "https://support.lenovo.com/us/en/downloads/ds101291-rescue-and-smart-assistant-lmsa",
+      "tag": "Unbrick · Windows",
+      "folder": "tools",
+      "kind": "link"
+    }
+  ]
+}
+

@@ -96,38 +96,24 @@
     animation-timeline: scroll();
     animation-range: 0 64px;
   }
+}
 
-  /* M3 scroll-driven reading progress indicator along the docs header bottom edge. */
-  :root:not([data-motion='lite']) .page > .header::after {
-    content: '';
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline-start: 0;
-    inline-size: 100%;
-    block-size: 3px;
-    border-radius: 0 var(--shape-full) var(--shape-full) 0;
-    background-color: var(--md-sys-color-primary);
-    transform-origin: left center;
-    pointer-events: none;
-    animation-name: vf-read-progress;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: scroll();
-  }
+/* M3 Expressive wavy reading progress pinned to the docs header bottom edge. */
+.page > .header .docs-read-progress {
+  position: absolute;
+  inset-block-end: -6px;
+  inset-inline: 0;
+  z-index: 2;
+  --md-comp-progress-indicator-track-color: color-mix(
+    in srgb,
+    var(--md-sys-color-outline-variant) 55%,
+    transparent
+  );
 }
 
 @keyframes vf-header-lift {
   to {
     background-color: var(--md-sys-color-surface-container);
-  }
-}
-
-@keyframes vf-read-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
   }
 }
 
@@ -201,26 +187,19 @@
 
   #starlight__sidebar.sidebar-pane::backdrop {
     background-color: rgb(0 0 0 / 0);
-    -webkit-backdrop-filter: blur(0px);
-    backdrop-filter: blur(0px);
     transition:
       background-color var(--spring-default-effects),
-      backdrop-filter var(--spring-default-effects),
       display var(--duration-default-effects) allow-discrete,
       overlay var(--duration-default-effects) allow-discrete;
   }
 
   #starlight__sidebar.sidebar-pane:popover-open::backdrop {
-    background-color: rgb(0 0 0 / 0.55);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    background-color: rgb(0 0 0 / 0.6);
   }
 
   @starting-style {
     #starlight__sidebar.sidebar-pane:popover-open::backdrop {
       background-color: rgb(0 0 0 / 0);
-      -webkit-backdrop-filter: blur(0px);
-      backdrop-filter: blur(0px);
     }
   }
 
@@ -304,6 +283,7 @@
   background-color: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   font: var(--type-label-l-em);
+  font-variation-settings: 'ROND' 72;
   translate: 0;
 }
 
@@ -344,9 +324,32 @@
   animation: none;
 }
 
+.sl-markdown-content {
+  font-variation-settings: var(--font-rond-body);
+}
+
 .sl-markdown-content :is(h2, h3, h4, h5) {
+  color: var(--md-sys-color-on-surface);
+  letter-spacing: var(--track-headline);
+}
+
+.sl-markdown-content h2:not(:where(.not-content *)) {
+  font: var(--type-headline-m-em);
+  font-variation-settings: var(--font-rond-headline);
+}
+
+.sl-markdown-content h3:not(:where(.not-content *)) {
+  font: var(--type-headline-s-em);
+  font-variation-settings: var(--font-rond-title);
+}
+
+.sl-markdown-content h4:not(:where(.not-content *)) {
+  font: var(--type-title-l-em);
+  font-variation-settings: var(--font-rond-title);
+}
+
+.sl-markdown-content strong:not(:where(.not-content *)) {
   font-weight: 660;
-  letter-spacing: -0.012em;
   color: var(--md-sys-color-on-surface);
 }
 
@@ -373,6 +376,7 @@
   max-inline-size: 100%;
   border-radius: var(--shape-xl);
   background-color: var(--md-sys-color-surface-container-low);
+  font-variant-numeric: tabular-nums;
 }
 
 .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
@@ -436,6 +440,8 @@
   color: var(--md-sys-color-on-primary-container);
   border: 0;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: var(--font-rond-headline);
   transition:
     background-color var(--spring-default-effects),
     color var(--spring-default-effects),
@@ -648,7 +654,16 @@ mobile-starlight-toc .dropdown a[aria-current='true'] {
 
 .sl-link-card .title {
   font: var(--type-title-l-em);
+  letter-spacing: var(--track-title-l);
+  font-variation-settings: var(--font-rond-title);
   color: var(--md-sys-color-on-surface);
+  transition: font-stretch var(--spring-default-spatial);
+}
+
+@media (hover: hover) {
+  .sl-link-card:hover .title {
+    font-stretch: 104%;
+  }
 }
 
 .sl-link-card .description {

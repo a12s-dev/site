@@ -27,6 +27,29 @@ const live = new Map<HTMLElement, Live>();
 let library: Promise<{ morphs: Morph[]; toPath: (morph: Morph, progress: number) => string }> | undefined;
 let frame = 0;
 let observer: IntersectionObserver | undefined;
+let visBound = false;
+
+function scheduleTick(morphs: Morph[], toPath: (morph: Morph, progress: number) => string) {
+  if (frame || document.visibilityState === 'hidden' || live.size === 0) return;
+
+  const tick = (now: number) => {
+    if (document.visibilityState === 'hidden' || live.size === 0) {
+      frame = 0;
+      return;
+    }
+    for (const { svg, path, start } of live.values()) {
+      const elapsed = now - start;
+      const step = Math.floor(elapsed / morphEvery);
+      const progress = springAt(morphSpring, (elapsed - step * morphEvery) / 1000);
+      path.setAttribute('d', toPath(morphs[step % morphs.length]!, progress));
+      const turn = (step + progress) * 90 + (elapsed / spinPeriod) * 360;
+      svg.style.rotate = `${turn % 360}deg`;
+    }
+    frame = live.size ? requestAnimationFrame(tick) : 0;
+  };
+
+  frame = requestAnimationFrame(tick);
+}
 
 function loadLibrary() {
   library ??= import('material-shapes-ts').then(({ MaterialShapes, Morph, morphToPath }) => ({
@@ -46,20 +69,7 @@ async function play(el: HTMLElement) {
 
   el.dataset.live = '';
   live.set(el, { svg, path, start: performance.now() });
-
-  const tick = (now: number) => {
-    for (const { svg, path, start } of live.values()) {
-      const elapsed = now - start;
-      const step = Math.floor(elapsed / morphEvery);
-      const progress = springAt(morphSpring, (elapsed - step * morphEvery) / 1000);
-      path.setAttribute('d', toPath(morphs[step % morphs.length]!, progress));
-      const turn = (step + progress) * 90 + (elapsed / spinPeriod) * 360;
-      svg.style.rotate = `${turn % 360}deg`;
-    }
-    frame = live.size ? requestAnimationFrame(tick) : 0;
-  };
-
-  if (!frame) frame = requestAnimationFrame(tick);
+  scheduleTick(morphs, toPath);
 }
 
 function pause(el: HTMLElement) {
@@ -68,6 +78,18 @@ function pause(el: HTMLElement) {
 
 export function startIndicators() {
   if (document.documentElement.dataset.motion === 'lite') return;
+
+  if (!visBound) {
+    visBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && live.size > 0 && library) {
+        library.then(({ morphs, toPath }) => scheduleTick(morphs, toPath));
+      } else if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    });
+  }
 
   observer ??= new IntersectionObserver((entries) => {
     for (const entry of entries) {

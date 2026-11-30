@@ -13,18 +13,27 @@ interface Props {
 }
 
 const { device, buildCount } = Astro.props;
-const { brand, name, codename, model, soc } = device.data;
+const { brand, name, codename, model, soc, categories, extras } = device.data;
+const categoryFiles =
+  categories.roms.files.length + categories.recoveries.files.length + categories.kernels.files.length;
+const totalFiles = categoryFiles + extras.length;
+const badgeLabel =
+  typeof buildCount === 'number' && buildCount > 0
+    ? `${plural(buildCount, 'build')} · ${plural(totalFiles, 'file')}`
+    : totalFiles > 0
+      ? `${plural(totalFiles, 'file')} · Guides`
+      : 'Guides';
 ---
 
 <a class="device-card state" href={url(`/projects/android/${device.id}/`)}>
   <div class="stage" style={`view-transition-name: ${vtName('device', device.id)}`}>
-    <DeviceArt />
+    <DeviceArt device={device.id} />
   </div>
   <div class="meta">
     <p class="kicker">{brand} · {soc}</p>
     <h2>{name}</h2>
     <p class="sub">{codename} · {model}</p>
-    {typeof buildCount === 'number' && <span class="count">{plural(buildCount, 'build')}</span>}
+    <span class="count">{badgeLabel}</span>
   </div>
   <span class="go" aria-hidden="true">
     <Icon name="arrow_forward" />
@@ -81,12 +90,21 @@ const { brand, name, codename, model, soc } = device.data;
   h2 {
     font: var(--type-headline-s-em);
     letter-spacing: var(--track-headline);
+    font-variation-settings: var(--font-rond-headline);
     color: var(--md-sys-color-on-surface);
+    transition: font-stretch var(--spring-default-spatial);
+  }
+
+  @media (hover: hover) {
+    .device-card:hover h2 {
+      font-stretch: 104%;
+    }
   }
 
   .sub {
     font: var(--type-body-m);
     letter-spacing: var(--track-body-m);
+    font-variant-numeric: tabular-nums;
     color: var(--md-sys-color-on-surface-variant);
   }
 
@@ -98,6 +116,7 @@ const { brand, name, codename, model, soc } = device.data;
     color: var(--md-sys-color-on-surface);
     font: var(--type-label-m-em);
     letter-spacing: var(--track-label-m);
+    font-variant-numeric: tabular-nums;
   }
 
   .go {

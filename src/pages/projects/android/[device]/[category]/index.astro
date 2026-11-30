@@ -15,7 +15,10 @@ export async function getStaticPaths() {
   const devices = await getDevices();
   return devices.flatMap((device) =>
     categoryIds
-      .filter((category) => device.data.categories[category].repo)
+      .filter((category) => {
+        const src = device.data.categories[category];
+        return Boolean(src.repo) || src.files.length > 0;
+      })
       .map((category) => ({ params: { device: device.id, category }, props: { device, category } })),
   );
 }
@@ -28,16 +31,28 @@ interface Props {
 const { device, category } = Astro.props;
 const info = categories[category];
 const { name, codename, brand } = device.data;
-const builds = await getBuilds(device.id, category);
+const source = device.data.categories[category];
+const builds = source.repo ? await getBuilds(device.id, category) : [];
+const curatedFiles = source.files;
+const totalCount = builds.length + curatedFiles.length;
 const latest = latestOfficial(builds);
 const tests = builds.filter((build) => build.data.prerelease).length;
-const guide = guideFor(device.id, category);
-const repo = device.data.categories[category].repo;
+const guide = guideFor(device.id, category) ?? device.data.guide;
+const repo = source.repo;
+
+const iconFor = (kind: string) =>
+  kind === 'zip' || kind === 'tar'
+    ? 'folder_zip'
+    : kind === 'img' || kind === 'apk'
+      ? 'deployed_code'
+      : 'open_in_new';
+
+const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(href));
 ---
 
 <Base
   title={`${info.title} for ${name}`}
-  description={`${info.title} for the ${brand} ${name} (${codename}). ${info.blurb}`}
+  description={`${info.title} for the ${brand} ${name} (${codename}). ${source.summary}`}
   trail={[
     { label: 'Android', href: '/projects/android/', transitionName: 'section-android' },
     {
@@ -63,7 +78,7 @@ const repo = device.data.categories[category].repo;
       </span>
       <div class="panel-text">
         <h1>{info.title}</h1>
-        <p>{device.data.categories[category].summary} · {plural(builds.length, 'build')}</p>
+        <p>{source.summary} · {plural(totalCount, builds.length > 0 ? 'build' : 'file')}</p>
       </div>
       {
         guide && (
@@ -76,46 +91,89 @@ const repo = device.data.categories[category].repo;
     </header>
   </section>
 
-  <section class="page builds" aria-label="Builds" data-filter-scope>
-    {
-      tests > 0 && tests < builds.length && (
-        <FilterSegments
-          name="channel"
-          label="Show builds"
-          options={[
-            { value: 'all', label: `All (${builds.length})` },
-            { value: 'official', label: 'Official' },
-            { value: 'test', label: 'Test' },
-          ]}
-        />
-      )
-    }
+  {
+    builds.length > 0 && (
+      <section class="page builds" aria-label="GitHub Release Builds" data-filter-scope>
+        {tests > 0 && tests < builds.length && (
+          <FilterSegments
+            name="channel"
+            label="Show builds"
+            options={[
+              { value: 'all', label: `All (${builds.length})` },
+              { value: 'official', label: 'Official' },
+              { value: 'test', label: 'Test' },
+            ]}
+          />
+        )}
 
-    {
-      builds.length > 0 ? (
         <ul class="list-group">
           {builds.map((build) => (
             <BuildRow build={build} latest={build === latest} />
           ))}
         </ul>
-      ) : (
-        <p class="empty">Nothing here yet — check back soon.</p>
-      )
-    }
 
-    <p class="legend">
-      <strong>Official</strong> = daily-driver safe. <strong>Test</strong> = fresh changes, might have bugs — flash if
-      you don't mind messing around.
-    </p>
-    {
-      repo && (
-        <a class="btn btn-text source" href={`https://github.com/${repo}/releases`}>
-          <Icon name="open_in_new" />
-          All releases on GitHub
-        </a>
-      )
-    }
-  </section>
+        <p class="legend">
+          <strong>Official</strong> = daily-driver safe. <strong>Test</strong> = fresh changes, might have bugs — flash
+          if you don't mind messing around.
+        </p>
+        {repo && (
+          <a class="btn btn-text source" href={`https://github.com/${repo}/releases`}>
+            <Icon name="open_in_new" />
+            All releases on GitHub
+          </a>
+        )}
+      </section>
+    )
+  }
+
+  {
+    curatedFiles.length > 0 && (
+      <section class="page curated" aria-labelledby="curated-heading">
+        {builds.length > 0 && (
+          <div class="curated-head">
+            <h2 id="curated-heading">Curated downloads</h2>
+            <p>Additional {info.title.toLowerCase()} from our guides, with flashing notes.</p>
+          </div>
+        )}
+
+        <ul class="list-group">
+          {curatedFiles.map((file, i) => {
+            const external = /^https?:\/\//.test(file.href);
+            return (
+              <li class="rise" style={`--i: ${i}`}>
+                <a class="list-row curated-row morph-host" href={resolveHref(file.href)} rel={external ? 'noopener' : undefined}>
+                  <span class="shape-icon" style={`${morphStyle(info.shape, 'Sunny')}; --i: ${i}`} aria-hidden="true">
+                    <Icon name={iconFor(file.kind)} fill />
+                  </span>
+                  <span class="file-copy">
+                    <span class="file-head">
+                      <span class="file-name">{file.name}</span>
+                      {file.tag && <span class="badge badge-official">{file.tag}</span>}
+                      {file.size && <span class="badge">{file.size}</span>}
+                    </span>
+                    <span class="file-summary">{file.summary}</span>
+                    <span class="file-note">
+                      <Icon name="info" />
+                      <span>{file.note}</span>
+                    </span>
+                  </span>
+                  <Icon name={file.kind === 'link' ? 'arrow_outward' : 'download'} class="list-row-arrow" />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    totalCount === 0 && (
+      <section class="page">
+        <p class="empty">Nothing here yet — check back soon.</p>
+      </section>
+    )
+  }
 </Base>
 
 <style>
@@ -199,9 +257,87 @@ const repo = device.data.categories[category].repo;
     --btn-fg: var(--on-accent);
   }
 
-  .builds {
+  .builds,
+  .curated {
     display: grid;
     gap: 16px;
+  }
+
+  .builds + .curated {
+    margin-block-start: 2.25rem;
+  }
+
+  .curated-head {
+    display: grid;
+    gap: 4px;
+  }
+
+  .curated-head h2 {
+    font: var(--type-headline-s-em);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .curated-head p {
+    font: var(--type-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .curated-row {
+    align-items: start;
+  }
+
+  .curated-row .shape-icon {
+    --shape-icon-size: 52px;
+    --shape-bg: var(--md-sys-color-secondary-container);
+    --shape-fg: var(--md-sys-color-on-secondary-container);
+    margin-block-start: 2px;
+  }
+
+  .curated-row:hover .shape-icon {
+    --shape-bg: var(--md-sys-color-primary);
+    --shape-fg: var(--md-sys-color-on-primary);
+  }
+
+  .file-copy {
+    display: grid;
+    gap: 6px;
+    min-inline-size: 0;
+  }
+
+  .file-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .file-name {
+    font: var(--type-title-l-em);
+    color: var(--md-sys-color-on-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .file-summary {
+    font: var(--type-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .file-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-block-start: 4px;
+    padding: 10px 12px;
+    border-radius: var(--shape-m);
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--type-body-m);
+    --icon-size: 18px;
+  }
+
+  .file-note :global(.icon) {
+    color: var(--md-sys-color-primary);
+    margin-block-start: 2px;
   }
 
   .empty {
@@ -238,6 +374,10 @@ const repo = device.data.categories[category].repo;
 
     .panel .shape-icon {
       --shape-icon-size: 60px;
+    }
+
+    .curated-row .shape-icon {
+      display: none;
     }
   }
 </style>

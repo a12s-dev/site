@@ -37,18 +37,18 @@ const { contained = false, class: className, label = 'Loading' } = Astro.props;
 
 <style>
   .loading-indicator {
-    --size: 48px;
+    --size: var(--md-comp-loading-indicator-size, 48px);
     display: inline-grid;
     place-items: center;
     inline-size: var(--size);
     block-size: var(--size);
-    border-radius: 50%;
-    color: var(--md-sys-color-primary);
+    border-radius: var(--md-sys-shape-corner-full);
+    color: var(--md-comp-loading-indicator-active-indicator-color, var(--md-sys-color-primary));
   }
 
   .contained {
-    background-color: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
+    background-color: var(--md-comp-loading-indicator-container-color, var(--md-sys-color-primary-container));
+    color: var(--md-comp-loading-indicator-contained-active-color, var(--md-sys-color-on-primary-container));
   }
 
   svg {

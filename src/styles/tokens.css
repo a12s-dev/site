@@ -3,13 +3,15 @@
  */
 
 /*
- * Design tokens following the Material 3 Expressive specification:
- *   - Color system: dark-red M3 tonal palette (surface containers + vibrant
- *     primary/secondary/tertiary containers) across the whole site, paired
- *     with the neutral avatar-grey footer (#000, #3b3b3b, #5c5c5c).
- *   - Typography: full 30-style M3 Expressive scale (15 baseline + 15
- *     emphasized styles) plus official M3 tracking tokens.
- *   - Shape: M3 corner scale (none -> full).
+ * Design tokens following the Material Web 3-tier token architecture
+ * (Reference -> System -> Component) and Material 3 Expressive spec:
+ *   - Reference (--md-ref-*): typeface families and base weights.
+ *   - System (--md-sys-*): dark-red M3 tonal color scheme, full 30-style
+ *     M3 Expressive typescale (15 baseline + 15 emphasized) with brand vs
+ *     plain font roles, M3 corner shape scale, elevation levels, and state
+ *     layer opacities.
+ *   - Component (--md-comp-*): themeable hooks for progress indicators,
+ *     loading indicators, and interactive surfaces.
  *   - Motion: M3 Expressive spring physics are computed at build time from
  *     src/lib/motion.ts and inlined by SharedHead.astro.
  */
@@ -17,7 +19,31 @@
 :root {
   color-scheme: dark;
 
-  /* Color roles (M3 dark-red scheme) */
+  /* ========================================================================
+   * 1. Reference tokens (--md-ref-*)
+   * ====================================================================== */
+
+  --md-ref-typeface-brand: 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, 'Segoe UI',
+    Roboto, sans-serif;
+  --md-ref-typeface-plain: 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, 'Segoe UI',
+    Roboto, sans-serif;
+  --md-ref-typeface-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo,
+    Consolas, monospace;
+
+  --md-ref-typeface-weight-regular: 400;
+  --md-ref-typeface-weight-medium: 500;
+  --md-ref-typeface-weight-bold: 700;
+
+  /* Shorthand family aliases mapped to Material Web reference tokens */
+  --font-brand: var(--md-ref-typeface-brand);
+  --font-sans: var(--md-ref-typeface-plain);
+  --font-mono: var(--md-ref-typeface-mono);
+
+  /* ========================================================================
+   * 2. System tokens (--md-sys-*)
+   * ====================================================================== */
+
+  /* Color roles (M3 dark-red tonal scheme) */
   --md-sys-color-background: #1a1313;
   --md-sys-color-on-background: #eae0e0;
   --md-sys-color-surface: #1a1313;
@@ -57,84 +83,176 @@
   --md-sys-color-scrim: #000000;
   --md-sys-color-shadow: #000000;
 
-  /* Font families */
-  --font-sans: 'Google Sans Flex', 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', Roboto,
-    sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas,
-    monospace;
+  /* Typescale font roles (Brand for Display/Headline/Title, Plain for Body/Label) */
+  --md-sys-typescale-display-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-headline-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-title-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-body-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-font: var(--md-ref-typeface-plain);
 
   /* M3 Baseline type scale (15 styles) */
-  --type-display-l: 400 3.5625rem / 4rem var(--font-sans);
-  --type-display-m: 400 2.8125rem / 3.25rem var(--font-sans);
-  --type-display-s: 400 2.25rem / 2.75rem var(--font-sans);
-  --type-headline-l: 400 2rem / 2.5rem var(--font-sans);
-  --type-headline-m: 400 1.75rem / 2.25rem var(--font-sans);
-  --type-headline-s: 400 1.5rem / 2rem var(--font-sans);
-  --type-title-l: 400 1.375rem / 1.75rem var(--font-sans);
-  --type-title-m: 500 1rem / 1.5rem var(--font-sans);
-  --type-title-s: 500 0.875rem / 1.25rem var(--font-sans);
-  --type-body-l: 400 1rem / 1.5rem var(--font-sans);
-  --type-body-m: 400 0.875rem / 1.25rem var(--font-sans);
-  --type-body-s: 400 0.75rem / 1rem var(--font-sans);
-  --type-label-l: 500 0.875rem / 1.25rem var(--font-sans);
-  --type-label-m: 500 0.75rem / 1rem var(--font-sans);
-  --type-label-s: 500 0.6875rem / 1rem var(--font-sans);
+  --md-sys-typescale-display-large: var(--md-ref-typeface-weight-regular) 3.5625rem / 4rem
+    var(--md-sys-typescale-display-font);
+  --md-sys-typescale-display-medium: var(--md-ref-typeface-weight-regular) 2.8125rem / 3.25rem
+    var(--md-sys-typescale-display-font);
+  --md-sys-typescale-display-small: var(--md-ref-typeface-weight-regular) 2.25rem / 2.75rem
+    var(--md-sys-typescale-display-font);
+  --md-sys-typescale-headline-large: var(--md-ref-typeface-weight-regular) 2rem / 2.5rem
+    var(--md-sys-typescale-headline-font);
+  --md-sys-typescale-headline-medium: var(--md-ref-typeface-weight-regular) 1.75rem / 2.25rem
+    var(--md-sys-typescale-headline-font);
+  --md-sys-typescale-headline-small: var(--md-ref-typeface-weight-regular) 1.5rem / 2rem
+    var(--md-sys-typescale-headline-font);
+  --md-sys-typescale-title-large: var(--md-ref-typeface-weight-regular) 1.375rem / 1.75rem
+    var(--md-sys-typescale-title-font);
+  --md-sys-typescale-title-medium: var(--md-ref-typeface-weight-medium) 1rem / 1.5rem
+    var(--md-sys-typescale-title-font);
+  --md-sys-typescale-title-small: var(--md-ref-typeface-weight-medium) 0.875rem / 1.25rem
+    var(--md-sys-typescale-title-font);
+  --md-sys-typescale-body-large: var(--md-ref-typeface-weight-regular) 1rem / 1.5rem
+    var(--md-sys-typescale-body-font);
+  --md-sys-typescale-body-medium: var(--md-ref-typeface-weight-regular) 0.875rem / 1.25rem
+    var(--md-sys-typescale-body-font);
+  --md-sys-typescale-body-small: var(--md-ref-typeface-weight-regular) 0.75rem / 1rem
+    var(--md-sys-typescale-body-font);
+  --md-sys-typescale-label-large: var(--md-ref-typeface-weight-medium) 0.875rem / 1.25rem
+    var(--md-sys-typescale-label-font);
+  --md-sys-typescale-label-medium: var(--md-ref-typeface-weight-medium) 0.75rem / 1rem
+    var(--md-sys-typescale-label-font);
+  --md-sys-typescale-label-small: var(--md-ref-typeface-weight-medium) 0.6875rem / 1rem
+    var(--md-sys-typescale-label-font);
+
+  /* Shorthand baseline aliases */
+  --type-display-l: var(--md-sys-typescale-display-large);
+  --type-display-m: var(--md-sys-typescale-display-medium);
+  --type-display-s: var(--md-sys-typescale-display-small);
+  --type-headline-l: var(--md-sys-typescale-headline-large);
+  --type-headline-m: var(--md-sys-typescale-headline-medium);
+  --type-headline-s: var(--md-sys-typescale-headline-small);
+  --type-title-l: var(--md-sys-typescale-title-large);
+  --type-title-m: var(--md-sys-typescale-title-medium);
+  --type-title-s: var(--md-sys-typescale-title-small);
+  --type-body-l: var(--md-sys-typescale-body-large);
+  --type-body-m: var(--md-sys-typescale-body-medium);
+  --type-body-s: var(--md-sys-typescale-body-small);
+  --type-label-l: var(--md-sys-typescale-label-large);
+  --type-label-m: var(--md-sys-typescale-label-medium);
+  --type-label-s: var(--md-sys-typescale-label-small);
 
   /* M3 Expressive Emphasized type scale (15 styles) */
-  --type-display-l-em: 700 3.5625rem / 4rem var(--font-sans);
-  --type-display-m-em: 700 2.8125rem / 3.25rem var(--font-sans);
-  --type-display-s-em: 700 2.25rem / 2.75rem var(--font-sans);
-  --type-headline-l-em: 680 2rem / 2.5rem var(--font-sans);
-  --type-headline-m-em: 680 1.75rem / 2.25rem var(--font-sans);
-  --type-headline-s-em: 650 1.5rem / 2rem var(--font-sans);
-  --type-title-l-em: 650 1.375rem / 1.75rem var(--font-sans);
-  --type-title-m-em: 650 1rem / 1.5rem var(--font-sans);
-  --type-title-s-em: 650 0.875rem / 1.25rem var(--font-sans);
-  --type-body-l-em: 550 1rem / 1.5rem var(--font-sans);
-  --type-body-m-em: 550 0.875rem / 1.25rem var(--font-sans);
-  --type-body-s-em: 550 0.75rem / 1rem var(--font-sans);
-  --type-label-l-em: 680 0.875rem / 1.25rem var(--font-sans);
-  --type-label-m-em: 680 0.75rem / 1rem var(--font-sans);
-  --type-label-s-em: 680 0.6875rem / 1rem var(--font-sans);
+  --type-display-l-em: var(--md-ref-typeface-weight-bold) 3.5625rem / 4rem
+    var(--md-sys-typescale-display-font);
+  --type-display-m-em: var(--md-ref-typeface-weight-bold) 2.8125rem / 3.25rem
+    var(--md-sys-typescale-display-font);
+  --type-display-s-em: var(--md-ref-typeface-weight-bold) 2.25rem / 2.75rem
+    var(--md-sys-typescale-display-font);
+  --type-headline-l-em: 680 2rem / 2.5rem var(--md-sys-typescale-headline-font);
+  --type-headline-m-em: 660 1.75rem / 2.25rem var(--md-sys-typescale-headline-font);
+  --type-headline-s-em: 650 1.5rem / 2rem var(--md-sys-typescale-headline-font);
+  --type-title-l-em: 640 1.375rem / 1.75rem var(--md-sys-typescale-title-font);
+  --type-title-m-em: 640 1rem / 1.5rem var(--md-sys-typescale-title-font);
+  --type-title-s-em: 640 0.875rem / 1.25rem var(--md-sys-typescale-title-font);
+  --type-body-l-em: 560 1rem / 1.5rem var(--md-sys-typescale-body-font);
+  --type-body-m-em: 560 0.875rem / 1.25rem var(--md-sys-typescale-body-font);
+  --type-body-s-em: 560 0.75rem / 1rem var(--md-sys-typescale-body-font);
+  --type-label-l-em: 680 0.875rem / 1.25rem var(--md-sys-typescale-label-font);
+  --type-label-m-em: 660 0.75rem / 1rem var(--md-sys-typescale-label-font);
+  --type-label-s-em: 660 0.6875rem / 1rem var(--md-sys-typescale-label-font);
+
+  /* Variable font axis presets (Google Sans Flex: wght, wdth, ROND) */
+  --font-rond-display: 'ROND' 100;
+  --font-rond-headline: 'ROND' 64;
+  --font-rond-title: 'ROND' 40;
+  --font-rond-ui: 'ROND' 24;
+  --font-rond-body: 'ROND' 0;
+  --wdth-editorial: 106%;
+  --wdth-normal: 100%;
 
   /* M3 Tracking tokens */
+  --track-editorial: -0.025em;
   --track-display-l: -0.015625rem;
-  --track-display: 0rem;
-  --track-headline: 0rem;
+  --track-display: -0.01em;
+  --track-headline: -0.01em;
+  --track-title-l: -0.005em;
   --track-title-m: 0.009375rem;
   --track-title-s: 0.00625rem;
-  --track-body-l: 0.03125rem;
+  --track-body-l: 0.025rem;
   --track-body-m: 0.015625rem;
   --track-body-s: 0.025rem;
   --track-label-l: 0.00625rem;
   --track-label-m: 0.03125rem;
   --track-label-s: 0.03125rem;
 
-  /* Shape, the M3 corner scale */
-  --shape-none: 0;
-  --shape-xs: 4px;
-  --shape-s: 8px;
-  --shape-m: 12px;
-  --shape-l: 16px;
-  --shape-l-plus: 20px;
-  --shape-xl: 28px;
-  --shape-xl-plus: 32px;
-  --shape-xxl: 48px;
-  --shape-full: 9999px;
+  /* Reading measure */
+  --measure-prose: 66ch;
+  --measure-lede: 54ch;
 
-  /* Elevation, dark theme uses shadow only (surface tint is gone in M3E) */
-  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
-  --elevation-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
-  --elevation-3: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.3);
-  --elevation-4: 0 6px 10px 4px rgb(0 0 0 / 0.15), 0 2px 3px rgb(0 0 0 / 0.3);
+  /* Shape — Material Web corner scale (--md-sys-shape-corner-*) */
+  --md-sys-shape-corner-none: 0px;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-large-increased: 20px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-extra-large-increased: 32px;
+  --md-sys-shape-corner-extra-extra-large: 48px;
+  --md-sys-shape-corner-full: 9999px;
 
-  /* State layer opacities (M3 interaction/states spec) */
-  --state-hover: 0.08;
-  --state-focus: 0.1;
-  --state-pressed: 0.1;
-  --state-dragged: 0.16;
-  --state-disabled-content: 0.38;
-  --state-disabled-container: 0.12;
+  /* Shorthand shape aliases */
+  --shape-none: var(--md-sys-shape-corner-none);
+  --shape-xs: var(--md-sys-shape-corner-extra-small);
+  --shape-s: var(--md-sys-shape-corner-small);
+  --shape-m: var(--md-sys-shape-corner-medium);
+  --shape-l: var(--md-sys-shape-corner-large);
+  --shape-l-plus: var(--md-sys-shape-corner-large-increased);
+  --shape-xl: var(--md-sys-shape-corner-extra-large);
+  --shape-xl-plus: var(--md-sys-shape-corner-extra-large-increased);
+  --shape-xxl: var(--md-sys-shape-corner-extra-extra-large);
+  --shape-full: var(--md-sys-shape-corner-full);
+
+  /* Elevation — dark theme uses shadow only (surface tint removed in M3E) */
+  --md-sys-elevation-level1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+  --md-sys-elevation-level2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+  --md-sys-elevation-level3: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.3);
+  --md-sys-elevation-level4: 0 6px 10px 4px rgb(0 0 0 / 0.15), 0 2px 3px rgb(0 0 0 / 0.3);
+
+  --elevation-1: var(--md-sys-elevation-level1);
+  --elevation-2: var(--md-sys-elevation-level2);
+  --elevation-3: var(--md-sys-elevation-level3);
+  --elevation-4: var(--md-sys-elevation-level4);
+
+  /* State layer opacities (Material Web / M3 interaction states) */
+  --md-sys-state-hover-state-layer-opacity: 0.08;
+  --md-sys-state-focus-state-layer-opacity: 0.1;
+  --md-sys-state-pressed-state-layer-opacity: 0.1;
+  --md-sys-state-dragged-state-layer-opacity: 0.16;
+  --md-sys-state-disabled-content-opacity: 0.38;
+  --md-sys-state-disabled-container-opacity: 0.12;
+
+  --state-hover: var(--md-sys-state-hover-state-layer-opacity);
+  --state-focus: var(--md-sys-state-focus-state-layer-opacity);
+  --state-pressed: var(--md-sys-state-pressed-state-layer-opacity);
+  --state-dragged: var(--md-sys-state-dragged-state-layer-opacity);
+  --state-disabled-content: var(--md-sys-state-disabled-content-opacity);
+  --state-disabled-container: var(--md-sys-state-disabled-container-opacity);
+
+  /* ========================================================================
+   * 3. Component tokens (--md-comp-*)
+   * ====================================================================== */
+
+  /* M3 Expressive Progress Indicators */
+  --md-comp-progress-indicator-active-color: var(--md-sys-color-primary);
+  --md-comp-progress-indicator-track-color: var(--md-sys-color-surface-container-highest);
+  --md-comp-progress-indicator-track-height: 4px;
+  --md-comp-progress-indicator-wave-height: 10px;
+  --md-comp-progress-indicator-track-gap: 4px;
+
+  /* M3 Expressive Loading Indicator */
+  --md-comp-loading-indicator-size: 48px;
+  --md-comp-loading-indicator-active-indicator-color: var(--md-sys-color-primary);
+  --md-comp-loading-indicator-container-color: var(--md-sys-color-primary-container);
+  --md-comp-loading-indicator-contained-active-color: var(--md-sys-color-on-primary-container);
 
   /* Layout */
   --page-max: 75rem;

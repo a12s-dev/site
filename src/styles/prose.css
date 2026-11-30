@@ -9,6 +9,9 @@
 
 .prose {
   font: var(--type-body-l);
+  line-height: 1.68;
+  letter-spacing: var(--track-body-l);
+  max-inline-size: var(--measure-prose);
   color: var(--md-sys-color-on-surface-variant);
   overflow-wrap: break-word;
 }
@@ -24,14 +27,19 @@
 
 .prose h2 {
   font: var(--type-headline-s-em);
+  letter-spacing: var(--track-headline);
+  font-variation-settings: var(--font-rond-headline);
 }
 
 .prose h3 {
   font: var(--type-title-l-em);
+  letter-spacing: var(--track-title-l);
+  font-variation-settings: var(--font-rond-title);
 }
 
 .prose h4 {
   font: var(--type-title-m-em);
+  letter-spacing: var(--track-title-m);
 }
 
 .prose strong {
@@ -102,6 +110,7 @@
   border-radius: var(--shape-l);
   background-color: var(--md-sys-color-surface-container-low);
   font: var(--type-body-m);
+  font-variant-numeric: tabular-nums;
 }
 
 .prose :is(th, td) {

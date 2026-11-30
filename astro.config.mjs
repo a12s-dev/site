@@ -17,7 +17,7 @@ export default defineConfig({
   // between inline elements that sit on separate lines.
   compressHTML: true,
   prefetch: {
-    prefetchAll: false,
+    prefetchAll: true,
     defaultStrategy: 'hover',
   },
   integrations: [
@@ -71,7 +71,16 @@ export default defineConfig({
             { label: 'Unlock the bootloader', link: '/docs/a12s/unlock-bootloader/' },
             { label: 'Install LineageOS', link: '/docs/a12s/install-lineageos/' },
             { label: 'Flash the SukiSU kernel', link: '/docs/a12s/flash-kernel/' },
+            { label: 'Root & GSI (Magisk + TWRP)', link: '/docs/a12s/root-and-gsi/' },
             { label: 'Updating', link: '/docs/a12s/updating/' },
+          ],
+        },
+        {
+          label: 'Lenovo K8 Plus (marino)',
+          items: [
+            { label: 'Root & TWRP', link: '/docs/marino/root-and-twrp/' },
+            { label: 'Install a GSI ROM', link: '/docs/marino/install-gsi/' },
+            { label: 'Troubleshooting & FAQ', link: '/docs/marino/troubleshooting/' },
           ],
         },
         {
@@ -86,3 +95,4 @@ export default defineConfig({
     }),
   ],
 });
+

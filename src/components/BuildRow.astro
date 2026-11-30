@@ -113,6 +113,8 @@ const leadShape = prerelease ? morphStyle('Clover4Leaf', 'Gem') : morphStyle('Co
 
   .title {
     font: var(--type-title-l-em);
+    letter-spacing: var(--track-title-l);
+    font-variation-settings: var(--font-rond-title);
     color: var(--md-sys-color-on-surface);
   }
 
@@ -133,6 +135,7 @@ const leadShape = prerelease ? morphStyle('Clover4Leaf', 'Gem') : morphStyle('Co
     gap: 6px 12px;
     margin-block-start: 6px;
     font: var(--type-label-m);
+    font-variant-numeric: tabular-nums;
     color: var(--md-sys-color-on-surface-variant);
   }
 
