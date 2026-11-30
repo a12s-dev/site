@@ -5,8 +5,10 @@ import Base from '../../../../../layouts/Base.astro';
 import BuildRow from '../../../../../components/BuildRow.astro';
 import FilterSegments from '../../../../../components/FilterSegments.astro';
 import Icon from '../../../../../components/Icon.astro';
+import ReleaseLogo from '../../../../../components/ReleaseLogo.astro';
+import { detectReleaseBrand } from '../../../../../lib/brands';
 import { categories, categoryIds, type CategoryId } from '../../../../../lib/categories';
-import { getBuilds, getDevices, guideFor, latestOfficial, type Device } from '../../../../../lib/data';
+import { curatedCategoryPath, curatedSlug, getBuilds, getDevices, guideFor, latestOfficial, type Device } from '../../../../../lib/data';
 import { plural } from '../../../../../lib/format';
 import { morphStyle } from '../../../../../lib/shapes';
 import { url, vtName } from '../../../../../lib/url';
@@ -46,8 +48,6 @@ const iconFor = (kind: string) =>
     : kind === 'img' || kind === 'apk'
       ? 'deployed_code'
       : 'open_in_new';
-
-const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(href));
 ---
 
 <Base
@@ -138,10 +138,15 @@ const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(hr
 
         <ul class="list-group">
           {curatedFiles.map((file, i) => {
-            const external = /^https?:\/\//.test(file.href);
+            const slug = curatedSlug(file.name);
+            const brand = detectReleaseBrand(`${file.name} ${file.summary} ${file.tag ?? ''}`, category);
             return (
               <li class="rise" style={`--i: ${i}`}>
-                <a class="list-row curated-row morph-host" href={resolveHref(file.href)} rel={external ? 'noopener' : undefined}>
+                <a
+                  class="list-row curated-row morph-host"
+                  href={url(curatedCategoryPath(device.id, category, file.name))}
+                  style={`view-transition-name: ${vtName('build', device.id, category, slug)}`}
+                >
                   <span class="shape-icon" style={`${morphStyle(info.shape, 'Sunny')}; --i: ${i}`} aria-hidden="true">
                     <Icon name={iconFor(file.kind)} fill />
                   </span>
@@ -152,12 +157,11 @@ const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(hr
                       {file.size && <span class="badge">{file.size}</span>}
                     </span>
                     <span class="file-summary">{file.summary}</span>
-                    <span class="file-note">
-                      <Icon name="info" />
-                      <span>{file.note}</span>
-                    </span>
                   </span>
-                  <Icon name={file.kind === 'link' ? 'arrow_outward' : 'download'} class="list-row-arrow" />
+                  <span class="curated-trail" aria-hidden="true">
+                    <ReleaseLogo brand={brand} size="card" />
+                    <Icon name="arrow_forward" class="list-row-arrow" />
+                  </span>
                 </a>
               </li>
             );
@@ -338,6 +342,17 @@ const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(hr
   .file-note :global(.icon) {
     color: var(--md-sys-color-primary);
     margin-block-start: 2px;
+  }
+
+  .curated-trail {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .curated-row:hover :global(.release-logo) {
+    scale: 1.06;
   }
 
   .empty {

@@ -27,6 +27,26 @@ const category = z.object({
   files: z.array(curatedFile).default([]),
 });
 
+const specItem = z.object({
+  label: z.string(),
+  value: z.string(),
+});
+
+const specSection = z.object({
+  title: z.string(),
+  icon: z.string(),
+  items: z.array(specItem),
+});
+
+const deviceSpecs = z.object({
+  fullName: z.string(),
+  released: z.string(),
+  models: z.string(),
+  summary: z.string(),
+  highlights: z.array(specItem),
+  sections: z.array(specSection),
+});
+
 const devices = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/data/devices' }),
   schema: z.object({
@@ -39,6 +59,7 @@ const devices = defineCollection({
     tagline: z.string(),
     guide: z.string(),
     source: z.url(),
+    specs: deviceSpecs.optional(),
     categories: z.object({
       roms: category,
       recoveries: category,

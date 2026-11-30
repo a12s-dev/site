@@ -3,6 +3,8 @@
 // Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import BuildBadges from './BuildBadges.astro';
 import Icon from './Icon.astro';
+import ReleaseLogo from './ReleaseLogo.astro';
+import { detectReleaseBrand } from '../lib/brands';
 import { buildPath, primaryAsset, type Build } from '../lib/data';
 import { formatBytes, formatDate } from '../lib/format';
 import { morphStyle } from '../lib/shapes';
@@ -17,6 +19,7 @@ const { build, latest } = Astro.props;
 const { title, subtitle, prerelease, publishedAt, tag, device, category } = build.data;
 const asset = primaryAsset(build);
 const leadShape = prerelease ? morphStyle('Clover4Leaf', 'Gem') : morphStyle('Cookie9Sided', 'Sunny');
+const brand = detectReleaseBrand(`${title} ${subtitle ?? ''} ${tag}`, category);
 ---
 
 <li
@@ -37,13 +40,10 @@ const leadShape = prerelease ? morphStyle('Clover4Leaf', 'Gem') : morphStyle('Co
       {asset && <span>{formatBytes(asset.size)}</span>}
     </p>
   </div>
-  {
-    asset && (
-      <a class="btn btn-icon btn-m btn-tonal download" href={asset.url} aria-label={`Download ${asset.name}`}>
-        <Icon name="download" />
-      </a>
-    )
-  }
+  <div class="trail" aria-hidden="true">
+    <ReleaseLogo brand={brand} size="card" />
+    <Icon name="arrow_forward" class="row-arrow" />
+  </div>
 </li>
 
 <style>
@@ -139,18 +139,41 @@ const leadShape = prerelease ? morphStyle('Clover4Leaf', 'Gem') : morphStyle('Co
     color: var(--md-sys-color-on-surface-variant);
   }
 
-  .download {
-    position: relative;
-    z-index: 2;
+  .trail {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .row-arrow {
+    --icon-size: 20px;
+    color: var(--md-sys-color-outline);
+    transition:
+      translate var(--spring-fast-spatial),
+      color var(--spring-fast-effects);
+  }
+
+  .build-row:hover .row-arrow {
+    color: var(--md-sys-color-primary);
+    translate: 4px 0;
+  }
+
+  .build-row:hover :global(.release-logo) {
+    scale: 1.06;
   }
 
   .build-row:has(.title:focus-visible) {
-    outline: 3px solid var(--md-sys-color-secondary);
+    outline: 3px solid var(--md-sys-color-primary-fixed);
     outline-offset: 2px;
   }
 
   @media (max-width: 30rem) {
     .build-row .shape-icon {
+      display: none;
+    }
+
+    .row-arrow {
       display: none;
     }
   }

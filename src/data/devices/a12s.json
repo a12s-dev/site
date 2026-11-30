@@ -8,6 +8,85 @@
   "tagline": "Exynos 850 model only. The MediaTek SM-A125F is not supported.",
   "guide": "/docs/a12s/before-you-flash/",
   "source": "https://github.com/a12s-dev",
+  "specs": {
+    "fullName": "Samsung Galaxy A12 Nacho",
+    "released": "August 2021",
+    "models": "SM-A127F, SM-A127F/DS, SM-A127F/DSN, SM-A127M",
+    "summary": "Exynos 850 refresh of the Galaxy A12 with a 6.5-inch Infinity-V display, 48 MP quad rear camera array, side-mounted fingerprint reader, and 5,000 mAh battery. Distinct from the earlier MediaTek Helio P35 SM-A125F.",
+    "highlights": [
+      { "label": "Display", "value": "6.5\" PLS IPS · 720 x 1600" },
+      { "label": "Chipset", "value": "Exynos 850 (8 nm)" },
+      { "label": "Cameras", "value": "48 + 5 + 2 + 2 MP · 8 MP front" },
+      { "label": "Battery", "value": "5,000 mAh · 15W USB-C" }
+    ],
+    "sections": [
+      {
+        "title": "Platform & Modding",
+        "icon": "memory",
+        "items": [
+          { "label": "Chipset", "value": "Samsung Exynos 850 (8 nm)" },
+          { "label": "CPU", "value": "Octa-core (8x 2.0 GHz Cortex-A55)" },
+          { "label": "GPU", "value": "ARM Mali-G52 MP1" },
+          { "label": "Stock OS", "value": "Android 11 (One UI 3.1 Core), upgradable to Android 13 (One UI 5.1)" },
+          { "label": "Kernel", "value": "Linux 4.19 (custom SukiSU Ultra and KernelSU builds)" },
+          { "label": "Partitions", "value": "Project Treble, Dynamic Partitions (super), A-only" },
+          { "label": "Flashing", "value": "Unlockable bootloader via Download Mode, Odin / Heimdall" }
+        ]
+      },
+      {
+        "title": "Display",
+        "icon": "smartphone",
+        "items": [
+          { "label": "Panel", "value": "6.5-inch PLS IPS capacitive touchscreen, Infinity-V notch" },
+          { "label": "Resolution", "value": "720 x 1600 px, 20:9 aspect ratio (~270 ppi)" },
+          { "label": "Refresh Rate", "value": "60 Hz" },
+          { "label": "Screen Area", "value": "102.0 cm2 (~82.1% screen-to-body ratio)" }
+        ]
+      },
+      {
+        "title": "Memory & Storage",
+        "icon": "deployed_code",
+        "items": [
+          { "label": "Configurations", "value": "3 GB / 32 GB, 4 GB / 64 GB, 4 GB / 128 GB, 6 GB / 128 GB" },
+          { "label": "Storage Type", "value": "eMMC 5.1" },
+          { "label": "Card Slot", "value": "Dedicated microSDXC slot" }
+        ]
+      },
+      {
+        "title": "Cameras",
+        "icon": "info",
+        "items": [
+          { "label": "Main Wide", "value": "48 MP, f/2.0, 26 mm, autofocus" },
+          { "label": "Ultrawide", "value": "5 MP, f/2.2, 123 deg field of view" },
+          { "label": "Macro & Depth", "value": "2 MP f/2.4 macro + 2 MP f/2.4 depth" },
+          { "label": "Selfie", "value": "8 MP, f/2.0 (Infinity-V notch)" },
+          { "label": "Video & Flash", "value": "1080p @ 30 fps front and rear, LED flash, HDR, panorama" }
+        ]
+      },
+      {
+        "title": "Battery & Audio",
+        "icon": "bolt",
+        "items": [
+          { "label": "Battery", "value": "5,000 mAh Li-Po (non-removable)" },
+          { "label": "Charging", "value": "15W wired fast charging" },
+          { "label": "USB", "value": "USB Type-C 2.0 with USB On-The-Go" },
+          { "label": "Audio", "value": "Bottom loudspeaker, 3.5 mm headphone jack" }
+        ]
+      },
+      {
+        "title": "Body & Connectivity",
+        "icon": "build",
+        "items": [
+          { "label": "Dimensions", "value": "164.0 x 75.8 x 8.9 mm, 205 g" },
+          { "label": "Build", "value": "Glass front, diagonal-textured polycarbonate back and frame" },
+          { "label": "Colors", "value": "Black, White, Blue, Red" },
+          { "label": "SIM & Cellular", "value": "Dual Nano-SIM (dual stand-by), GSM / HSPA / 4G LTE Cat4" },
+          { "label": "Wireless", "value": "Wi-Fi 802.11 b/g/n, Bluetooth 5.0, GPS/GLONASS/GALILEO/BDS, FM Radio, NFC (regional)" },
+          { "label": "Sensors", "value": "Side-mounted fingerprint (power key), accelerometer, virtual proximity" }
+        ]
+      }
+    ]
+  },
   "categories": {
     "roms": {
       "repo": "a12s-dev/android_device_samsung_a12s",

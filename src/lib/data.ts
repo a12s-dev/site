@@ -142,6 +142,22 @@ export function buildPath(build: Build): string {
   return `/projects/android/${build.data.device}/${build.data.category}/${build.data.tag}/`;
 }
 
+/** Deterministic URL slug for curated category files and extras. */
+export function curatedSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export function curatedCategoryPath(device: string, category: CategoryId, name: string): string {
+  return `/projects/android/${device}/${category}/${curatedSlug(name)}/`;
+}
+
+export function extraFilePath(device: string, name: string): string {
+  return `/projects/android/${device}/other/${curatedSlug(name)}/`;
+}
+
 /** Which install guide covers a category. */
 export function guideFor(device: string, category: CategoryId): string | undefined {
   if (device === 'marino') {

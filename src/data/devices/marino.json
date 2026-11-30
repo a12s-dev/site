@@ -8,6 +8,84 @@
   "tagline": "MediaTek Helio P25 (XT1902-2). LineageOS 15.1 (Treble GSI activator), TWRP 3.2.x, and Magisk root.",
   "guide": "/docs/marino/root-and-twrp/",
   "source": "https://github.com/bthavanish/lenovok8plus-root-guide",
+  "specs": {
+    "fullName": "Lenovo K8 Plus",
+    "released": "September 2017",
+    "models": "XT1902-2",
+    "summary": "Compact 5.2-inch Full HD stock-Android handset with an anodized aluminum unibody, MediaTek Helio P25 SoC, dual rear cameras, dedicated Music Key, Dolby Atmos audio, and a 4,000 mAh battery.",
+    "highlights": [
+      { "label": "Display", "value": "5.2\" IPS LCD · 1080 x 1920" },
+      { "label": "Chipset", "value": "Helio P25 (16 nm)" },
+      { "label": "Cameras", "value": "13 + 5 MP Dual · 8 MP + LED" },
+      { "label": "Battery", "value": "4,000 mAh · 10W microUSB" }
+    ],
+    "sections": [
+      {
+        "title": "Platform & Modding",
+        "icon": "memory",
+        "items": [
+          { "label": "Chipset", "value": "MediaTek MT6757 Helio P25 (16 nm)" },
+          { "label": "CPU", "value": "Octa-core (4x 2.5 GHz + 4x 1.4 GHz Cortex-A53)" },
+          { "label": "GPU", "value": "ARM Mali-T880 MP2" },
+          { "label": "Stock OS", "value": "Android 7.1.1 Nougat, upgradable to Android 8.0 Oreo (stock UI)" },
+          { "label": "Kernel", "value": "Linux 4.4 (MediaTek platform)" },
+          { "label": "Partitions", "value": "Non-Treble stock; Treble GSI unlocked via LineageOS 15.1 activator" },
+          { "label": "Flashing", "value": "Standard fastboot oem unlock, TWRP 3.2.x recovery, LMSA unbrick" }
+        ]
+      },
+      {
+        "title": "Display",
+        "icon": "smartphone",
+        "items": [
+          { "label": "Panel", "value": "5.2-inch IPS LCD capacitive touchscreen" },
+          { "label": "Resolution", "value": "1080 x 1920 px, 16:9 aspect ratio (~424 ppi)" },
+          { "label": "Protection", "value": "Corning Gorilla Glass 3" },
+          { "label": "Screen Area", "value": "74.5 cm2 (~68.4% screen-to-body ratio)" }
+        ]
+      },
+      {
+        "title": "Memory & Storage",
+        "icon": "deployed_code",
+        "items": [
+          { "label": "Configurations", "value": "3 GB RAM / 32 GB storage or 4 GB RAM / 32 GB storage" },
+          { "label": "Card Slot", "value": "Dedicated microSDXC slot (separate from both SIM slots)" }
+        ]
+      },
+      {
+        "title": "Cameras",
+        "icon": "info",
+        "items": [
+          { "label": "Main Sensor", "value": "13 MP, f/2.0, phase-detection autofocus (PDAF)" },
+          { "label": "Depth Sensor", "value": "5 MP auxiliary depth sensor for bokeh mode" },
+          { "label": "Rear Flash", "value": "Dual-LED dual-tone (CCT) flash, HDR, panorama" },
+          { "label": "Selfie", "value": "8 MP front camera with dedicated front LED selfie flash" },
+          { "label": "Video", "value": "1080p @ 30 fps" }
+        ]
+      },
+      {
+        "title": "Battery & Audio",
+        "icon": "bolt",
+        "items": [
+          { "label": "Battery", "value": "4,000 mAh Li-Po (non-removable)" },
+          { "label": "Charging", "value": "10W rapid charging via microUSB 2.0 (USB OTG supported)" },
+          { "label": "Audio", "value": "Dolby Atmos loudspeaker, 3.5 mm jack, dual noise-cancelling mics" },
+          { "label": "Media Extras", "value": "Dedicated physical Music Key shortcut, TheaterMax VR mode" }
+        ]
+      },
+      {
+        "title": "Body & Connectivity",
+        "icon": "build",
+        "items": [
+          { "label": "Dimensions", "value": "147.9 x 73.7 x 9.0 mm, 165 g" },
+          { "label": "Build", "value": "Gorilla Glass 3 front, anodized aluminum unibody back and frame" },
+          { "label": "Colors", "value": "Venom Black, Fine Gold" },
+          { "label": "SIM & Cellular", "value": "Dual Nano-SIM (dual stand-by), GSM / HSPA / 4G LTE Cat4" },
+          { "label": "Wireless", "value": "Wi-Fi 802.11 b/g/n, Wi-Fi Direct, Bluetooth 4.2, A-GPS, FM Radio (no NFC)" },
+          { "label": "Sensors", "value": "Rear fingerprint sensor, accelerometer, gyroscope, proximity, compass" }
+        ]
+      }
+    ]
+  },
   "categories": {
     "roms": {
       "summary": "LineageOS 15.1 (Android 8.1 · Treble GSI Activator)",

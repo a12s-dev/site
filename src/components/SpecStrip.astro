@@ -3,58 +3,405 @@
 // Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Icon from './Icon.astro';
 import type { Device } from '../lib/data';
+import { morphStyle, type ShapeName } from '../lib/shapes';
 import { url } from '../lib/url';
 
 interface Props {
   device: Device;
 }
 
-const { codename, model, soc, guide } = Astro.props.device.data;
+const { device } = Astro.props;
+const { name, codename, model, soc, guide, source, specs } = device.data;
+const panelId = `device-specs-${device.id}`;
+const photoSrc = url(`/devices/${device.id}.png`);
+
+const sectionShapes: Array<[ShapeName, ShapeName]> = [
+  ['Cookie9Sided', 'Sunny'],
+  ['Gem', 'Cookie12Sided'],
+  ['Clover4Leaf', 'Sunny'],
+  ['Cookie4Sided', 'SoftBurst'],
+  ['Sunny', 'Cookie12Sided'],
+  ['Pentagon', 'Gem'],
+];
 ---
 
-<dl class="spec-strip">
-  <div>
-    <dt>Codename</dt>
-    <dd>{codename}</dd>
-  </div>
-  <div>
-    <dt>Model</dt>
-    <dd>{model}</dd>
-  </div>
-  <div>
-    <dt>SoC</dt>
-    <dd>{soc}</dd>
-  </div>
-  <div class="guides">
-    <dt>Guides</dt>
-    <dd>
-      <a href={url(guide)}>
+<section class="spec-card" data-spec-card data-open="false" aria-label={`${name} specifications`}>
+  <div class="spec-bar">
+    <button
+      type="button"
+      class="spec-toggle state morph-host"
+      data-spec-toggle
+      aria-expanded="false"
+      aria-controls={panelId}
+    >
+      <span class="shape-icon lead-icon" style={morphStyle('Cookie9Sided', 'Sunny')} aria-hidden="true">
+        <Icon name="smartphone" fill />
+      </span>
+
+      <dl class="quick-specs">
+        <div>
+          <dt>Codename</dt>
+          <dd>{codename}</dd>
+        </div>
+        <div>
+          <dt>Model</dt>
+          <dd>{model}</dd>
+        </div>
+        <div>
+          <dt>SoC</dt>
+          <dd>{soc}</dd>
+        </div>
+      </dl>
+
+      {
+        specs && (
+          <span class="expand-cue">
+            <span class="expand-label" data-spec-label>Full specs</span>
+            <span class="expand-circle" aria-hidden="true">
+              <Icon name="expand_more" />
+            </span>
+          </span>
+        )
+      }
+    </button>
+
+    <div class="bar-guides">
+      <span class="guides-label">Guides</span>
+      <a class="guides-link" href={url(guide)}>
         Install and unlock docs
         <Icon name="arrow_outward" />
       </a>
-    </dd>
+    </div>
   </div>
-</dl>
 
-<style>
-  .spec-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px clamp(2rem, 5vw, 4rem);
-    margin: 0;
-    padding: 24px 28px;
-    border-radius: var(--shape-xl);
-    background-color: var(--md-sys-color-surface-container-low);
+  {
+    specs && (
+      <div class="spec-drawer" id={panelId} data-spec-panel hidden>
+        <div class="spec-body" data-spec-body>
+          <div class="showcase">
+            <div class="phone-stage">
+              <span
+                class="stage-shape stage-shape-primary morph"
+                style={`${morphStyle('SoftBurst', 'Cookie12Sided')}; --spin: 42s`}
+                aria-hidden="true"
+              ></span>
+              <span
+                class="stage-shape stage-shape-accent morph"
+                style={`${morphStyle('Clover4Leaf', 'Sunny')}; --spin: 32s`}
+                aria-hidden="true"
+              ></span>
+
+              <img
+                class="phone-cutout"
+                data-spec-photo
+                src={photoSrc}
+                alt={`${specs.fullName} front and back product photo`}
+                loading="lazy"
+                decoding="async"
+              />
+
+              <div class="stage-meta">
+                <span class="meta-pill">Released {specs.released}</span>
+                <span class="meta-pill subtle">{specs.models}</span>
+              </div>
+            </div>
+
+            <div class="overview">
+              <div class="overview-head">
+                <span class="eyebrow">Hardware specifications</span>
+                <h2>{specs.fullName}</h2>
+                <p>{specs.summary}</p>
+              </div>
+
+              <dl class="highlights">
+                {specs.highlights.map((item) => (
+                  <div class="highlight-tile" data-spec-stagger>
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div class="overview-actions">
+                <a class="action-pill primary state" href={url(guide)}>
+                  <Icon name="menu_book" />
+                  <span>Install &amp; unlock guide</span>
+                </a>
+                <a class="action-pill state" href={source} target="_blank" rel="noopener noreferrer">
+                  <Icon name="open_in_new" />
+                  <span>Device source</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec-grid">
+            {specs.sections.map((section, idx) => {
+              const [fromShape, toShape] = sectionShapes[idx % sectionShapes.length]!;
+              return (
+                <article class="spec-group morph-host" data-spec-stagger>
+                  <header class="group-head">
+                    <span class="shape-icon group-icon" style={morphStyle(fromShape, toShape)} aria-hidden="true">
+                      <Icon name={section.icon} fill />
+                    </span>
+                    <h3>{section.title}</h3>
+                  </header>
+                  <dl class="group-list">
+                    {section.items.map((item) => (
+                      <div class="group-row">
+                        <dt>{item.label}</dt>
+                        <dd>{item.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    )
+  }
+</section>
+
+<script>
+  const specAnims = new WeakMap<HTMLElement, Animation[]>();
+
+  function isReducedMotion(): boolean {
+    return (
+      document.documentElement.dataset.motion === 'lite' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
   }
 
-  dt {
+  function cancelCardAnims(card: HTMLElement, panel: HTMLElement) {
+    const running = specAnims.get(card);
+    if (running) {
+      for (const anim of running) anim.cancel();
+      specAnims.delete(card);
+    }
+    panel.style.height = '';
+    panel.style.overflow = '';
+  }
+
+  function toggleSpecCard(card: HTMLElement) {
+    const toggle = card.querySelector<HTMLButtonElement>('[data-spec-toggle]');
+    const panel = card.querySelector<HTMLElement>('[data-spec-panel]');
+    const body = card.querySelector<HTMLElement>('[data-spec-body]');
+    const label = card.querySelector<HTMLElement>('[data-spec-label]');
+    if (!toggle || !panel || !body) return;
+
+    const opening = card.dataset.open !== 'true';
+    cancelCardAnims(card, panel);
+
+    card.dataset.open = opening ? 'true' : 'false';
+    toggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    if (label) label.textContent = opening ? 'Hide specs' : 'Full specs';
+
+    if (isReducedMotion()) {
+      panel.hidden = !opening;
+      return;
+    }
+
+    const anims: Animation[] = [];
+
+    if (opening) {
+      panel.hidden = false;
+      const targetHeight = body.offsetHeight;
+      panel.style.overflow = 'hidden';
+
+      const heightAnim = panel.animate(
+        [{ height: '0px' }, { height: `${targetHeight}px` }],
+        { duration: 440, easing: 'cubic-bezier(0.18, 0.96, 0.24, 1)' },
+      );
+      anims.push(heightAnim);
+
+      anims.push(
+        body.animate(
+          [
+            { opacity: 0, transform: 'translate3d(0, -14px, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          ],
+          { duration: 360, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' },
+        ),
+      );
+
+      const photo = card.querySelector<HTMLElement>('[data-spec-photo]');
+      if (photo) {
+        anims.push(
+          photo.animate(
+            [
+              { opacity: 0, transform: 'translate3d(0, 22px, 0) scale(0.92)' },
+              { opacity: 1, transform: 'translate3d(0, -3px, 0) scale(1.015)', offset: 0.72 },
+              { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+            ],
+            { duration: 500, delay: 40, easing: 'cubic-bezier(0.2, 0.9, 0.28, 1)', fill: 'backwards' },
+          ),
+        );
+      }
+
+      const items = card.querySelectorAll<HTMLElement>('[data-spec-stagger]');
+      items.forEach((el, i) => {
+        anims.push(
+          el.animate(
+            [
+              { opacity: 0, transform: 'translate3d(0, 14px, 0) scale(0.985)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+            ],
+            {
+              duration: 360,
+              delay: Math.min(i * 32, 260),
+              easing: 'cubic-bezier(0.18, 0.92, 0.28, 1)',
+              fill: 'backwards',
+            },
+          ),
+        );
+      });
+
+      specAnims.set(card, anims);
+      heightAnim.onfinish = () => {
+        panel.style.height = '';
+        panel.style.overflow = '';
+        specAnims.delete(card);
+      };
+    } else {
+      const startHeight = panel.offsetHeight;
+      panel.style.overflow = 'hidden';
+
+      const heightAnim = panel.animate(
+        [{ height: `${startHeight}px` }, { height: '0px' }],
+        { duration: 270, easing: 'cubic-bezier(0.32, 0, 0.2, 1)', fill: 'forwards' },
+      );
+      anims.push(heightAnim);
+
+      anims.push(
+        body.animate(
+          [
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+            { opacity: 0, transform: 'translate3d(0, -10px, 0)' },
+          ],
+          { duration: 190, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+        ),
+      );
+
+      specAnims.set(card, anims);
+      heightAnim.onfinish = () => {
+        for (const anim of anims) anim.cancel();
+        panel.hidden = true;
+        panel.style.height = '';
+        panel.style.overflow = '';
+        specAnims.delete(card);
+      };
+    }
+  }
+
+  function bindSpecCards() {
+    document.querySelectorAll<HTMLElement>('[data-spec-card]').forEach((card) => {
+      if (card.dataset.bound === '1') return;
+      card.dataset.bound = '1';
+
+      const toggle = card.querySelector<HTMLButtonElement>('[data-spec-toggle]');
+      if (!toggle) return;
+      toggle.addEventListener('click', () => toggleSpecCard(card));
+    });
+  }
+
+  bindSpecCards();
+  document.addEventListener('astro:page-load', bindSpecCards);
+</script>
+
+<style>
+  .spec-card {
+    border-radius: var(--shape-xl);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+    overflow: hidden;
+    transition:
+      background-color var(--spring-default-effects),
+      border-color var(--spring-default-effects);
+  }
+
+  .spec-card[data-open='true'] {
+    background-color: var(--md-sys-color-surface-container);
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 38%, var(--md-sys-color-outline-variant));
+  }
+
+  .spec-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 8px 18px 8px 8px;
+  }
+
+  .spec-toggle {
+    flex: 1 1 28rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px clamp(1.25rem, 3.5vw, 2.5rem);
+    margin: 0;
+    padding: 10px 16px 10px 10px;
+    border: 0;
+    border-radius: calc(var(--shape-xl) - 6px);
+    background: transparent;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--spring-default-effects),
+      scale var(--spring-fast-spatial);
+  }
+
+  .spec-toggle:hover {
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
+  }
+
+  .spec-toggle:active {
+    scale: 0.992;
+  }
+
+  .spec-toggle:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: -2px;
+  }
+
+  .lead-icon {
+    --shape-icon-size: 54px;
+    --shape-bg: var(--md-sys-color-secondary-container);
+    --shape-fg: var(--md-sys-color-on-secondary-container);
+    flex-shrink: 0;
+  }
+
+  .spec-toggle:hover .lead-icon,
+  .spec-card[data-open='true'] .lead-icon {
+    --shape-bg: var(--md-sys-color-primary);
+    --shape-fg: var(--md-sys-color-on-primary);
+  }
+
+  .spec-card[data-open='true'] .lead-icon::before {
+    clip-path: var(--morph-to);
+    rotate: var(--morph-rotate, 0deg);
+  }
+
+  .quick-specs {
+    flex: 1 1 16rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px clamp(1.5rem, 4vw, 3rem);
+    margin: 0;
+  }
+
+  .quick-specs dt,
+  .guides-label {
+    display: block;
     font: var(--type-label-l);
     letter-spacing: var(--track-label-l);
     color: var(--md-sys-color-on-surface-variant);
   }
 
-  dd {
-    margin: 4px 0 0;
+  .quick-specs dd {
+    margin: 3px 0 0;
     font: var(--type-title-l-em);
     letter-spacing: var(--track-title-l);
     font-variation-settings: var(--font-rond-title);
@@ -62,24 +409,380 @@ const { codename, model, soc, guide } = Astro.props.device.data;
     color: var(--md-sys-color-on-surface);
   }
 
-  a {
+  .expand-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px 7px 16px;
+    border-radius: var(--shape-full);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    font: var(--type-label-l-em);
+    letter-spacing: var(--track-label-l);
+    transition:
+      background-color var(--spring-default-effects),
+      color var(--spring-default-effects),
+      scale var(--spring-fast-spatial);
+  }
+
+  .spec-toggle:hover .expand-cue {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .spec-card[data-open='true'] .expand-cue {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .expand-circle {
+    display: grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: var(--shape-full);
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
+    --icon-size: 20px;
+  }
+
+  .expand-circle :global(.icon) {
+    transition: rotate var(--spring-default-spatial);
+  }
+
+  .spec-card[data-open='true'] .expand-circle :global(.icon) {
+    rotate: 180deg;
+  }
+
+  .bar-guides {
+    padding: 8px 8px 8px 20px;
+    border-inline-start: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+  }
+
+  .guides-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    margin-block-start: 4px;
     border-radius: var(--shape-xs);
-    --icon-size: 20px;
+    font: var(--type-title-m-em);
+    color: var(--md-sys-color-on-surface);
+    --icon-size: 19px;
     transition: color var(--spring-default-effects);
   }
 
-  a:hover {
+  .guides-link:hover {
     color: var(--md-sys-color-primary);
   }
 
-  a :global(.icon) {
+  .guides-link :global(.icon) {
     transition: translate var(--spring-fast-spatial);
   }
 
-  a:hover :global(.icon) {
+  .guides-link:hover :global(.icon) {
     translate: 2px -2px;
+  }
+
+  /* Expanded Body */
+  .spec-body {
+    display: grid;
+    gap: 24px;
+    padding: 24px 28px 28px;
+    border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+  }
+
+  /* Top Hardware Showcase: cutout PNG on M3 Expressive stage + overview */
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .phone-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 28px 22px 20px;
+    border-radius: var(--shape-xl);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 34%, transparent);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .stage-shape {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stage-shape-primary {
+    inline-size: 270px;
+    block-size: 270px;
+    top: 44%;
+    left: 50%;
+    translate: -50% -50%;
+    background-color: color-mix(in srgb, var(--md-sys-color-primary-container) 78%, transparent);
+    opacity: 0.65;
+  }
+
+  .stage-shape-accent {
+    inline-size: 112px;
+    block-size: 112px;
+    bottom: 24px;
+    right: -18px;
+    background-color: color-mix(in srgb, var(--md-sys-color-tertiary-container) 80%, transparent);
+    opacity: 0.5;
+  }
+
+  .phone-cutout {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: auto;
+    max-width: min(100%, 248px);
+    max-height: 315px;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 20px 28px rgba(0, 0, 0, 0.48));
+    user-select: none;
+  }
+
+  .stage-meta {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .meta-pill {
+    padding: 5px 12px;
+    border-radius: var(--shape-full);
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font: var(--type-label-m-em);
+    letter-spacing: var(--track-label-m);
+  }
+
+  .meta-pill.subtle {
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--type-label-m);
+  }
+
+  .overview {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 4px 0;
+  }
+
+  .overview-head {
+    display: grid;
+    gap: 8px;
+  }
+
+  .eyebrow {
+    font: var(--type-label-l-em);
+    letter-spacing: var(--track-label-l);
+    color: var(--md-sys-color-primary);
+  }
+
+  .overview-head h2 {
+    margin: 0;
+    font: var(--type-headline-m-em);
+    letter-spacing: var(--track-headline);
+    font-variation-settings: var(--font-rond-headline);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .overview-head p {
+    margin: 0;
+    font: var(--type-body-l);
+    color: var(--md-sys-color-on-surface-variant);
+    max-inline-size: 62ch;
+  }
+
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+
+  .highlight-tile {
+    padding: 16px 18px;
+    border-radius: var(--shape-l);
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .highlight-tile dt {
+    font: var(--type-label-m-em);
+    letter-spacing: var(--track-label-m);
+    color: var(--md-sys-color-primary);
+  }
+
+  .highlight-tile dd {
+    margin: 4px 0 0;
+    font: var(--type-title-m-em);
+    font-variation-settings: var(--font-rond-title);
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .overview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .action-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: var(--shape-full);
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font: var(--type-label-l-em);
+    letter-spacing: var(--track-label-l);
+    --icon-size: 18px;
+    transition:
+      background-color var(--spring-default-effects),
+      color var(--spring-default-effects),
+      scale var(--spring-fast-spatial);
+  }
+
+  .action-pill:hover {
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  .action-pill:active {
+    scale: 0.97;
+  }
+
+  .action-pill.primary {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .action-pill.primary:hover {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  /* Categorized Specification Bento Grid */
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 16px;
+  }
+
+  .spec-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border-radius: var(--shape-l-plus);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+    transition: background-color var(--spring-default-effects);
+  }
+
+  .spec-group:hover {
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .group-icon {
+    --shape-icon-size: 42px;
+    --shape-bg: var(--md-sys-color-primary-container);
+    --shape-fg: var(--md-sys-color-on-primary-container);
+    --icon-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .spec-group:hover .group-icon {
+    --shape-bg: var(--md-sys-color-primary);
+    --shape-fg: var(--md-sys-color-on-primary);
+  }
+
+  .group-head h3 {
+    margin: 0;
+    font: var(--type-title-m-em);
+    font-variation-settings: var(--font-rond-title);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .group-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .group-row {
+    display: grid;
+    gap: 2px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 28%, transparent);
+  }
+
+  .group-row:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .group-row dt {
+    font: var(--type-label-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .group-row dd {
+    margin: 0;
+    font: var(--type-body-m);
+    color: var(--md-sys-color-on-surface);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 860px) {
+    .showcase {
+      grid-template-columns: 1fr;
+    }
+
+    .bar-guides {
+      border-inline-start: 0;
+      border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 35%, transparent);
+      padding: 12px 20px 10px;
+      inline-size: 100%;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .spec-body {
+      padding: 18px;
+    }
+
+    .highlights {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .expand-circle :global(.icon),
+    .stage-shape {
+      animation: none;
+      transition: none;
+    }
   }
 </style>

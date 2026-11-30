@@ -1,0 +1,493 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+import Base from '../../../../../layouts/Base.astro';
+import Icon from '../../../../../components/Icon.astro';
+import ReleaseLogo from '../../../../../components/ReleaseLogo.astro';
+import { detectReleaseBrand, releaseBrandMeta } from '../../../../../lib/brands';
+import { curatedSlug, getDevices, type Device } from '../../../../../lib/data';
+import { morphStyle, type ShapeName } from '../../../../../lib/shapes';
+import { url, vtName } from '../../../../../lib/url';
+
+type ExtraFile = Device['data']['extras'][number];
+
+export async function getStaticPaths() {
+  const devices = await getDevices();
+  return devices.flatMap((device) =>
+    device.data.extras.map((file) => ({
+      params: { device: device.id, slug: curatedSlug(file.name) },
+      props: { device, file },
+    })),
+  );
+}
+
+interface Props {
+  device: Device;
+  file: ExtraFile;
+}
+
+const { device, file } = Astro.props;
+const { name, codename, brand: deviceBrand, model, soc, guide } = device.data;
+const slug = curatedSlug(file.name);
+
+const folderMeta: Record<
+  ExtraFile['folder'],
+  { label: string; slug: string; shape: ShapeName; role: 'primary' | 'secondary' | 'tertiary' }
+> = {
+  root: { label: 'Root & Magisk', slug: 'root/', shape: 'Cookie9Sided', role: 'primary' },
+  gapps: { label: 'GApps', slug: 'gapps/', shape: 'Gem', role: 'tertiary' },
+  flashables: { label: 'Flashables & Fixes', slug: 'flashables/', shape: 'Clover4Leaf', role: 'secondary' },
+  tools: { label: 'Apps & PC Tools', slug: 'tools/', shape: 'Sunny', role: 'secondary' },
+};
+
+const folder = folderMeta[file.folder];
+const external = /^https?:\/\//.test(file.href);
+const downloadHref = external ? file.href : url(file.href);
+const host = (() => {
+  if (!external) return 'Self-hosted on Varifocal';
+  try {
+    return new URL(file.href).hostname.replace(/^www\./, '');
+  } catch {
+    return 'External mirror';
+  }
+})();
+
+const releaseBrand = detectReleaseBrand(`${file.name} ${file.summary} ${file.tag ?? ''} ${file.folder}`);
+const releaseBrandLabel = releaseBrandMeta[releaseBrand].label;
+
+const fileIcon =
+  file.kind === 'zip' || file.kind === 'tar'
+    ? 'folder_zip'
+    : file.kind === 'img'
+      ? 'deployed_code'
+      : file.kind === 'apk'
+        ? 'android'
+        : 'open_in_new';
+---
+
+<Base
+  title={`${file.name} | Other files for ${name}`}
+  description={`${file.summary}. Download for ${deviceBrand} ${name} (${codename}) with flashing notes.`}
+  searchTitle={`${file.name} for ${deviceBrand} ${name}`}
+  trail={[
+    { label: 'Android', href: '/projects/android/', transitionName: 'section-android' },
+    {
+      label: name,
+      sub: codename,
+      href: `/projects/android/${device.id}/`,
+      icon: 'smartphone',
+      chip: true,
+      transitionName: vtName('device', device.id),
+    },
+    {
+      label: 'Other files & Root',
+      href: `/projects/android/${device.id}/other/`,
+      icon: 'folder',
+      transitionName: vtName('crumb-other', device.id),
+    },
+  ]}
+>
+  <article class="page release">
+    <header
+      class:list={['hero', `role-${folder.role}`, 'morph-host']}
+      style={`view-transition-name: ${vtName('extra', device.id, slug)}`}
+    >
+      <span class="decor morph" style={`${morphStyle('Cookie4Sided', folder.shape)}; --spin: 36s`} aria-hidden="true"
+      ></span>
+
+      <div class="hero-top">
+        <div class="hero-main">
+          <p class="badges">
+            <span class="badge badge-official">{folder.slug}</span>
+            {file.tag && <span class="badge">{file.tag}</span>}
+            <span class="badge">{releaseBrandLabel}</span>
+          </p>
+          <h1>{file.name}</h1>
+          <p class="sub">{file.summary}</p>
+          <p class="meta">
+            <span><Icon name="smartphone" /> {deviceBrand} {name} ({codename})</span>
+            {file.size && <span><Icon name="folder_zip" /> {file.size}</span>}
+            <span><Icon name="tag" /> {file.kind.toUpperCase()}</span>
+          </p>
+        </div>
+        <ReleaseLogo brand={releaseBrand} size="hero" class="hero-logo" />
+      </div>
+
+      <div class="download">
+        <a class="btn btn-l dl" href={downloadHref} rel={external ? 'noopener' : undefined}>
+          <Icon name={file.kind === 'link' ? 'open_in_new' : 'download'} />
+          {file.kind === 'link' ? 'Open download' : 'Download'}
+        </a>
+        <p class="file">
+          <span class="file-name">{file.name}</span>
+          <span>{[file.size, file.kind.toUpperCase(), host].filter(Boolean).join(' · ')}</span>
+        </p>
+      </div>
+    </header>
+
+    <div class="columns">
+      <aside class="side">
+        <section class="card files" aria-labelledby="files">
+          <h2 id="files">Package</h2>
+          <ul>
+            <li>
+              <span class="file-icon" aria-hidden="true">
+                <Icon name={fileIcon} />
+              </span>
+              <div class="file-text">
+                <a class="stretch" href={downloadHref} rel={external ? 'noopener' : undefined}>
+                  {file.name}
+                </a>
+                <span class="file-meta">{[file.size, file.kind.toUpperCase(), host].filter(Boolean).join(' · ')}</span>
+              </div>
+              <Icon name={file.kind === 'link' ? 'arrow_outward' : 'download'} class="file-dl" />
+            </li>
+          </ul>
+        </section>
+
+        <a class="card guide state morph-host" href={url(guide)}>
+          <span class="shape-icon" style={morphStyle('Cookie9Sided', 'Sunny')} aria-hidden="true">
+            <Icon name="menu_book" fill />
+          </span>
+          <span class="guide-text">
+            <span class="guide-title">Installation guide</span>
+            <span class="guide-sub">Step by step guide for {name}</span>
+          </span>
+          <Icon name="arrow_forward" class="guide-arrow" />
+        </a>
+
+        <section class="card compat" aria-labelledby="compat">
+          <h2 id="compat">Device compatibility</h2>
+          <p>
+            Packaged for <strong>{deviceBrand} {name}</strong> (<code>{model}</code>, codename{' '}
+            <code>{codename}</code>, {soc}) under <code>{folder.slug}</code>.
+          </p>
+        </section>
+      </aside>
+
+      <section class="notes" aria-labelledby="notes">
+        <h2 id="notes">Usage &amp; flashing notes</h2>
+        <div class="prose">
+          <p>{file.summary}</p>
+          <p>{file.note}</p>
+        </div>
+        <div class="button-group">
+          <a class="btn btn-text back-link" href={url(`/projects/android/${device.id}/other/`)}>
+            <Icon name="arrow_back" />
+            All other files for {name}
+          </a>
+        </div>
+      </section>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .release {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-block-start: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .hero {
+    view-transition-class: morph;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    padding: clamp(24px, 5vw, 48px);
+    overflow: hidden;
+    border-radius: var(--shape-xxl);
+    background-color: var(--container);
+    color: var(--on-container);
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    inline-size: 100%;
+  }
+
+  .hero-main {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+
+  .hero-logo {
+    flex-shrink: 0;
+  }
+
+  .role-primary {
+    --container: var(--md-sys-color-primary-container);
+    --on-container: var(--md-sys-color-on-primary-container);
+    --accent: var(--md-sys-color-primary);
+    --on-accent: var(--md-sys-color-on-primary);
+  }
+
+  .role-secondary {
+    --container: var(--md-sys-color-secondary-container);
+    --on-container: var(--md-sys-color-on-secondary-container);
+    --accent: var(--md-sys-color-secondary);
+    --on-accent: var(--md-sys-color-on-secondary);
+  }
+
+  .role-tertiary {
+    --container: var(--md-sys-color-tertiary-container);
+    --on-container: var(--md-sys-color-on-tertiary-container);
+    --accent: var(--md-sys-color-tertiary);
+    --on-accent: var(--md-sys-color-on-tertiary);
+  }
+
+  .decor {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: -35%;
+    inset-inline-end: -12%;
+    inline-size: min(28rem, 62%);
+    aspect-ratio: 1;
+    background-color: var(--accent);
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hero h1 {
+    font: var(--type-display-m-em);
+    font-size: clamp(1.75rem, 1.3rem + 2.2vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: var(--track-editorial);
+    font-variation-settings: var(--font-rond-display);
+    overflow-wrap: anywhere;
+  }
+
+  .sub {
+    font: var(--type-body-l);
+    opacity: 0.92;
+    max-inline-size: 54ch;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    font: var(--type-label-l);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.88;
+  }
+
+  .meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    --icon-size: 18px;
+  }
+
+  .download {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin-block-start: 10px;
+  }
+
+  .dl {
+    --btn-bg: var(--accent);
+    --btn-fg: var(--on-accent);
+  }
+
+  .file {
+    display: grid;
+    gap: 2px;
+    font: var(--type-body-m);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.92;
+  }
+
+  .file-name {
+    font: var(--type-title-s-em);
+    overflow-wrap: anywhere;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (min-width: 56rem) {
+    .columns {
+      grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    }
+  }
+
+  .side {
+    display: grid;
+    gap: 16px;
+  }
+
+  .card {
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    border-radius: var(--shape-xl);
+    background-color: var(--md-sys-color-surface-container-low);
+  }
+
+  .card h2,
+  .notes h2 {
+    font: var(--type-title-l-em);
+    letter-spacing: var(--track-title-l);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .files ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .files li {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--shape-l);
+    background-color: var(--md-sys-color-surface-container);
+    transition: background-color var(--spring-default-effects);
+  }
+
+  .files li:hover {
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .file-icon {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--shape-m);
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    --icon-size: 20px;
+  }
+
+  .file-text {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .file-text a {
+    font: var(--type-title-s-em);
+    color: var(--md-sys-color-on-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .file-meta {
+    font: var(--type-label-m);
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .file-dl {
+    color: var(--md-sys-color-primary);
+    --icon-size: 20px;
+  }
+
+  .guide {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    color: var(--md-sys-color-on-surface);
+    transition: background-color var(--spring-default-effects);
+  }
+
+  .guide:hover {
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .guide .shape-icon {
+    --shape-icon-size: 48px;
+    --shape-bg: var(--md-sys-color-primary-container);
+    --shape-fg: var(--md-sys-color-on-primary-container);
+  }
+
+  .guide-text {
+    display: grid;
+    gap: 2px;
+  }
+
+  .guide-title {
+    font: var(--type-title-m-em);
+  }
+
+  .guide-sub {
+    font: var(--type-body-s);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .guide-arrow {
+    color: var(--md-sys-color-primary);
+    transition: translate var(--spring-fast-spatial);
+  }
+
+  .guide:hover .guide-arrow {
+    translate: 4px 0;
+  }
+
+  .compat p {
+    font: var(--type-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .compat code {
+    padding: 1px 6px;
+    border-radius: var(--shape-xs);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .notes {
+    display: grid;
+    gap: 16px;
+    padding: clamp(20px, 4vw, 32px);
+    border-radius: var(--shape-xl);
+    background-color: var(--md-sys-color-surface-container-low);
+  }
+
+  .back-link {
+    justify-self: start;
+    margin-inline-start: -12px;
+  }
+
+  @media (max-width: 36rem) {
+    .hero {
+      padding: 20px;
+      border-radius: var(--shape-xl);
+    }
+
+    .hero-top {
+      flex-direction: column-reverse;
+      gap: 14px;
+    }
+  }
+</style>

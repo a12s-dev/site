@@ -4,8 +4,10 @@
 import Base from '../../../../layouts/Base.astro';
 import FilterSegments from '../../../../components/FilterSegments.astro';
 import Icon from '../../../../components/Icon.astro';
+import ReleaseLogo from '../../../../components/ReleaseLogo.astro';
 import Shape from '../../../../components/Shape.astro';
-import { getDevices, type Device } from '../../../../lib/data';
+import { detectReleaseBrand } from '../../../../lib/brands';
+import { curatedSlug, extraFilePath, getDevices, type Device } from '../../../../lib/data';
 import { plural } from '../../../../lib/format';
 import { morphStyle, type ShapeName } from '../../../../lib/shapes';
 import { url, vtName } from '../../../../lib/url';
@@ -82,8 +84,6 @@ const iconFor = (kind: string) =>
     : kind === 'img' || kind === 'apk'
       ? 'deployed_code'
       : 'open_in_new';
-
-const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(href));
 ---
 
 <Base
@@ -145,13 +145,14 @@ const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(hr
 
                 <ul class="list-group">
                   {group.items.map((item, i) => {
-                    const external = /^https?:\/\//.test(item.href);
+                    const slug = curatedSlug(item.name);
+                    const brand = detectReleaseBrand(`${item.name} ${item.summary} ${item.tag ?? ''} ${group.id}`);
                     return (
                       <li>
                         <a
                           class="list-row item-row morph-host"
-                          href={resolveHref(item.href)}
-                          rel={external ? 'noopener' : undefined}
+                          href={url(extraFilePath(device.id, item.name))}
+                          style={`view-transition-name: ${vtName('extra', device.id, slug)}`}
                         >
                           <span
                             class="shape-icon"
@@ -167,12 +168,11 @@ const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(hr
                               {item.size && <span class="badge">{item.size}</span>}
                             </span>
                             <span class="item-desc">{item.summary}</span>
-                            <span class="item-note">
-                              <Icon name="info" />
-                              <span>{item.note}</span>
-                            </span>
                           </span>
-                          <Icon name={item.kind === 'link' ? 'arrow_outward' : 'download'} class="list-row-arrow" />
+                          <span class="item-trail" aria-hidden="true">
+                            <ReleaseLogo brand={brand} size="card" />
+                            <Icon name="arrow_forward" class="list-row-arrow" />
+                          </span>
                         </a>
                       </li>
                     );
@@ -358,6 +358,17 @@ const resolveHref = (href: string) => (/^https?:\/\//.test(href) ? href : url(hr
   .item-note :global(.icon) {
     color: var(--f-accent);
     margin-block-start: 2px;
+  }
+
+  .item-trail {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .item-row:hover :global(.release-logo) {
+    scale: 1.06;
   }
 
   .empty {

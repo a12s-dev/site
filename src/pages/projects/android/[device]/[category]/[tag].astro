@@ -6,16 +6,30 @@ import Base from '../../../../../layouts/Base.astro';
 import BuildBadges from '../../../../../components/BuildBadges.astro';
 import CopyButton from '../../../../../components/CopyButton.astro';
 import Icon from '../../../../../components/Icon.astro';
-import { categories, type CategoryId } from '../../../../../lib/categories';
-import { getBuilds, getDevices, guideFor, latestOfficial, primaryAsset, type Build, type Device } from '../../../../../lib/data';
+import ReleaseLogo from '../../../../../components/ReleaseLogo.astro';
+import { detectReleaseBrand, releaseBrandMeta } from '../../../../../lib/brands';
+import { categories, categoryIds, type CategoryId } from '../../../../../lib/categories';
+import {
+  curatedSlug,
+  getBuilds,
+  getDevices,
+  guideFor,
+  latestOfficial,
+  primaryAsset,
+  type Build,
+  type Device,
+} from '../../../../../lib/data';
 import { formatBytes, formatDate } from '../../../../../lib/format';
 import { morphStyle } from '../../../../../lib/shapes';
 import { url, vtName } from '../../../../../lib/url';
 
+type CuratedFile = Device['data']['categories']['roms']['files'][number];
+
 export async function getStaticPaths() {
   const devices = await getDevices();
   const builds = await getBuilds();
-  return builds.flatMap((build) => {
+
+  const buildPaths = builds.flatMap((build) => {
     const device = devices.find((entry) => entry.id === build.data.device);
     if (!device) return [];
     const siblings = builds.filter(
@@ -24,32 +38,81 @@ export async function getStaticPaths() {
     return [
       {
         params: { device: device.id, category: build.data.category, tag: build.data.tag },
-        props: { device, build, latest: latestOfficial(siblings) === build },
+        props: {
+          device,
+          category: build.data.category as CategoryId,
+          build,
+          curated: undefined as CuratedFile | undefined,
+          latest: latestOfficial(siblings) === build,
+        },
       },
     ];
   });
+
+  const curatedPaths = devices.flatMap((device) =>
+    categoryIds.flatMap((category) =>
+      device.data.categories[category].files.map((file) => ({
+        params: { device: device.id, category, tag: curatedSlug(file.name) },
+        props: {
+          device,
+          category,
+          build: undefined as Build | undefined,
+          curated: file,
+          latest: false,
+        },
+      })),
+    ),
+  );
+
+  return [...buildPaths, ...curatedPaths];
 }
 
 interface Props {
   device: Device;
-  build: Build;
+  category: CategoryId;
+  build?: Build;
+  curated?: CuratedFile;
   latest: boolean;
 }
 
-const { device, build, latest } = Astro.props;
-const { title, subtitle, prerelease, publishedAt, tag, assets, category } = build.data;
-const info = categories[category as CategoryId];
-const { name, codename, brand } = device.data;
-const asset = primaryAsset(build);
+const { device, category, build, curated, latest } = Astro.props;
+const info = categories[category];
+const { name, codename, brand: deviceBrand, model, soc } = device.data;
 const guide = guideFor(device.id, category);
-const { Content } = build.rendered ? await render(build) : { Content: undefined };
+
+const isGithub = Boolean(build);
+const title = build ? build.data.title : curated!.name;
+const subtitle = build ? build.data.subtitle : curated!.summary;
+const tag = build ? build.data.tag : curatedSlug(curated!.name);
+const prerelease = build ? build.data.prerelease : false;
+const publishedAt = build?.data.publishedAt;
+const assets = build?.data.assets ?? [];
+const asset = build ? primaryAsset(build) : undefined;
+const { Content } = build?.rendered ? await render(build) : { Content: undefined };
+
+const curatedHref = curated ? (/^https?:\/\//.test(curated.href) ? curated.href : url(curated.href)) : '';
+const curatedIsExternal = curated ? /^https?:\/\//.test(curated.href) : false;
+const curatedHost = (() => {
+  if (!curated) return '';
+  if (!curatedIsExternal) return 'Self-hosted on Varifocal';
+  try {
+    return new URL(curated.href).hostname.replace(/^www\./, '');
+  } catch {
+    return 'External mirror';
+  }
+})();
+
+const releaseBrand = detectReleaseBrand(`${title} ${subtitle ?? ''} ${curated?.tag ?? ''} ${tag}`, category);
+const releaseBrandLabel = releaseBrandMeta[releaseBrand].label;
 
 const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.endsWith('.img') ? 'deployed_code' : 'description');
+const curatedIcon = (kind: string) =>
+  kind === 'zip' || kind === 'tar' ? 'folder_zip' : kind === 'img' ? 'deployed_code' : kind === 'apk' ? 'android' : 'open_in_new';
 ---
 
 <Base
   title={`${title} | ${info.title} for ${name}`}
-  description={`${build.data.name}. Download for the ${brand} ${name} (${codename}) with SHA-256 checksums.`}
+  description={`${title}. Download for the ${deviceBrand} ${name} (${codename})${isGithub ? ' with SHA-256 checksums' : ''}.`}
   trail={[
     { label: 'Android', href: '/projects/android/', transitionName: 'section-android' },
     {
@@ -67,7 +130,7 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
       transitionName: vtName('crumb-cat', device.id, category),
     },
   ]}
-  searchTitle={`${title}${title.toLowerCase().includes(info.singular.toLowerCase()) ? '' : ` ${info.singular}`} for ${brand} ${name}`}
+  searchTitle={`${title}${title.toLowerCase().includes(info.singular.toLowerCase()) ? '' : ` ${info.singular}`} for ${deviceBrand} ${name}`}
 >
   <article class="page release">
     <header
@@ -75,15 +138,34 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
       style={`view-transition-name: ${vtName('build', device.id, category, tag)}`}
     >
       <span class="decor morph" style={`${morphStyle('Cookie4Sided', info.shape)}; --spin: 36s`} aria-hidden="true"></span>
-      <p class="badges">
-        <BuildBadges prerelease={prerelease} latest={latest} />
-      </p>
-      <h1>{title}</h1>
-      {subtitle && <p class="sub">{subtitle}</p>}
-      <p class="meta">
-        <span><Icon name="schedule" /> {formatDate(publishedAt)}</span>
-        <span><Icon name="tag" /> {tag}</span>
-      </p>
+      <div class="hero-top">
+        <div class="hero-main">
+          <p class="badges">
+            {isGithub ? (
+              <BuildBadges prerelease={prerelease} latest={latest} />
+            ) : (
+              <>
+                {curated?.tag && <span class="badge badge-official">{curated.tag}</span>}
+                <span class="badge">{releaseBrandLabel}</span>
+              </>
+            )}
+          </p>
+          <h1>{title}</h1>
+          {subtitle && <p class="sub">{subtitle}</p>}
+          <p class="meta">
+            {publishedAt && <span><Icon name="schedule" /> {formatDate(publishedAt)}</span>}
+            {isGithub ? (
+              <span><Icon name="tag" /> {tag}</span>
+            ) : (
+              <>
+                <span><Icon name="smartphone" /> {deviceBrand} {name} ({codename})</span>
+                {curated?.size && <span><Icon name="folder_zip" /> {curated.size}</span>}
+              </>
+            )}
+          </p>
+        </div>
+        <ReleaseLogo brand={releaseBrand} size="hero" class="hero-logo" />
+      </div>
 
       {
         prerelease && (
@@ -111,6 +193,21 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
           </div>
         )
       }
+
+      {
+        curated && (
+          <div class="download">
+            <a class="btn btn-l dl" href={curatedHref} rel={curatedIsExternal ? 'noopener' : undefined}>
+              <Icon name={curated.kind === 'link' ? 'open_in_new' : 'download'} />
+              {curated.kind === 'link' ? 'Open download' : 'Download'}
+            </a>
+            <p class="file">
+              <span class="file-name">{curated.name}</span>
+              <span>{[curated.size, curated.kind.toUpperCase(), curatedHost].filter(Boolean).join(' · ')}</span>
+            </p>
+          </div>
+        )
+      }
     </header>
 
     <div class="columns">
@@ -119,29 +216,46 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
           <h2 id="files">Files</h2>
           <ul>
             {
-              assets.map((file) => (
-                <li>
-                  <span class="file-icon" aria-hidden="true">
-                    <Icon name={fileIcon(file.name)} />
-                  </span>
-                  <div class="file-text">
-                    <a class="stretch" href={file.url}>
-                      {file.name}
-                    </a>
-                    <span class="file-meta">
-                      {formatBytes(file.size)}
-                      {file.sha256 && (
-                        <>
-                          {' · '}
-                          <code title={file.sha256}>{file.sha256.slice(0, 12)}</code>
-                        </>
-                      )}
-                    </span>
-                  </div>
-                  {file.sha256 && <CopyButton text={file.sha256} label={`Copy SHA-256 of ${file.name}`} />}
-                  <Icon name="download" class="file-dl" />
-                </li>
-              ))
+              isGithub
+                ? assets.map((file) => (
+                    <li>
+                      <span class="file-icon" aria-hidden="true">
+                        <Icon name={fileIcon(file.name)} />
+                      </span>
+                      <div class="file-text">
+                        <a class="stretch" href={file.url}>
+                          {file.name}
+                        </a>
+                        <span class="file-meta">
+                          {formatBytes(file.size)}
+                          {file.sha256 && (
+                            <>
+                              {' · '}
+                              <code title={file.sha256}>{file.sha256.slice(0, 12)}</code>
+                            </>
+                          )}
+                        </span>
+                      </div>
+                      {file.sha256 && <CopyButton text={file.sha256} label={`Copy SHA-256 of ${file.name}`} />}
+                      <Icon name="download" class="file-dl" />
+                    </li>
+                  ))
+                : curated && (
+                    <li>
+                      <span class="file-icon" aria-hidden="true">
+                        <Icon name={curatedIcon(curated.kind)} />
+                      </span>
+                      <div class="file-text">
+                        <a class="stretch" href={curatedHref} rel={curatedIsExternal ? 'noopener' : undefined}>
+                          {curated.name}
+                        </a>
+                        <span class="file-meta">
+                          {[curated.size, curated.kind.toUpperCase(), curatedHost].filter(Boolean).join(' · ')}
+                        </span>
+                      </div>
+                      <Icon name={curated.kind === 'link' ? 'arrow_outward' : 'download'} class="file-dl" />
+                    </li>
+                  )
             }
           </ul>
         </section>
@@ -154,7 +268,7 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
               </span>
               <span class="guide-text">
                 <span class="guide-title">How to install</span>
-                <span class="guide-sub">Step by step, from an unlocked bootloader</span>
+                <span class="guide-sub">Step by step guide for {name}</span>
               </span>
               <Icon name="arrow_forward" class="guide-arrow" />
             </a>
@@ -162,7 +276,7 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
         }
 
         {
-          asset?.sha256 && (
+          asset?.sha256 ? (
             <section class="card verify" aria-labelledby="verify">
               <h2 id="verify">Check the download</h2>
               <p>Compare this with the SHA-256 of the file you downloaded before you flash it.</p>
@@ -175,25 +289,54 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
                 <code>certutil -hashfile {asset.name} SHA256</code>.
               </p>
             </section>
+          ) : (
+            <section class="card verify" aria-labelledby="compat">
+              <h2 id="compat">Device compatibility</h2>
+              <p>
+                Built for <strong>{deviceBrand} {name}</strong> (<code>{model}</code>, codename{' '}
+                <code>{codename}</code>, {soc}).
+              </p>
+              <p class="hint">Verify your exact model number in Settings before flashing any image or zip.</p>
+            </section>
           )
         }
       </aside>
 
       <section class="notes" aria-labelledby="notes">
-        <h2 id="notes">Release notes</h2>
+        <h2 id="notes">{isGithub ? 'Release notes' : 'Flashing notes'}</h2>
         {
-          Content ? (
-            <div class="prose">
-              <Content />
-            </div>
+          isGithub ? (
+            Content ? (
+              <div class="prose">
+                <Content />
+              </div>
+            ) : (
+              <p class="none">No notes were published with this release.</p>
+            )
           ) : (
-            <p class="none">No notes were published with this release.</p>
+            curated && (
+              <div class="prose">
+                <p>{curated.summary}</p>
+                <p>{curated.note}</p>
+              </div>
+            )
           )
         }
-        <a class="btn btn-text github" href={build.data.url}>
-          <Icon name="open_in_new" />
-          View this release on GitHub
-        </a>
+        <div class="button-group">
+          {
+            isGithub && build ? (
+              <a class="btn btn-text github" href={build.data.url}>
+                <Icon name="open_in_new" />
+                View this release on GitHub
+              </a>
+            ) : (
+              <a class="btn btn-text github" href={url(`/projects/android/${device.id}/${category}/`)}>
+                <Icon name="arrow_back" />
+                All {info.title.toLowerCase()} for {name}
+              </a>
+            )
+          }
+        </div>
       </section>
     </div>
   </article>
@@ -219,6 +362,32 @@ const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.
     border-radius: var(--shape-xxl);
     background-color: var(--container);
     color: var(--on-container);
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    inline-size: 100%;
+  }
+
+  .hero-main {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+
+  .hero-logo {
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 36rem) {
+    .hero-top {
+      flex-direction: column-reverse;
+      gap: 14px;
+    }
   }
 
   .role-primary {
