@@ -8,8 +8,8 @@ import { rehypeTableWrap } from './src/lib/rehype-table-wrap.mjs';
 
 // The Pages workflow passes these from actions/configure-pages, so a custom
 // domain later on only needs to be set in the repo settings.
-const site = process.env.SITE_URL || 'https://themiddlezone.github.io';
-const base = process.env.BASE_PATH ?? '/o/';
+const site = process.env.SITE_URL || 'https://varifocal.github.io';
+const base = process.env.BASE_PATH || '/';
 
 export default defineConfig({
   site,
@@ -33,7 +33,7 @@ export default defineConfig({
       favicon: '/favicon.svg',
       customCss: ['./src/styles/global.css', './src/styles/starlight.css'],
       editLink: {
-        baseUrl: 'https://github.com/varifocal/varifocal/edit/main/',
+        baseUrl: 'https://github.com/varifocal/varifocal.github.io/edit/main/',
       },
       components: {
         EditLink: './src/components/starlight/EditLink.astro',

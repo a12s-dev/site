@@ -15,6 +15,14 @@ const destinations = quickDestinations;
   description="The requested page could not be found."
   trail={[{ label: '404', sub: 'Not found', icon: 'warning', chip: true, transitionName: 'section-404' }]}
 >
+  <script is:inline slot="head">
+    (() => {
+      const m = location.pathname.match(/^\/(?:varifocal|o)(\/.*)?$/i);
+      if (m) {
+        location.replace((m[1] || '/') + location.search + location.hash);
+      }
+    })();
+  </script>
   <section class="page lost">
     <div class="card lost-hero morph-host rise" style="--i: 0">
       <span

@@ -57,6 +57,7 @@ const section = sectionFor(stripBase(Astro.url.pathname));
     <meta name="twitter:title" content={title ?? site.name} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <slot name="head" />
     <SharedHead />
     <style>
       .site-header {

@@ -253,7 +253,7 @@ export const hiddenProjectRepos = new Set([
   'a12s-dev/.github',
   'themiddlezone/.github',
   'varifocal/.github',
-  'varifocal/varifocal',
+  'varifocal/varifocal.github.io',
 ]);
 
 const RANDOM_SHAPES: readonly ShapeName[] = [
