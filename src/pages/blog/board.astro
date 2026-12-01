@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import BlogSwitch from '../../components/BlogSwitch.astro';
 import DisforaComments from '../../components/DisforaComments.astro';
 import Icon from '../../components/Icon.astro';
+import LoadingIndicator from '../../components/LoadingIndicator.astro';
 import { cloudinary } from '../../config/site.config';
 import { getCloudinaryBoardShots } from '../../lib/cloudinary';
 import { morphStyle } from '../../lib/shapes';
@@ -144,8 +145,14 @@ const boardConfig = {
         <button type="button" class="icon-btn lb-nav lb-prev" data-lb-prev aria-label="Previous image" title="Previous image">
           <Icon name="arrow_back" />
         </button>
-        <img class="lb-img" alt="" data-lb-img hidden />
-        <video class="lb-video" controls playsinline data-lb-video hidden></video>
+        <div class="lb-viewport">
+          <div class="lb-loader" data-lb-loader aria-live="polite" hidden>
+            <LoadingIndicator contained label="Loading full resolution media" />
+            <span class="lb-loader-label">Loading media…</span>
+          </div>
+          <img class="lb-img" alt="" data-lb-img hidden />
+          <video class="lb-video" controls playsinline data-lb-video hidden></video>
+        </div>
         <button type="button" class="icon-btn lb-nav lb-next" data-lb-next aria-label="Next image" title="Next image">
           <Icon name="arrow_forward" />
         </button>
@@ -155,6 +162,8 @@ const boardConfig = {
 </Base>
 
 <script>
+  import { warmIndicators } from '../../scripts/loading';
+
   interface Shot {
     id: string;
     mediaType?: 'image' | 'video';
@@ -298,6 +307,7 @@ const boardConfig = {
     const refreshBtn = document.querySelector<HTMLButtonElement>('[data-board-refresh]')!;
 
     const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+    const lbLoader = dialog.querySelector<HTMLElement>('[data-lb-loader]')!;
     const lbImg = dialog.querySelector<HTMLImageElement>('[data-lb-img]')!;
     const lbVideo = dialog.querySelector<HTMLVideoElement>('[data-lb-video]')!;
     const lbTitle = dialog.querySelector<HTMLElement>('[data-lb-title]')!;
@@ -317,6 +327,7 @@ const boardConfig = {
     let activeAndroid = 'all';
     let currentPage = Number.isFinite(initialPageParam) && initialPageParam > 0 ? initialPageParam : 1;
     let currentIndex = 0;
+    let lbLoadSeq = 0;
 
     function syncPageUrl(page: number) {
       try {
@@ -464,9 +475,12 @@ const boardConfig = {
         li.className = 'shot-item';
         li.style.setProperty('--i', String(Math.min(i, 9)));
 
+        const role =
+          shot.rom === 'lineageos' ? 'role-primary' : shot.rom === 'evox' ? 'role-secondary' : 'role-tertiary';
+
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'shot-btn state morph-host';
+        btn.className = `shot-btn ${role} state morph-host`;
         btn.dataset.openShot = shot.id;
         btn.setAttribute('aria-label', `View ${shot.title}`);
 
@@ -475,36 +489,39 @@ const boardConfig = {
         const img = document.createElement('img');
         img.src = shot.thumb;
         img.alt = shot.title;
-        img.loading = 'lazy';
+        img.loading = 'eager';
         img.decoding = 'async';
+        const markLoaded = () => {
+          frame.dataset.loaded = '1';
+        };
+        img.addEventListener('load', markLoaded, { once: true });
+        img.addEventListener('error', markLoaded, { once: true });
+        if (img.complete && img.naturalWidth > 0) markLoaded();
         frame.appendChild(img);
+
+        const overlay = document.createElement('div');
+        overlay.className = 'shot-overlay';
+
+        const romBadge = document.createElement('span');
+        romBadge.className = 'shot-brand';
+        romBadge.innerHTML = `${brandIconHtml(shot.rom)}<span>${shot.romLabel}</span>`;
+        overlay.appendChild(romBadge);
 
         if (shot.mediaType === 'video') {
           const playPill = document.createElement('span');
           playPill.className = 'video-badge';
           playPill.setAttribute('aria-hidden', 'true');
           playPill.innerHTML =
-            '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5.14v14l11-7-11-7Z"/></svg><span>Video</span>';
-          frame.appendChild(playPill);
+            '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M8 5.14v14l11-7-11-7Z"/></svg><span>Video</span>';
+          overlay.appendChild(playPill);
         }
+        frame.appendChild(overlay);
 
         const meta = document.createElement('div');
         meta.className = 'shot-meta';
 
-        const badges = document.createElement('div');
-        badges.className = 'shot-badges';
-
-        const romBadge = document.createElement('span');
-        romBadge.className = 'shot-brand';
-        romBadge.innerHTML = `${brandIconHtml(shot.rom)}<span>${shot.romLabel}</span>`;
-        badges.appendChild(romBadge);
-
-        if (shot.android) {
-          const verBadge = document.createElement('span');
-          verBadge.className = 'shot-ver';
-          verBadge.textContent = `Android ${shot.android}`;
-          badges.appendChild(verBadge);
-        }
+        const copy = document.createElement('div');
+        copy.className = 'shot-copy';
 
         const title = document.createElement('span');
         title.className = 'shot-title';
@@ -512,10 +529,21 @@ const boardConfig = {
 
         const sub = document.createElement('span');
         sub.className = 'shot-sub';
-        const dims = shot.width && shot.height ? `${shot.width}x${shot.height} · ` : '';
-        sub.textContent = `${dims}${shot.date}`;
+        const parts: string[] = [];
+        if (shot.android) parts.push(`Android ${shot.android}`);
+        if (shot.width && shot.height) parts.push(`${shot.width}x${shot.height}`);
+        if (shot.date) parts.push(shot.date);
+        sub.textContent = parts.join(' · ');
 
-        meta.append(badges, title, sub);
+        copy.append(title, sub);
+
+        const cue = document.createElement('span');
+        cue.className = 'shot-cue';
+        cue.setAttribute('aria-hidden', 'true');
+        cue.innerHTML =
+          '<span class="icon">arrow_outward</span>';
+
+        meta.append(copy, cue);
         btn.append(frame, meta);
         li.appendChild(btn);
         grid.appendChild(li);
@@ -568,11 +596,26 @@ const boardConfig = {
         renderGrid();
       }
       const shot = visibleShots[currentIndex]!;
+      const seq = ++lbLoadSeq;
       stopVideo();
+
+      lbLoader.hidden = false;
+      warmIndicators();
+
+      const finishLoad = () => {
+        if (seq !== lbLoadSeq) return;
+        lbLoader.hidden = true;
+        lbImg.classList.remove('is-swapping');
+        lbVideo.classList.remove('is-swapping');
+      };
 
       if (shot.mediaType === 'video') {
         lbImg.hidden = true;
         lbVideo.hidden = false;
+        lbVideo.classList.add('is-swapping');
+        lbVideo.onloadeddata = finishLoad;
+        lbVideo.oncanplay = finishLoad;
+        lbVideo.onerror = finishLoad;
         lbVideo.poster = shot.thumb;
         lbVideo.src = shot.full;
         lbVideo.play().catch(() => {});
@@ -580,9 +623,11 @@ const boardConfig = {
         lbVideo.hidden = true;
         lbImg.hidden = false;
         lbImg.classList.add('is-swapping');
-        lbImg.src = shot.full;
+        lbImg.onload = finishLoad;
+        lbImg.onerror = finishLoad;
         lbImg.alt = shot.title;
-        lbImg.onload = () => lbImg.classList.remove('is-swapping');
+        lbImg.src = shot.full;
+        if (lbImg.complete && lbImg.naturalWidth > 0) finishLoad();
       }
 
       lbTitle.textContent = shot.title;
@@ -905,16 +950,23 @@ const boardConfig = {
     }
   }
 
+  /* Material 3 Expressive concentric tonal image cards */
   .shot-grid :global(.shot-btn) {
+    --shot-accent: var(--md-sys-color-primary);
+    --shot-on-accent: var(--md-sys-color-on-primary);
+    --shot-container: var(--md-sys-color-primary-container);
+    --shot-on-container: var(--md-sys-color-on-primary-container);
+
     position: relative;
     isolation: isolate;
     display: grid;
     grid-template-rows: auto 1fr;
-    padding: 0;
+    gap: 10px;
+    padding: 10px;
     overflow: hidden;
     border-radius: var(--md-sys-shape-corner-extra-large);
     background-color: var(--md-sys-color-surface-container-low);
-    border: 1px solid var(--md-sys-color-outline-variant);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 34%, transparent);
     color: var(--md-sys-color-on-surface);
     text-align: start;
     cursor: pointer;
@@ -924,22 +976,60 @@ const boardConfig = {
       border-radius var(--spring-fast-spatial);
   }
 
+  .shot-grid :global(.shot-btn.role-secondary) {
+    --shot-accent: var(--md-sys-color-secondary);
+    --shot-on-accent: var(--md-sys-color-on-secondary);
+    --shot-container: var(--md-sys-color-secondary-container);
+    --shot-on-container: var(--md-sys-color-on-secondary-container);
+  }
+
+  .shot-grid :global(.shot-btn.role-tertiary) {
+    --shot-accent: var(--md-sys-color-tertiary);
+    --shot-on-accent: var(--md-sys-color-on-tertiary);
+    --shot-container: var(--md-sys-color-tertiary-container);
+    --shot-on-container: var(--md-sys-color-on-tertiary-container);
+  }
+
   .shot-grid :global(.shot-btn:hover) {
-    background-color: var(--md-sys-color-surface-container);
-    border-color: var(--md-sys-color-primary);
+    background-color: var(--md-sys-color-surface-container-high);
+    border-color: color-mix(in srgb, var(--shot-accent) 42%, transparent);
   }
 
   .shot-grid :global(.shot-btn:active) {
-    border-radius: var(--md-sys-shape-corner-large);
+    border-radius: var(--md-sys-shape-corner-large-increased);
   }
 
   .shot-grid :global(.shot-frame) {
     position: relative;
-    aspect-ratio: 9 / 16;
-    max-block-size: 22rem;
+    aspect-ratio: 4 / 5;
     inline-size: 100%;
     overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-large-increased);
     background-color: var(--md-sys-color-surface-container-lowest);
+  }
+
+  /* Subtle M3 shimmer skeleton until thumbnail finishes decoding */
+  .shot-grid :global(.shot-frame:not([data-loaded='1']))::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent) 50%,
+      transparent 80%
+    );
+    background-size: 220% 100%;
+    animation: shot-shimmer 1.3s linear infinite;
+  }
+
+  @keyframes shot-shimmer {
+    from {
+      background-position: 160% 0;
+    }
+    to {
+      background-position: -60% 0;
+    }
   }
 
   .shot-grid :global(.shot-frame img) {
@@ -948,59 +1038,113 @@ const boardConfig = {
     block-size: 100%;
     object-fit: cover;
     object-position: top center;
-    transition: scale var(--spring-default-spatial);
+    opacity: 0;
+    transition:
+      scale var(--spring-default-spatial),
+      opacity var(--spring-default-effects);
+  }
+
+  .shot-grid :global(.shot-frame[data-loaded='1'] img) {
+    opacity: 1;
   }
 
   .shot-grid :global(.shot-btn:hover .shot-frame img) {
-    scale: 1.045;
+    scale: 1.04;
   }
 
-  .shot-grid :global(.shot-meta) {
-    display: grid;
-    align-content: start;
-    gap: 6px;
-    padding: 12px 14px 14px;
-    min-inline-size: 0;
-  }
-
-  .shot-grid :global(.shot-badges) {
+  .shot-grid :global(.shot-overlay) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--md-sys-color-scrim) 52%, transparent),
+      transparent
+    );
+    pointer-events: none;
   }
 
   .shot-grid :global(.shot-brand) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 9px;
+    padding: 5px 11px;
     border-radius: var(--md-sys-shape-corner-full);
-    background-color: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
+    background-color: var(--shot-container);
+    color: var(--shot-on-container);
     font: var(--type-label-m-em);
+    box-shadow: var(--elevation-1);
   }
 
-  .shot-grid :global(.shot-ver) {
+  .shot-grid :global(.video-badge) {
     display: inline-flex;
     align-items: center;
-    padding: 3px 9px;
+    gap: 4px;
+    padding: 5px 10px;
     border-radius: var(--md-sys-shape-corner-full);
-    background-color: var(--md-sys-color-surface-container-highest);
-    color: var(--md-sys-color-on-surface-variant);
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
     font: var(--type-label-m-em);
+    box-shadow: var(--elevation-1);
+  }
+
+  .shot-grid :global(.shot-meta) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 6px 6px 8px;
+    min-inline-size: 0;
+  }
+
+  .shot-grid :global(.shot-copy) {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-inline-size: 0;
   }
 
   .shot-grid :global(.shot-title) {
-    font: var(--type-title-s-em);
+    font: var(--type-title-m-em);
+    letter-spacing: var(--track-title-m);
+    font-variation-settings: var(--font-rond-title);
     color: var(--md-sys-color-on-surface);
     overflow-wrap: anywhere;
   }
 
   .shot-grid :global(.shot-sub) {
-    font: var(--type-label-s);
+    font: var(--type-label-m);
     color: var(--md-sys-color-on-surface-variant);
     font-variant-numeric: tabular-nums;
+  }
+
+  .shot-grid :global(.shot-cue) {
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    --icon-size: 20px;
+    flex-shrink: 0;
+    transition:
+      background-color var(--spring-default-effects),
+      color var(--spring-default-effects),
+      border-radius var(--spring-fast-spatial),
+      translate var(--spring-fast-spatial);
+  }
+
+  .shot-grid :global(.shot-btn:hover .shot-cue) {
+    border-radius: var(--md-sys-shape-corner-medium);
+    background-color: var(--shot-container);
+    color: var(--shot-on-container);
+    translate: 2px -2px;
   }
 
   /* Material 3 Expressive Pagination (Connected button group + 48dp touch targets) */
@@ -1288,26 +1432,39 @@ const boardConfig = {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     padding: 16px;
-    min-block-size: 0;
+    min-block-size: min(46vh, 22rem);
     background-color: var(--md-sys-color-surface-container-lowest);
   }
 
-  .shot-grid :global(.video-badge) {
+  .lb-viewport {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    min-block-size: min(42vh, 20rem);
+  }
+
+  .lb-loader {
     position: absolute;
-    inset-block-start: 10px;
-    inset-inline-end: 10px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 10px;
-    border-radius: var(--md-sys-shape-corner-full);
-    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 88%, transparent);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    color: var(--md-sys-color-on-surface);
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .lb-loader[hidden] {
+    display: none;
+  }
+
+  .lb-loader-label {
     font: var(--type-label-m-em);
-    backdrop-filter: blur(6px);
+    letter-spacing: var(--track-label-m);
+    color: var(--md-sys-color-on-surface-variant);
   }
 
   .lb-img,
@@ -1315,12 +1472,12 @@ const boardConfig = {
     display: block;
     margin-inline: auto;
     max-inline-size: 100%;
-    max-block-size: calc(92dvh - 110px);
+    max-block-size: calc(92dvh - 116px);
     object-fit: contain;
-    border-radius: var(--md-sys-shape-corner-medium);
+    border-radius: var(--md-sys-shape-corner-large);
     transition:
       opacity var(--spring-fast-effects),
-      transform var(--spring-fast-spatial);
+      transform var(--spring-default-spatial);
   }
 
   .lb-img[hidden],
@@ -1328,18 +1485,21 @@ const boardConfig = {
     display: none;
   }
 
-  .lb-img.is-swapping {
-    opacity: 0.25;
-    transform: scale(0.97);
+  .lb-img.is-swapping,
+  .lb-video.is-swapping {
+    opacity: 0;
+    transform: scale(0.96);
   }
 
   :global(:root[data-motion='lite']) .shot-grid :global(.shot-item),
+  :global(:root[data-motion='lite']) .shot-grid :global(.shot-frame:not([data-loaded='1']))::before,
   :global(:root[data-motion='lite']) .m3-progress-bar {
     animation: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .shot-grid :global(.shot-item),
+    .shot-grid :global(.shot-frame:not([data-loaded='1']))::before,
     .m3-progress-bar {
       animation: none;
     }
@@ -1372,11 +1532,35 @@ const boardConfig = {
     }
 
     .shot-grid :global(.shot-btn) {
-      border-radius: var(--md-sys-shape-corner-large);
+      padding: 7px;
+      gap: 8px;
+      border-radius: var(--md-sys-shape-corner-large-increased);
     }
 
     .shot-grid :global(.shot-frame) {
-      max-block-size: 15rem;
+      border-radius: var(--md-sys-shape-corner-medium);
+    }
+
+    .shot-grid :global(.shot-overlay) {
+      padding: 7px;
+    }
+
+    .shot-grid :global(.shot-brand) {
+      padding: 4px 8px;
+      font: var(--type-label-s-em);
+    }
+
+    .shot-grid :global(.shot-meta) {
+      padding: 2px 4px 4px;
+      gap: 6px;
+    }
+
+    .shot-grid :global(.shot-title) {
+      font: var(--type-title-s-em);
+    }
+
+    .shot-grid :global(.shot-cue) {
+      display: none;
     }
 
     .pagination-controls {
