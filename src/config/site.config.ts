@@ -41,7 +41,7 @@ export const disfora = {
   enabled: true,
   scriptSrc: 'https://disfora.com/public/disfora.js',
   verificationMetaName: 'disfora-site-verification',
-  verificationToken: 'c757bb82864053280ed9423d5ef0650f',
+  verificationToken: 'd1b395c6279347925cbd7a0fe7a6419d',
 } as const;
 
 /**
