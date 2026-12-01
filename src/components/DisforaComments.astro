@@ -30,18 +30,18 @@ const resolvedThread = threadId ?? (stripBase(Astro.url.pathname).replace(/\/+$/
 {
   disfora.enabled && (
     <section
-      class:list={['vf-comments', 'morph-host', 'rise', 'not-content', { 'is-compact': compact }]}
-      style="--i: 2"
+      class:list={['vf-comments', 'morph-host', 'not-content', { 'is-compact': compact }]}
       aria-labelledby="vf-comments-heading"
       data-vf-comments
       data-thread-id={resolvedThread}
       data-disfora-src={disfora.scriptSrc}
     >
-      <span
-        class="vf-comments-decor morph"
-        style={`${morphStyle('Cookie9Sided', 'SoftBurst')}; --spin: 44s`}
-        aria-hidden="true"
-      />
+      <span class="vf-comments-bg" aria-hidden="true">
+        <span
+          class="vf-comments-decor morph"
+          style={`${morphStyle('Cookie9Sided', 'SoftBurst')}; --spin: 44s`}
+        />
+      </span>
 
       <header class="vf-comments-head">
         <span class="shape-icon vf-comments-badge" style={morphStyle('Cookie9Sided', 'Sunny')} aria-hidden="true">
@@ -114,8 +114,6 @@ const resolvedThread = threadId ?? (stripBase(Astro.url.pathname).replace(/\/+$/
     --dfs-poll-bg: var(--md-sys-color-surface-container-high);
 
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
     display: grid;
     gap: 18px;
     margin-block-start: clamp(1.75rem, 3.5vw, 2.5rem);
@@ -128,6 +126,20 @@ const resolvedThread = threadId ?? (stripBase(Astro.url.pathname).replace(/\/+$/
     transition:
       background-color var(--spring-default-effects),
       border-color var(--spring-default-effects);
+  }
+
+  .vf-comments-bg {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .vf-comments-head,
+  .vf-comments-mount {
+    position: relative;
+    z-index: 1;
   }
 
   .vf-comments:hover,
@@ -144,7 +156,6 @@ const resolvedThread = threadId ?? (stripBase(Astro.url.pathname).replace(/\/+$/
 
   .vf-comments-decor {
     position: absolute;
-    z-index: -1;
     inset-block-start: -3.5rem;
     inset-inline-end: -2.5rem;
     inline-size: 13rem;
