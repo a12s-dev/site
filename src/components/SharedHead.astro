@@ -15,11 +15,6 @@ const motion = motionCss();
 
 <meta name="theme-color" content="#1a1313" />
 <meta name="color-scheme" content="dark" />
-{
-  disfora.verificationToken && (
-    <meta name={disfora.verificationMetaName} content={disfora.verificationToken} />
-  )
-}
 {disfora.enabled && <script is:inline src={disfora.scriptSrc} data-floating-button="false" async></script>}
 <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={iconsUrl} as="font" type="font/woff2" crossorigin />

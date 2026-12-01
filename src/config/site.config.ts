@@ -33,15 +33,11 @@ export const site = {
  * Disfora embedded comments configuration (guest comments enabled in Disfora
  * dashboard, floating auth button disabled, isolated per-page threads).
  *
- * Domain verification: paste the meta tag content generated in Disfora for
- * varifocal.github.io into `verificationToken` (or drop Disfora's verification
- * file inside `public/`).
+ * Domain verification is served via `.well-known/disfora-verify.txt`.
  */
 export const disfora = {
   enabled: true,
   scriptSrc: 'https://disfora.com/public/disfora.js',
-  verificationMetaName: 'disfora-site-verification',
-  verificationToken: 'd1b395c6279347925cbd7a0fe7a6419d',
 } as const;
 
 /**
