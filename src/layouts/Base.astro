@@ -9,6 +9,7 @@ import NavLoader from '../components/NavLoader.astro';
 import SharedHead from '../components/SharedHead.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TopBar, { type TrailItem } from '../components/TopBar.astro';
+import { disfora } from '../config/site.config';
 import { ogImagePath } from '../lib/og';
 import { sectionFor, site } from '../lib/site';
 import { stripBase, url } from '../lib/url';
@@ -112,5 +113,6 @@ const section = sectionFor(stripBase(Astro.url.pathname));
     <NavLoader />
     <ExternalLinkConfirm />
     <CompatFallback />
+    {disfora.enabled && <script is:inline src={disfora.scriptSrc} data-floating-button="false" async></script>}
   </body>
 </html>

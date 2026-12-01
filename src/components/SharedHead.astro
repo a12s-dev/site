@@ -7,7 +7,6 @@
  */
 import sansUrl from '../assets/fonts/google-sans-flex.woff2?url';
 import iconsUrl from '../assets/fonts/material-symbols-rounded.woff2?url';
-import { disfora } from '../config/site.config';
 import { motionCss } from '../lib/motion';
 
 const motion = motionCss();
@@ -15,7 +14,6 @@ const motion = motionCss();
 
 <meta name="theme-color" content="#1a1313" />
 <meta name="color-scheme" content="dark" />
-{disfora.enabled && <script is:inline src={disfora.scriptSrc} data-floating-button="false" async></script>}
 <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={iconsUrl} as="font" type="font/woff2" crossorigin />
 <style is:inline data-vf-bare-keep>

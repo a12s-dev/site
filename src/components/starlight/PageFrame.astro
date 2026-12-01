@@ -7,6 +7,7 @@ import ExternalLinkConfirm from '../ExternalLinkConfirm.astro';
 import FloatingToolbar from '../FloatingToolbar.astro';
 import NavLoader from '../NavLoader.astro';
 import SiteFooter from '../SiteFooter.astro';
+import { disfora } from '../../config/site.config';
 import { sectionFor } from '../../lib/site';
 import { stripBase } from '../../lib/url';
 
@@ -23,3 +24,4 @@ const section = sectionFor(stripBase(Astro.url.pathname));
 <NavLoader />
 <ExternalLinkConfirm />
 <CompatFallback />
+{disfora.enabled && <script is:inline src={disfora.scriptSrc} data-floating-button="false" async></script>}
