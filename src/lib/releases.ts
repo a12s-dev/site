@@ -6,14 +6,15 @@ import type { Loader } from 'astro/loaders';
 /**
  * Content loader that turns GitHub releases into build entries.
  *
- * Supports two kinds of release assets seamlessly:
+ * Supports two kinds of release assets:
  *   1. Direct GitHub Release binaries (`lineage-*.zip`, `boot.img`, etc.).
- *   2. External mirror pointers named `external-<filename>` (e.g.
- *      `external-lineage-24.0-a12s.zip`) containing a single third-party URL
+ *   2. External mirror pointers named `<filename>.lnk` (e.g.
+ *      `EvolutionX-17.0-20261201-a12s-12.4-Unofficial.zip.lnk`), `<filename>.url`,
+ *      `<filename>.link`, or `external-<filename>`, containing a third-party URL
  *      such as `https://pixeldrain.com/u/LjeRMF8p`. The loader reads the URL
- *      from the pointer file, strips `external-` from the displayed filename,
- *      detects the mirror host, and matches any SHA-256 entry from a sibling
- *      `SHA256SUMS*` file in the same release.
+ *      from the pointer file, strips the pointer prefix/suffix from the displayed
+ *      filename, detects the mirror host, and matches any SHA-256 entry from a
+ *      sibling `SHA256SUMS*` file in the same release.
  */
 
 interface Source {
@@ -23,6 +24,7 @@ interface Source {
 }
 
 interface GitHubAsset {
+  url?: string;
   name: string;
   size: number;
   content_type: string;
@@ -67,10 +69,20 @@ function labelForMirror(targetUrl: string): string | null {
   }
 }
 
+const MAX_POINTER_BYTES = 16384;
+
+function isExternalPointerAsset(asset: Pick<GitHubAsset, 'name' | 'size'>): boolean {
+  if (asset.size > MAX_POINTER_BYTES) return false;
+  return /\.(?:lnk|url|link)$/i.test(asset.name) || /^external-/i.test(asset.name);
+}
+
 function cleanExternalName(rawName: string): string {
-  let stripped = rawName.replace(/^external-/i, '').trim();
-  // Strip helper suffixes like `.zip.txt`, `.img.url`, `.tar.txt` if present.
-  stripped = stripped.replace(/(\.(?:zip|img|tar|xz|gz|apk|bin))\.(?:txt|url|link)$/i, '$1');
+  let stripped = rawName
+    .replace(/^external-/i, '')
+    .replace(/\.(?:lnk|url|link)$/i, '')
+    .trim();
+  // Strip helper suffixes like `.zip.txt`, `.img.txt`, `.tar.txt` if present.
+  stripped = stripped.replace(/(\.(?:zip|img|tar|xz|gz|apk|bin))\.txt$/i, '$1');
   return stripped || rawName;
 }
 
@@ -83,19 +95,36 @@ function authHeaders(): Record<string, string> {
   return headers;
 }
 
-async function fetchSmallText(downloadUrl: string): Promise<string | null> {
-  try {
-    const res = await fetch(downloadUrl, {
-      headers: { ...authHeaders(), Accept: 'text/plain, */*' },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(8000),
+async function fetchSmallText(downloadUrl: string, apiAssetUrl?: string): Promise<string | null> {
+  const attempts: Array<{ url: string; headers: Record<string, string> }> = [
+    {
+      url: downloadUrl,
+      headers: { 'User-Agent': 'varifocal-site', Accept: 'text/plain, */*' },
+    },
+  ];
+  const auth = authHeaders();
+  if (auth.Authorization) {
+    attempts.push({
+      url: apiAssetUrl || downloadUrl,
+      headers: { ...auth, Accept: 'application/octet-stream' },
     });
-    if (!res.ok) return null;
-    const text = await res.text();
-    return text.slice(0, 65536);
-  } catch {
-    return null;
   }
+
+  for (const attempt of attempts) {
+    try {
+      const res = await fetch(attempt.url, {
+        headers: attempt.headers,
+        redirect: 'follow',
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) continue;
+      const text = await res.text();
+      return text.slice(0, 65536);
+    } catch {
+      // Try next strategy if available.
+    }
+  }
+  return null;
 }
 
 /** Parse standard `sha256sum` lines (`<64-hex>  <filename>`) into a lookup map. */
@@ -129,8 +158,11 @@ async function readSources(dir: URL): Promise<Source[]> {
   for (const file of await readdir(dir)) {
     if (!file.endsWith('.json')) continue;
     const device = JSON.parse(await readFile(new URL(file, dir), 'utf8'));
-    for (const [category, entry] of Object.entries<{ repo?: string }>(device.categories ?? {})) {
-      if (entry.repo) sources.push({ device: file.replace(/\.json$/, ''), category, repo: entry.repo });
+    for (const [category, entry] of Object.entries<{ repo?: string; repos?: string[] }>(device.categories ?? {})) {
+      const repos = [...new Set([...(entry.repo ? [entry.repo] : []), ...(entry.repos ?? [])].filter(Boolean))];
+      for (const repo of repos) {
+        sources.push({ device: file.replace(/\.json$/, ''), category, repo });
+      }
     }
   }
   return sources;
@@ -236,33 +268,39 @@ export function githubReleases(): Loader {
         } catch (error) {
           // A failed deploy is better than one that silently drops every build.
           if (process.env.CI) throw error;
-          logger.warn(`Keeping cached ${prefix} builds: ${(error as Error).message}`);
-          for (const id of store.keys()) if (id.startsWith(prefix)) kept.add(id);
+          logger.warn(`Keeping cached ${prefix} (${source.repo}) builds: ${(error as Error).message}`);
+          for (const [id, entry] of store.entries()) {
+            const repo = (entry.data as { repo?: string } | undefined)?.repo;
+            if (id.startsWith(prefix) && repo === source.repo) kept.add(id);
+          }
           continue;
         }
+
+        const repoSlug = source.repo.split('/').pop()?.toLowerCase().replace(/[^a-z0-9-]+/g, '-') ?? 'repo';
 
         for (const release of releases) {
           if (release.draft) continue;
 
-          const id = prefix + release.tag_name;
+          const baseId = prefix + release.tag_name;
+          const id = kept.has(baseId) ? `${prefix}${repoSlug}-${release.tag_name}` : baseId;
+          const tagSlug = id.slice(prefix.length);
           const notes = cleanNotes(release.body ?? '');
           const name = (release.name?.trim() || release.tag_name).replace(/\s*[\u2014\u2013]\s*/g, ' - ');
 
-          // Parse sibling SHA256SUMS* file if any external-* pointers exist in this release.
-          const hasExternal = release.assets.some((a) => /^external-/i.test(a.name));
+          // Parse sibling SHA256SUMS* file if any external mirror pointers exist in this release.
+          const hasExternal = release.assets.some((a) => isExternalPointerAsset(a));
           let sumsMap = new Map<string, string>();
           if (hasExternal) {
             const sumsAsset = release.assets.find((a) => /^sha256sums/i.test(a.name) && a.size <= 65536);
             if (sumsAsset) {
-              const sumsText = await fetchSmallText(sumsAsset.browser_download_url);
+              const sumsText = await fetchSmallText(sumsAsset.browser_download_url, sumsAsset.url);
               if (sumsText) sumsMap = parseSha256Sums(sumsText);
             }
           }
 
           const resolvedAssets = await Promise.all(
             release.assets.map(async (asset) => {
-              const isExternalPointer = /^external-/i.test(asset.name);
-              if (!isExternalPointer) {
+              if (!isExternalPointerAsset(asset)) {
                 return {
                   name: asset.name,
                   rawName: asset.name,
@@ -277,7 +315,7 @@ export function githubReleases(): Loader {
               }
 
               const cleanName = cleanExternalName(asset.name);
-              const pointerBody = asset.size <= 8192 ? await fetchSmallText(asset.browser_download_url) : null;
+              const pointerBody = await fetchSmallText(asset.browser_download_url, asset.url);
               const targetUrl = (pointerBody && extractFirstUrl(pointerBody)) || asset.browser_download_url;
               const mirrorHost = labelForMirror(targetUrl);
               const matchedSha = sumsMap.get(cleanName.toLowerCase()) ?? null;
@@ -300,7 +338,7 @@ export function githubReleases(): Loader {
             device: source.device,
             category: source.category,
             repo: source.repo,
-            tag: release.tag_name,
+            tag: tagSlug,
             name,
             ...splitName(name),
             prerelease: release.prerelease,

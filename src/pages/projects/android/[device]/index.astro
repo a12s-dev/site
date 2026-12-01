@@ -6,7 +6,7 @@ import CategoryCard from '../../../../components/CategoryCard.astro';
 import OtherFilesPill from '../../../../components/OtherFilesPill.astro';
 import SpecStrip from '../../../../components/SpecStrip.astro';
 import { categoryIds } from '../../../../lib/categories';
-import { getBuilds, getDevices, type Device } from '../../../../lib/data';
+import { categoryRepos, getBuilds, getDevices, type Device } from '../../../../lib/data';
 import { vtName } from '../../../../lib/url';
 
 export async function getStaticPaths() {
@@ -58,7 +58,7 @@ const builds = await getBuilds(device.id);
                 category={category}
                 summary={source.summary}
                 count={count}
-                available={Boolean(source.repo) || source.files.length > 0}
+                available={categoryRepos(source).length > 0 || source.files.length > 0}
               />
             </li>
           );

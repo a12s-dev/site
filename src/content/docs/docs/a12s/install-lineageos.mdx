@@ -1,98 +1,104 @@
 ---
-title: Install LineageOS
-description: Flash the recovery, format data and sideload LineageOS 23.2 on the Galaxy A12 (SM-A127F).
+title: Install LineageOS or Evolution X
+description: Flash recovery and vbmeta, format data, and sideload LineageOS 24.0 or Evolution X 12.4 on the Galaxy A12 (SM-A127F).
 ---
 
 {/* SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE. */}
 
 import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import { Kbd } from '../../../../components/mdx';
 
-This installs the unofficial LineageOS 23.2 (Android 16) build. You need an
-[unlocked bootloader](../unlock-bootloader/) before you start.
+This guide installs native Android 17 ROMs (**LineageOS 24.0** or **Evolution X 12.4**) on the Samsung Galaxy A12 (`SM-A127F`). Both follow the same recovery sideload flow. Make sure you have already completed [Unlock the bootloader](../unlock-bootloader/).
 
-## Get the files
+## Download and verify the files
 
-Open the [ROM downloads](../../../projects/android/a12s/roms/) and pick a release. Official releases are the safe choice. From the
-same release, download:
+Open the [Galaxy A12 ROM downloads](../../../projects/android/a12s/roms/) and choose a release:
 
-- the ROM zip, named like `lineage-23.2-<date>-UNOFFICIAL-varifocal-a12s-<build>.zip`
+- **LineageOS 24.0 (`release-4`):** Clean `user` build without Google Apps, SELinux enforcing.
+- **Evolution X 12.4 (`evox-12.4-20261201`):** Includes Google Apps (`WITH_GMS=true`); the 2.66 GiB zip downloads from Pixeldrain via the release page.
+
+From the same release, download:
+
+- The ROM zip (for example `lineage-24.0-20261130-UNOFFICIAL-a12s.zip` or `EvolutionX-17.0-20261201-a12s-12.4-Unofficial.zip`)
 - `recovery.img`
+- `vbmeta.img` (needed when coming from stock One UI)
+- The `SHA256SUMS*.txt` file
 
-Check both against the SHA-256 checksums on the release page. A corrupted download is the easiest problem to avoid.
+Verify the hashes before flashing:
 
-<Aside>
-  The release also has a `boot.img`. You do not need to flash it, the ROM zip installs its own boot image. It is there
-  in case you ever need to put the boot partition back by hand.
+```sh
+sha256sum -c --ignore-missing SHA256SUMS-a12s.txt
+```
+
+<Aside type="note" title="You do not need to flash boot.img">
+  Each ROM zip writes its own `boot.img` during sideload. The standalone `boot.img` on the release page is there in case you need to restore a clean boot partition later.
 </Aside>
 
-## Flash the recovery
+## Flash recovery and vbmeta
 
-Put the phone in download mode: turn it off, hold **Volume up** and **Volume down**, and plug it into your computer.
-On the warning screen, **short press Volume up** to continue.
+Boot into Download Mode: power the phone off, hold <Kbd keys={['Vol Up', 'Vol Down']} /> while plugging the USB cable into your PC, then **short press Volume Up** on the blue warning screen.
+
+<Aside type="danger" title="Never touch critical partitions">
+  Only flash `RECOVERY` and `VBMETA`. Never flash `BL`, `CP`, `CSC`, `PIT`, `PARAM`, `EFS`, or `MODEM`.
+</Aside>
 
 <Tabs syncKey="flasher">
   <TabItem label="Heimdall">
 
-    Run this from the folder with `recovery.img`:
+    Run this from the folder containing `recovery.img` and `vbmeta.img`:
 
     ```sh
-    heimdall flash --RECOVERY recovery.img --no-reboot
+    heimdall flash --RECOVERY recovery.img --VBMETA vbmeta.img --no-reboot
     ```
 
   </TabItem>
   <TabItem label="Odin (Windows)">
 
-    Odin only takes `.tar` files, so pack the image first:
+    Odin requires a `.tar` archive. Pack both images first:
 
     ```sh
-    tar -cvf recovery.tar recovery.img
+    tar -cvf recovery-vbmeta.tar recovery.img vbmeta.img
     ```
 
-    In Odin, open **Options** and untick **Auto Reboot**. Load `recovery.tar` into the **AP** slot and press
-    **Start**.
+    In Odin, open **Options** and uncheck **Auto Reboot**. Load `recovery-vbmeta.tar` into the **AP** slot and click **Start**.
 
   </TabItem>
 </Tabs>
 
-Now go **straight into recovery**. Keep the cable plugged in, hold **Volume down** and **Power** to restart, and as soon
-as the screen turns black switch to holding **Volume up** and **Power** until the LineageOS recovery appears.
+Reboot straight into recovery without letting Android start. Keep the USB cable connected, hold <Kbd keys={['Vol Down', 'Power']} /> until the screen goes black, then immediately switch to holding <Kbd keys={['Vol Up', 'Power']} /> until LineageOS or Evolution X Recovery appears.
 
-<Aside type="caution" title="Do not let it boot into One UI">
-  Samsung's stock software puts its own recovery back when it starts. If the phone boots normally at this point, flash
-  `recovery.img` again and try the key combination once more.
+<Aside type="caution" title="Do not let One UI boot first">
+  Stock Samsung firmware overwrites custom recovery on boot. If the phone boots into One UI, return to Download Mode and flash `recovery.img` again.
 </Aside>
 
-## Format data and install
+## Format data and sideload the ROM
 
 <Steps>
 
-1. In recovery, choose **Factory reset**, then **Format data / factory reset**, and confirm. The release notes ask
-   for this, and skipping it is the usual reason a first boot fails.
-2. Go back to the main menu and choose **Apply update**, then **Apply from ADB**.
-3. On the computer, sideload the zip:
+1. In recovery, select **Factory reset** -> **Format data / factory reset**, then confirm. Skipping this step is the usual reason first boot loops back to recovery.
+2. Go back to the main menu and choose **Apply update** -> **Apply from ADB**.
+3. On your computer, sideload the ROM zip you downloaded:
 
    ```sh
-   adb sideload lineage-23.2-20261126-UNOFFICIAL-varifocal-a12s-rom38.zip
+   adb sideload lineage-24.0-20261130-UNOFFICIAL-a12s.zip
    ```
 
-   Use the name of the file you downloaded. The transfer can stop at 47% and print
-   `adb: failed to read command: Success`. That is normal and means it worked.
+   For Evolution X, pass `EvolutionX-17.0-20261201-a12s-12.4-Unofficial.zip` instead. The progress bar often stops at `47%` and prints `adb: failed to read command: Success` or `no error`. That is normal when sideload completes.
 
-4. If the recovery warns that the signature could not be verified, you can continue as long as the SHA-256 matched.
-5. Go back and choose **Reboot system now**.
+4. If recovery prompts about signature verification, select **Yes** to continue as long as your SHA-256 check passed.
+5. Return to the main menu and choose **Reboot system now**.
 
 </Steps>
 
-The first boot takes a few minutes. When the setup screen shows up, you are done.
+First boot takes 2 to 5 minutes while Android builds caches. Once the welcome screen appears, setup is complete.
 
-## If something goes wrong
+## Troubleshooting
 
-**The phone shows a verification error after flashing the recovery.** Samsung's verified boot is refusing the image.
-Do not keep flashing things at random. Ask in the [Telegram channel](https://t.me/Varifocal) with a photo of the
-screen.
+### Verification error right after flashing recovery
+Samsung's Verified Boot rejected the image because `vbmeta.img` was missing or the bootloader unlock did not stick. Re-flash both `--RECOVERY recovery.img --VBMETA vbmeta.img` together. If the error stays, ask on [Telegram](https://t.me/Varifocal) with a photo of the screen.
 
-**It keeps booting back into recovery.** Format data again from recovery. Skipping the format is the usual cause.
+### Phone keeps rebooting into recovery
+Userdata is still encrypted with keys from the previous OS. Run **Factory reset** -> **Format data / factory reset** in recovery and reboot again.
 
-**Anything else.** See the [FAQ](../../../faq/), or how to get help on the [Support](../../../support/) page.
-
-Read [Updating](../updating/) before your first update, it is quicker than a fresh install.
+### Need to update later?
+Future builds on the same ROM branch do not require a wipe. Follow [Updating](../updating/).

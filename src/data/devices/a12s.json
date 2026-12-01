@@ -90,7 +90,7 @@
   "categories": {
     "roms": {
       "repo": "a12s-dev/android_device_samsung_a12s",
-      "summary": "LineageOS 23.2 (Android 16) & LineageOS 20 GSI",
+      "summary": "LineageOS 24.0 & Evolution X 12.4 (Android 17), LineageOS 23.2 & GSI",
       "files": [
         {
           "name": "LineageOS 20 GSI (lineageos-20.tar)",
@@ -118,9 +118,11 @@
       ]
     },
     "kernels": {
-      "repo": "a12s-dev/android_kernel_samsung_exynos850",
-      "repo": "a12s-dev/muru",
-      "summary": "Linux 4.19 with SukiSU Ultra & Permissive KSU",
+      "repos": [
+        "a12s-dev/muru",
+        "a12s-dev/android_kernel_samsung_exynos850"
+      ],
+      "summary": "Muru (KernelSU-Next + SuSFS), SukiSU Ultra & Permissive KSU",
       "files": [
         {
           "name": "Permissive KernelSU Kernel (kernel-perm-ksu.zip)",

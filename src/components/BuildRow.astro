@@ -4,7 +4,7 @@
 import BuildBadges from './BuildBadges.astro';
 import Icon from './Icon.astro';
 import ReleaseLogo from './ReleaseLogo.astro';
-import { detectReleaseBrand } from '../lib/brands';
+import { detectReleaseBrand, releaseBrandMeta } from '../lib/brands';
 import { buildPath, primaryAsset, type Build } from '../lib/data';
 import { formatBytes, formatDate } from '../lib/format';
 import { morphStyle } from '../lib/shapes';
@@ -20,11 +20,13 @@ const { title, subtitle, prerelease, publishedAt, tag, device, category } = buil
 const asset = primaryAsset(build);
 const leadShape = prerelease ? morphStyle('Clover4Leaf', 'Gem') : morphStyle('Cookie9Sided', 'Sunny');
 const brand = detectReleaseBrand(`${title} ${subtitle ?? ''} ${tag}`, category);
+const brandLabel = releaseBrandMeta[brand].label;
 ---
 
 <li
   class="build-row state morph-host"
   data-channel={prerelease ? 'test' : 'official'}
+  data-brand={brand}
   data-filter-value={prerelease ? 'test' : 'official'}
   style={`view-transition-name: ${vtName('build', device, category, tag)}`}
 >
@@ -36,6 +38,10 @@ const brand = detectReleaseBrand(`${title} ${subtitle ?? ''} ${tag}`, category);
     {subtitle && <p class="sub">{subtitle}</p>}
     <p class="meta">
       <BuildBadges prerelease={prerelease} latest={latest} />
+      <span class="brand-chip">
+        <ReleaseLogo brand={brand} size="chip" />
+        {brandLabel}
+      </span>
       <span>{formatDate(publishedAt)}</span>
       {
         asset &&
@@ -145,6 +151,17 @@ const brand = detectReleaseBrand(`${title} ${subtitle ?? ''} ${tag}`, category);
     font: var(--type-label-m);
     font-variant-numeric: tabular-nums;
     color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .brand-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+    font: var(--type-label-m-em);
   }
 
   .trail {

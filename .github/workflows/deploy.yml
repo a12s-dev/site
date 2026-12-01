@@ -44,6 +44,10 @@ jobs:
           # Pulls all public GitHub repositories (varifocal, a12s-dev, themiddlezone),
           # recent commits, and ROM/kernel releases dynamically at build time.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Pulls board-tagged screenshots from Cloudinary at build time (read-only output).
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
 
       - uses: actions/upload-pages-artifact@v5
         with:

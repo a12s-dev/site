@@ -23,6 +23,7 @@ const quickJumps = quickDestinations.slice(0, 4);
   class="btn btn-icon btn-m btn-standard search-open"
   type="button"
   aria-label="Search"
+  title="Search (/ or Ctrl+K)"
   aria-keyshortcuts="/ Control+K Meta+K"
   aria-haspopup="dialog"
   data-search-open
@@ -50,12 +51,13 @@ const quickJumps = quickDestinations.slice(0, 4);
         class="btn btn-icon btn-xs clear"
         type="button"
         aria-label="Clear search"
+        title="Clear search"
         data-search-clear
         hidden
       >
         <Icon name="close" />
       </button>
-      <button class="btn btn-icon btn-s close" type="button" aria-label="Close search" data-search-close>
+      <button class="btn btn-icon btn-s close" type="button" aria-label="Close search" title="Close search" data-search-close>
         <Icon name="close" />
       </button>
     </form>

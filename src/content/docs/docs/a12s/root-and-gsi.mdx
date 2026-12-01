@@ -1,123 +1,108 @@
 ---
-title: Root & GSI guide (Magisk + TWRP)
-description: Root the Galaxy A12 (SM-A127F) with Magisk and flash a Project Treble GSI with Odin, TWRP, multidisabler, and F2FS.
+title: Root and GSI guide (Magisk + TWRP)
+description: Root stock One UI with Magisk or install a Project Treble GSI on the Galaxy A12 (SM-A127F) using Odin, TWRP, multidisabler, and F2FS.
 ---
 
 {/* SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE. */}
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 import GuideShots from '../../../../components/GuideShots.astro';
+import { Kbd } from '../../../../components/mdx';
 import { url as siteUrl } from '../../../../lib/url';
 
-If you want to root stock One UI with Magisk or flash a Project Treble GSI (like LineageOS 20 GSI) on the **Samsung
-Galaxy A12 (SM-A127F / `a12s`)** instead of our native [LineageOS 23.2 ROM](../install-lineageos/), this guide walks
-through the full Odin + TWRP process with screenshots.
+Use this guide if you want Magisk root on stock One UI or a Project Treble GSI (such as LineageOS 20 GSI) on the **Samsung Galaxy A12 (`SM-A127F`)**. For native Android 17 ROMs built specifically for `a12s`, use [Install LineageOS or Evolution X](../install-lineageos/) instead.
 
 <Aside type="danger" title="All data will be erased">
-  Unlocking the bootloader and formatting data wipes everything on the phone. Back up what you care about first, and
-  make sure you've finished [Unlock the bootloader](../unlock-bootloader/).
+  Unlocking the bootloader and formatting `Data` erase internal storage. Finish [Unlock the bootloader](../unlock-bootloader/) and back up your files before starting.
 </Aside>
 
 ## What you need
 
-- A **Samsung Galaxy A12 SM-A127F** (Exynos 850, not the MediaTek SM-A125F)
-- A reliable USB cable and a PC (Windows for Odin, or Linux/macOS with Heimdall)
-- An SD card (recommended for keeping the kernel, Magisk, and touch-fix zips handy inside TWRP)
+- A **Samsung Galaxy A12 `SM-A127F`** (Exynos 850, not the MediaTek `SM-A125F`).
+- A Windows PC with Odin Patched (or Linux/macOS with Heimdall) and a data-capable USB cable.
+- A microSD card to hold the kernel, Magisk, and touch-fix zips inside TWRP.
 
-### Required files
+### Files
 
-TWRP lives under [Recoveries](../../../projects/android/a12s/recoveries/), LineageOS 20 GSI under
-[ROMs](../../../projects/android/a12s/roms/), `kernel-perm-ksu.zip` under
-[Kernels](../../../projects/android/a12s/kernels/), and Magisk, GApps, fixes, and tools are organized by folder in
-[Other files & Root](../../../projects/android/a12s/other/).
+Every file below is also organized by category on the [Galaxy A12 page](../../../projects/android/a12s/): TWRP in [Recoveries](../../../projects/android/a12s/recoveries/), LineageOS 20 GSI in [ROMs](../../../projects/android/a12s/roms/), `kernel-perm-ksu.zip` in [Kernels](../../../projects/android/a12s/kernels/), and Magisk/GApps/tools in [Other files and Root](../../../projects/android/a12s/other/).
 
-| File | What it's for | Download |
+| File | Purpose | Download |
 | --- | --- | --- |
-| **Stock ROM** | Official firmware for your region (needed if patching AP or restoring stock) | [SamFW SM-A127F](https://samfw.com/firmware/SM-A127F) |
-| **Odin Patched** | Windows flashing tool for Samsung `.tar` packages | [Odin3 v3.14.1 Patched (XDA)](https://forum.xda-developers.com/attachments/odin3-v3-14-1_3b_patched-zip.5158507/) |
-| **TWRP 3.6.1** | Custom recovery image for SM-A127F | [twrp-3.6.1_11-1-a12.img](https://github.com/edward0181/android_device_samsung_a12/releases/download/twrp-3.6.1_11-1/twrp-3.6.1_11-1-a12.img) |
-| **LineageOS 20 GSI `.tar`** | Pre-packed GSI with TWRP and patched `vbmeta` | [lineageos-20.tar (SourceForge)](https://sourceforge.net/projects/g-flame-oss-file-host/files/sm-a127f/lineageos-20.tar/download) |
-| **Permissive KSU Kernel** | Custom kernel zip flashed in TWRP after the GSI | [kernel-perm-ksu.zip](https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/kernel/kernel-perm-ksu.zip) |
-| **Magisk APK** | Root manager (rename to `magisk.zip` to flash in TWRP) | [magisk.apk](https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/apks/magisk.apk) |
-| **GSI Touch Fix** | Magisk module to fix touch input on GSIs | <a href={siteUrl('/guides/a12s/Touch-fix.zip')}>Touch-fix.zip</a> |
-| **MagiskGApps** | Optional systemless Google Apps module for GSIs | [MagiskGApps.zip](https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/magisk-modules/MagiskGApps.zip) |
-| **Device ID APK** | Grab your GSF ID if Play Store asks for device certification | [deviceid.apk](https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/apks/deviceid.apk) |
-| **Customization Pack** | Optional boot splash, LSPosed, Zygisk, Lawnchair backup & wallpaper | [customization/ on GitHub](https://github.com/bthavanish/sm-a127f-Root-gsi-guide/tree/main/customization) |
+| Stock ROM | Official firmware for your region (to patch `AP` or restore stock) | [SamFW SM-A127F](https://samfw.com/firmware/SM-A127F) |
+| Odin Patched | Windows flashing tool for custom Samsung `.tar` files | [Odin3 v3.14.1 Patched (XDA)](https://forum.xda-developers.com/attachments/odin3-v3-14-1_3b_patched-zip.5158507/) |
+| TWRP 3.6.1 | Custom recovery image for `SM-A127F` | [twrp-3.6.1_11-1-a12.img](https://github.com/edward0181/android_device_samsung_a12/releases/download/twrp-3.6.1_11-1/twrp-3.6.1_11-1-a12.img) |
+| LineageOS 20 GSI `.tar` | Pre-packed GSI with TWRP and patched `vbmeta` | [lineageos-20.tar (SourceForge)](https://sourceforge.net/projects/g-flame-oss-file-host/files/sm-a127f/lineageos-20.tar/download) |
+| Permissive KSU kernel | Kernel zip flashed in TWRP after the GSI | [kernel-perm-ksu.zip](https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/kernel/kernel-perm-ksu.zip) |
+| Magisk APK | Root manager (rename to `magisk.zip` to flash in TWRP) | [magisk.apk](https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/apks/magisk.apk) |
+| GSI Touch Fix | Magisk module fixing unresponsive touch on non-BOE panels | <a href={siteUrl('/guides/a12s/Touch-fix.zip')}>Touch-fix.zip</a> |
+| MagiskGApps | Optional systemless Google Apps module for vanilla GSIs | [MagiskGApps.zip](https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/magisk-modules/MagiskGApps.zip) |
+| Device ID APK | Reads your GSF ID for Play Store certification | [deviceid.apk](https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/apks/deviceid.apk) |
+| Customization pack | Optional boot splash, LSPosed, Zygisk, and launcher backup | [customization/ on GitHub](https://github.com/bthavanish/sm-a127f-Root-gsi-guide/tree/main/customization) |
 
----
+## Option A: Root stock One UI with Magisk
 
-## Option A: Root stock firmware with Magisk
-
-### Patching your own AP file (recommended for latest Magisk)
+### Patch your `AP` file
 
 <Steps>
 
-1. Download the latest **Magisk** app from [GitHub Releases](https://github.com/topjohnwu/Magisk/releases) and the stock
-   firmware for your region from [SamFW](https://samfw.com/firmware/SM-A127F).
-2. Extract the stock firmware archive on your PC and copy the `AP_*.tar.md5` file to your phone (or another Android
-   device).
-3. Open Magisk, tap **Install**, choose **Select and patch a file**, and pick the `AP` file.
-4. Wait a few minutes for Magisk to finish patching, then copy the resulting `magisk_patched-*.tar` back to your PC.
+1. Install the latest **Magisk** APK from [GitHub Releases](https://github.com/topjohnwu/Magisk/releases) and download your region's stock firmware from [SamFW](https://samfw.com/firmware/SM-A127F).
+2. Extract the firmware zip on your PC and copy `AP_*.tar.md5` to the phone.
+3. Open Magisk -> **Install** -> **Select and patch a file**, then pick the `AP` file.
+4. Copy the generated `magisk_patched-*.tar` back to your PC.
 
 </Steps>
 
-### Flashing the rooted AP in Odin
+### Flash the patched `AP` in Odin
 
 <Steps>
 
-1. Boot your unlocked A12s into **Download Mode** (power off, hold **Vol Up + Vol Down**, plug in USB, press **Vol
-   Up**).
-2. Open **Odin Patched** on your PC and configure the **Options** tab so **Auto Reboot** is unchecked (or as shown
-   below).
-3. Click the **AP** slot and select your patched `.tar` file.
-4. Click **Start** and wait until Odin prints **PASS!**.
-5. Hold **Volume Down + Power** to reboot the phone.
+1. Boot into **Download Mode** (power off, hold <Kbd keys={['Vol Up', 'Vol Down']} /> while plugging in USB, press **Vol Up**).
+2. Open **Odin Patched**, open the **Options** tab, and uncheck **Auto Reboot**.
+3. Click **AP** and select `magisk_patched-*.tar`.
+4. Click **Start** and wait for **PASS!**.
+5. Hold <Kbd keys={['Vol Down', 'Power']} /> to reboot.
 
 </Steps>
 
 <GuideShots
   shots={[
-    { src: '/guides/a12s/odin-options.jpg', alt: 'Odin options tab configuration', caption: 'Odin Options configuration' },
-    { src: '/guides/a12s/odin-ap.jpg', alt: 'Selecting AP slot in Odin', caption: 'Pick the AP slot' },
-    { src: '/guides/a12s/odin-ap-selected.jpg', alt: 'Odin ready with AP tar loaded', caption: 'AP loaded: click Start' },
+    { src: '/guides/a12s/odin-options.jpg', alt: 'Odin options tab configuration', caption: 'Odin Options tab' },
+    { src: '/guides/a12s/odin-ap.jpg', alt: 'Selecting AP slot in Odin', caption: 'Select the AP slot' },
+    { src: '/guides/a12s/odin-ap-selected.jpg', alt: 'Odin ready with AP tar loaded', caption: 'AP loaded, click Start' },
   ]}
 />
 
----
+## Option B: Flash a GSI with Odin and TWRP
 
-## Option B: Flashing a GSI with Odin + TWRP
-
-<Aside type="tip" title="Prep your SD card first">
-  Copy `kernel-perm-ksu.zip`, `magisk.apk` (renamed to `magisk.zip`), `Touch-fix.zip`, and `MagiskGApps.zip` onto an SD
-  card and insert it into the phone before booting into Download Mode.
+<Aside type="tip" title="Copy zips to your microSD card first">
+  Put `kernel-perm-ksu.zip`, `magisk.apk` (renamed to `magisk.zip`), `Touch-fix.zip`, and `MagiskGApps.zip` onto a microSD card before entering Download Mode.
 </Aside>
 
 ### 1. Flash the GSI `.tar` in Odin
 
 <Steps>
 
-1. Boot into **Download Mode** (power off → hold **Vol Up + Vol Down** while plugging in USB → press **Vol Up**).
-2. Open **Odin Patched**, check your **Options** tab, and load `lineageos-20.tar` into the **AP** slot.
+1. Enter **Download Mode**.
+2. Open **Odin Patched**, uncheck **Auto Reboot** under **Options**, and load `lineageos-20.tar` into **AP**.
 3. Click **Start** and wait for **PASS!**.
-4. Hold **Volume Down + Power** to reboot. The instant the screen goes blank, **hold Volume Up**, tap **Power** once,
-   and keep holding **Volume Up** until **TWRP** boots.
+4. Hold <Kbd keys={['Vol Down', 'Power']} /> to reboot. The instant the screen goes black, hold **Vol Up**, tap **Power** once, and keep holding **Vol Up** until **TWRP** loads.
 
 </Steps>
 
 <GuideShots
   single
   shots={[
-    { src: '/guides/a12s/odin-ap-gsi-selected.jpg', alt: 'Odin with LineageOS 20 GSI tar loaded in AP', caption: 'LineageOS GSI .tar selected in Odin AP slot' },
+    { src: '/guides/a12s/odin-ap-gsi-selected.jpg', alt: 'Odin with LineageOS 20 GSI tar loaded in AP', caption: 'LineageOS 20 GSI .tar loaded in Odin AP' },
   ]}
 />
 
-### 2. Format Data to EXT4 in TWRP
+### 2. Format `Data` to EXT4 in TWRP
 
 <Steps>
 
-1. In TWRP, tap **Wipe** → **Advanced Wipe**.
-2. Tick **Data**, then tap **Repair or Change File System**.
-3. Tap **Change File System** → **EXT4**, and swipe to confirm.
+1. In TWRP, tap **Wipe** -> **Advanced Wipe**.
+2. Check **Data** and tap **Repair or Change File System**.
+3. Tap **Change File System** -> **EXT4**, then swipe to confirm.
 
 </Steps>
 
@@ -125,18 +110,18 @@ TWRP lives under [Recoveries](../../../projects/android/a12s/recoveries/), Linea
   compact
   shots={[
     { src: '/guides/a12s/twrp/home.png', alt: 'TWRP home screen', caption: 'TWRP Home' },
-    { src: '/guides/a12s/twrp/wipe.png', alt: 'TWRP Wipe menu', caption: 'Wipe → Advanced Wipe' },
+    { src: '/guides/a12s/twrp/wipe.png', alt: 'TWRP Wipe menu', caption: 'Wipe -> Advanced Wipe' },
     { src: '/guides/a12s/twrp/data-select-wipe.png', alt: 'Selecting Data partition in TWRP', caption: 'Select Data' },
     { src: '/guides/a12s/twrp/format-ext4-confirm.png', alt: 'Confirming EXT4 format in TWRP', caption: 'Change to EXT4' },
   ]}
 />
 
-### 3. Run MultiDisabler in TWRP Terminal
+### 3. Run MultiDisabler twice in TWRP Terminal
 
 <Steps>
 
-1. Go back to **Home** → **Advanced** → **Terminal**.
-2. Type the following command and press Enter:
+1. Go to **Home** -> **Advanced** -> **Terminal**.
+2. Run:
 
    ```sh
    multidisabler && multidisabler
@@ -152,12 +137,12 @@ TWRP lives under [Recoveries](../../../projects/android/a12s/recoveries/), Linea
   ]}
 />
 
-### 4. Convert Data back to F2FS
+### 4. Convert `Data` back to F2FS
 
 <Steps>
 
-1. Return to **Home** → **Wipe** → **Advanced Wipe**.
-2. Select **Data** → **Repair or Change File System** → **Change File System** → **F2FS**.
+1. Go to **Home** -> **Wipe** -> **Advanced Wipe**.
+2. Select **Data** -> **Repair or Change File System** -> **Change File System** -> **F2FS**.
 3. Swipe to confirm.
 
 </Steps>
@@ -175,10 +160,10 @@ TWRP lives under [Recoveries](../../../projects/android/a12s/recoveries/), Linea
 
 <Steps>
 
-1. Go **Home** → **Install** → **Select Storage** → **Micro SDCard**.
-2. Pick `kernel-perm-ksu.zip` and swipe to install.
-3. Go **Home** → **Wipe** → **Advanced Wipe**, select **Cache** and **Dalvik / ART Cache**, and swipe to wipe.
-4. Go **Home** → **Reboot** → **System**.
+1. Go to **Home** -> **Install** -> **Select Storage** -> **Micro SDCard**.
+2. Select `kernel-perm-ksu.zip` and swipe to flash.
+3. Go to **Home** -> **Wipe** -> **Advanced Wipe**, check **Cache** and **Dalvik / ART Cache**, and swipe to wipe.
+4. Go to **Home** -> **Reboot** -> **System**.
 
 </Steps>
 
@@ -187,22 +172,19 @@ TWRP lives under [Recoveries](../../../projects/android/a12s/recoveries/), Linea
   shots={[
     { src: '/guides/a12s/twrp/install.png', alt: 'TWRP Install zip browser', caption: 'Select kernel zip' },
     { src: '/guides/a12s/twrp/install-confirm.png', alt: 'Swiping to flash kernel zip in TWRP', caption: 'Swipe to flash' },
-    { src: '/guides/a12s/twrp/data-select-cache.png', alt: 'Wiping Dalvik and Cache in TWRP', caption: 'Wipe Dalvik & Cache' },
+    { src: '/guides/a12s/twrp/data-select-cache.png', alt: 'Wiping Dalvik and Cache in TWRP', caption: 'Wipe Dalvik and Cache' },
     { src: '/guides/a12s/twrp/reboot.png', alt: 'TWRP Reboot System screen', caption: 'Reboot to System' },
   ]}
 />
 
-## Post-install GSI tips
+## Post-install GSI fixes
 
-<Aside type="tip" title="Fix touch input & add Google Apps">
-  If touch does not respond after booting your GSI, reboot back to TWRP, rename `magisk.apk` to `magisk.zip` and flash
-  it, then enable the **Touch-fix** Magisk module (<a href={siteUrl('/guides/a12s/Touch-fix.zip')}>Touch-fix.zip</a>). You
-  can also flash `MagiskGApps.zip` as a Magisk module if you want Play Services, and use `deviceid.apk` to register your
-  GSF ID with Google.
+<Aside type="tip" title="Unresponsive touchscreen or missing Play Store">
+  If touch does not work after booting the GSI, reboot to TWRP, rename `magisk.apk` to `magisk.zip`, flash it, and enable <a href={siteUrl('/guides/a12s/Touch-fix.zip')}>Touch-fix.zip</a> inside Magisk Modules. For Google Play Services on a vanilla GSI, flash `MagiskGApps.zip` as a Magisk module and use `deviceid.apk` to register your GSF ID.
 </Aside>
 
 ## Credits
 
-- Original guide & asset curation by **Vari** ([bthavanish/sm-a127f-Root-gsi-guide](https://github.com/bthavanish/sm-a127f-Root-gsi-guide))
-- **physwizz** for Exynos 850 kernels, TWRP, and early SM-A127F bringup notes
-- **Mizumo-prjkt** and **phhusson's** Treble Experimentations wiki for `super.img` GSI creation notes
+- Original guide and files by **Vari** ([bthavanish/sm-a127f-Root-gsi-guide](https://github.com/bthavanish/sm-a127f-Root-gsi-guide))
+- **physwizz** for Exynos 850 kernels, TWRP, and early `SM-A127F` notes
+- **Mizumo-prjkt** and **phhusson** for Treble `super.img` GSI tooling

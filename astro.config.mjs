@@ -4,6 +4,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { starlightSidebar } from './src/config/sidebar.mjs';
+import { rehypeTableWrap } from './src/lib/rehype-table-wrap.mjs';
 
 // The Pages workflow passes these from actions/configure-pages, so a custom
 // domain later on only needs to be set in the repo settings.
@@ -17,6 +18,9 @@ export default defineConfig({
   // Lossless whitespace removal. The default JSX-style rules drop the spaces
   // between inline elements that sit on separate lines.
   compressHTML: true,
+  markdown: {
+    rehypePlugins: [rehypeTableWrap],
+  },
   prefetch: {
     prefetchAll: true,
     defaultStrategy: 'hover',

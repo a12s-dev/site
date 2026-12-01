@@ -187,9 +187,10 @@ export async function getAllOgPages(): Promise<OgPage[]> {
 
     for (const category of categoryIds) {
       const source = dev.data.categories[category];
-      if (!source.repo && source.files.length === 0) continue;
+      const hasRepos = Boolean(source.repo) || (source.repos?.length ?? 0) > 0;
+      if (!hasRepos && source.files.length === 0) continue;
       const info = categories[category];
-      const catBuilds = source.repo ? devBuilds.filter((b) => b.data.category === category) : [];
+      const catBuilds = hasRepos ? devBuilds.filter((b) => b.data.category === category) : [];
       const newest = latestOfficial(catBuilds) ?? catBuilds[0];
       const total = catBuilds.length + source.files.length;
 

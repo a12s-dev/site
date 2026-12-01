@@ -3,6 +3,7 @@
 // Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import BlogSwitch from '../../components/BlogSwitch.astro';
 import BrandIcon from '../../components/BrandIcon.astro';
 import FilterSegments from '../../components/FilterSegments.astro';
 import Icon from '../../components/Icon.astro';
@@ -60,18 +61,22 @@ const newPostUrl = `${site.sourceUrl}/new/main/src/content/docs/blog`;
   title="Blog"
   description="Engineering notes, Android bring-up logs, kernel deep dives, and site architecture posts by Varifocal."
   searchTitle="Varifocal Blog"
-  trail={[{ label: 'Blog', sub: 'Devlogs & notes', icon: 'description', chip: true, transitionName: 'section-blog' }]}
+  trail={[{ label: 'Blog', sub: 'Build notes', icon: 'description', chip: true, transitionName: 'section-blog' }]}
 >
   <section class="page intro">
-    <p class="eyebrow">Blog · MDX</p>
-    <h1 class="display">Build notes &amp; updates.</h1>
-    <p class="lede">
-      Device bring-up notes, kernel fixes, and release write-ups. Every post is an MDX file you can edit on GitHub via
-      pull request.
-    </p>
+    <BlogSwitch active="articles" />
+
+    <div class="intro-copy" style="view-transition-name: blog-hero">
+      <p class="eyebrow">Blog · MDX</p>
+      <h1 class="display">Build notes &amp; updates.</h1>
+      <p class="lede">
+        Device bring-up notes, kernel fixes, and release write-ups. Every post is an MDX file you can edit on GitHub via
+        pull request.
+      </p>
+    </div>
   </section>
 
-  <section class="page blog-content" data-filter-scope aria-label="Blog articles">
+  <section class="page blog-content" style="view-transition-name: blog-surface" data-filter-scope aria-label="Blog articles">
     {
       allTags.length > 0 && (
         <div class="blog-toolbar">
@@ -214,11 +219,18 @@ const newPostUrl = `${site.sourceUrl}/new/main/src/content/docs/blog`;
 <style>
   .intro {
     display: grid;
-    gap: 14px;
-    padding-block: clamp(1.75rem, 5vw, 3.5rem) clamp(1.5rem, 3vw, 2rem);
+    gap: 18px;
+    padding-block: clamp(1.5rem, 4vw, 2.5rem) 1.75rem;
+  }
+
+  .intro-copy {
+    view-transition-class: morph;
+    display: grid;
+    gap: 12px;
   }
 
   .blog-content {
+    view-transition-class: morph;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
@@ -240,7 +252,7 @@ const newPostUrl = `${site.sourceUrl}/new/main/src/content/docs/blog`;
 
   .post-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
     margin: 0;
     padding: 0;
@@ -252,8 +264,13 @@ const newPostUrl = `${site.sourceUrl}/new/main/src/content/docs/blog`;
     min-inline-size: 0;
   }
 
-  @media (min-width: 54rem) {
-    .post-grid > li.featured {
+  @media (min-width: 52rem) {
+    .post-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .post-grid > li.featured,
+    .post-grid > li:not(.featured):last-child:nth-child(even) {
       grid-column: 1 / -1;
     }
   }
@@ -419,8 +436,8 @@ const newPostUrl = `${site.sourceUrl}/new/main/src/content/docs/blog`;
   .post-go {
     display: grid;
     place-items: center;
-    inline-size: 46px;
-    block-size: 46px;
+    inline-size: 48px;
+    block-size: 48px;
     border-radius: var(--shape-full);
     background-color: var(--md-sys-color-primary-container);
     color: var(--md-sys-color-on-primary-container);
@@ -499,6 +516,16 @@ const newPostUrl = `${site.sourceUrl}/new/main/src/content/docs/blog`;
   }
 
   @media (max-width: 40rem) {
+    .blog-toolbar :global(.connected-group) {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      gap: 6px;
+    }
+
+    .blog-toolbar :global(.segment) {
+      border-radius: var(--shape-full);
+    }
+
     .post-card {
       border-radius: var(--shape-xl);
       padding: 18px;

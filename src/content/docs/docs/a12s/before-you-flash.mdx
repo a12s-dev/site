@@ -1,62 +1,54 @@
 ---
 title: Before you flash
-description: What you need for the Galaxy A12 (SM-A127F), what you lose and how to back up first.
+description: Hardware check, tools, trade-offs, and backup checklist for the Samsung Galaxy A12 (SM-A127F).
 ---
 
 {/* SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE. */}
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-Flashing a custom ROM replaces the software Samsung shipped. It is reversible, but it wipes the phone along the way
-and a few things never come back. Read this page first.
+Installing a custom ROM replaces Samsung One UI. You can return to stock firmware later with Odin, but unlocking wipes the phone and trips Knox permanently. Run through this checklist before touching Download Mode.
 
-## Make sure it is the right phone
+## Verify your model number
 
-These builds are for the **Samsung Galaxy A12 SM-A127F** only. That is the Exynos 850 model, codename `a12s`.
+These files support the **Samsung Galaxy A12 SM-A127F** only (Exynos 850, codename `a12s`).
 
 <Steps>
 
-1. Open **Settings**, then **About phone**.
-2. Look at **Model number**. It should start with `SM-A127F`. A suffix like `/DSN` is fine.
+1. Open **Settings** -> **About phone**.
+2. Check **Model number**. It must start with `SM-A127F`. Regional suffixes like `/DS` or `/DSN` are fine.
 
 </Steps>
 
-<Aside type="danger">
-  If it says `SM-A125F` you have the MediaTek Galaxy A12. Nothing on this site supports it, and flashing these files on
-  it can leave it unable to boot.
+<Aside type="danger" title="Do not flash on SM-A125F">
+  If your phone reports `SM-A125F`, it uses a MediaTek Helio P35 chipset. Nothing on this site works on it, and flashing Exynos images can hard-brick the device.
 </Aside>
 
-## What you will need
+## What you need
 
-- A computer running Linux, macOS or Windows.
-- A USB cable that can carry data, not only charge.
-- [Android platform tools](https://developer.android.com/tools/releases/platform-tools) for `adb`.
-- [Heimdall](https://git.sr.ht/~grimler/Heimdall) to write images to the phone from download mode. On Windows, Odin
-  works too.
-- At least 50% battery.
-- About an hour, without rushing.
+- A Linux, macOS, or Windows computer.
+- A data-capable USB cable (charge-only cables will not show up in Download Mode or ADB).
+- [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) for `adb`.
+- [Heimdall](https://git.sr.ht/~grimler/Heimdall) for flashing images from Download Mode (or Odin Patched on Windows).
+- At least 50% battery and an unhurried hour.
 
-## What you lose
+## What you give up
 
-- **Everything on the phone.** Unlocking the bootloader and formatting data both wipe it.
-- **Knox.** Unlocking the bootloader trips Samsung's Knox warranty flag for good. Samsung Wallet, Secure Folder and
-  some Samsung Health features stop working, even if you go back to stock later.
-- **Some apps.** Apps that check device integrity, such as some banking and payment apps, may refuse to run on an
-  unlocked phone.
+- **All local data.** Unlocking the bootloader and formatting data erase internal storage.
+- **Samsung Knox.** Unlocking blows the hardware Knox warranty bit permanently. Samsung Wallet, Secure Folder, and parts of Samsung Health will not work again, even on stock firmware.
+- **Play Integrity and some banking apps.** Apps that require a locked bootloader or hardware-backed attestation may refuse to run on an unlocked device.
 
-<Aside type="caution" title="Encryption and SELinux">
-  Check the **SELinux** and **Userdata** rows in a release's notes before you pick it. Release 1 runs SELinux in
-  permissive mode and leaves user data unencrypted, which makes the phone less private if it is lost. Newer test builds
-  turn on encryption and enforcing mode.
+<Aside type="note" title="Encryption and SELinux status">
+  Current LineageOS 24.0 (`user`) and LineageOS 23.2 (`release-3`) builds run with SELinux enforcing and File-Based Encryption (FBE) enabled. Older bring-up builds like `release-1` (`rom38`) were permissive and unencrypted. Check the **Build info** table on each release page before picking an older archive.
 </Aside>
 
-## Back up
+## Back up first
 
-Copy what you want to keep before you start:
+Save everything you care about off the phone before unlocking:
 
-- Photos, videos and downloads: plug the phone into your computer and copy the folders off, or use a cloud backup.
-- Contacts, calendars and app data: let your Google account or Samsung account sync them.
-- Chats: most messaging apps have their own backup option in their settings. Run it.
-- Two-factor apps: move them to another device first. Losing these is the most painful part of a wipe.
+- **Photos, videos, and downloads:** Copy them to your computer over USB or sync to cloud storage.
+- **Contacts and calendars:** Sync to a Google or Nextcloud account, or export a `.vcf` file.
+- **Messaging apps:** Trigger a manual chat backup inside each app's settings.
+- **Two-factor authenticator apps:** Export your TOTP secrets or move them to a second device first. Locking yourself out of accounts is the hardest mistake to recover from.
 
-When that is done, move on to [unlocking the bootloader](../unlock-bootloader/).
+Once your backup is off the phone, continue to [Unlock the bootloader](../unlock-bootloader/).

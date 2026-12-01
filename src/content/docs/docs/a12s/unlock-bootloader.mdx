@@ -1,48 +1,44 @@
 ---
 title: Unlock the bootloader
-description: Turn on OEM unlocking and unlock the Galaxy A12 (SM-A127F) bootloader from download mode.
+description: Enable OEM unlocking and unlock the Samsung Galaxy A12 (SM-A127F) bootloader from Download Mode.
 ---
 
 {/* SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE. */}
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 import GuideShots from '../../../../components/GuideShots.astro';
+import { Kbd } from '../../../../components/mdx';
 
-The bootloader decides what the phone is allowed to boot. Samsung ships it locked, and it has to be unlocked before
-anything custom will run.
+Samsung ships the Galaxy A12 bootloader locked so the phone only boots Samsung-signed images. You need to unlock it once before flashing a custom recovery, ROM, or kernel.
 
-<Aside type="danger" title="This wipes the phone">
-  Unlocking erases everything on the device and trips Knox. Finish [Before you flash](../before-you-flash/) first.
+<Aside type="danger" title="Unlocking wipes the phone">
+  Confirming the unlock erases all user data and permanently trips Knox. Complete [Before you flash](../before-you-flash/) before continuing.
 </Aside>
 
-## Turn on OEM unlocking
+## Enable OEM unlocking
 
 <Steps>
 
-1. Open **Settings**, then **About phone**, then **Software information**.
-2. Tap **Build number** seven times. Enter your PIN if asked. Developer options are now on.
-3. Go back to **Settings** and open **Developer options** at the bottom.
+1. Open **Settings** -> **About phone** -> **Software information**.
+2. Tap **Build number** seven times and enter your PIN if prompted.
+3. Return to **Settings** and open **Developer options** at the bottom.
 4. Turn on **OEM unlocking** and confirm.
 
 </Steps>
 
-<Aside type="tip" title="No OEM unlocking switch?">
-  Connect to Wi-Fi, check for a system update and give the phone some time online. On some firmware the switch only
-  shows up after the phone has checked in with Samsung.
+<Aside type="tip" title="OEM unlocking toggle missing?">
+  Connect to Wi-Fi, open **Software update**, check for updates once, and leave the phone online. On Samsung firmware with KG/RMM state active, the toggle only appears after the phone checks in with Samsung servers.
 </Aside>
 
-## Unlock from download mode
+## Unlock from Download Mode
 
 <Steps>
 
-1. Turn the phone off completely.
-2. Connect the USB cable to your computer (**do not plug into the phone yet**).
-3. Hold **Volume up** and **Volume down** together, and while holding them plug the cable into the phone. A blue
-   warning screen appears.
-4. **Long press Volume up** to open device unlock mode, then press **Volume up** once more to confirm. The phone wipes
-   itself and restarts.
-5. After it resets, power it off again, hold **Volume up + Volume down** while plugging in the cable, and press
-   **Volume up** once to enter regular **Download mode** whenever you need to flash in Odin.
+1. Power the phone off completely.
+2. Plug the USB cable into your computer, but leave the phone unplugged.
+3. Hold <Kbd keys={['Vol Up', 'Vol Down']} /> together, then plug the USB cable into the phone while keeping both buttons held. A blue warning screen appears.
+4. **Long press Volume Up** to enter device unlock mode, then press **Volume Up** once to confirm. The phone formats itself and reboots.
+5. For future flashing sessions, use the same cable combo and **short press Volume Up** on the blue warning screen to enter regular **Download Mode**.
 
 </Steps>
 
@@ -51,23 +47,21 @@ anything custom will run.
   shots={[
     { src: '/guides/a12s/warning_svb.jpg', alt: 'Samsung warning screen before device unlock', caption: '1. Warning screen: long press Vol Up' },
     { src: '/guides/a12s/device_unlock.jpg', alt: 'Unlock bootloader confirmation screen', caption: '2. Confirm unlock: press Vol Up' },
-    { src: '/guides/a12s/warning.jpg', alt: 'Download mode warning prompt', caption: '3. Regular warning: press Vol Up' },
+    { src: '/guides/a12s/warning.jpg', alt: 'Download mode warning prompt', caption: '3. Regular Download Mode: short press Vol Up' },
     { src: '/guides/a12s/download.jpg', alt: 'Samsung Download Mode screen', caption: '4. Ready in Download Mode' },
   ]}
 />
 
-## Check it held
+## Verify the unlock stuck
 
 <Steps>
 
-1. Go through the setup screens quickly. You can skip the accounts, but **connect to the internet**.
-2. Turn on Developer options again, as above.
-3. Open Developer options and check that **OEM unlocking** is on and greyed out, with a note that the bootloader is
-   already unlocked.
+1. Walk through initial setup. You can skip signing into accounts, but connect to Wi-Fi.
+2. Re-enable **Developer options** (tap **Build number** seven times).
+3. Open **Developer options** and confirm **OEM unlocking** is turned on and greyed out with the message that the bootloader is already unlocked.
 
 </Steps>
 
-If the switch is missing after the unlock, stay online for a while and check again before you flash anything. Flashing
-while the phone still treats itself as locked can leave it refusing to boot until you restore stock firmware.
+If the toggle disappears after rebooting, stay connected to Wi-Fi and check again before flashing anything. Flashing custom images while VaultKeeper still treats the bootloader as locked will block booting until you restore stock firmware.
 
-Next: [install LineageOS](../install-lineageos/).
+Next: [Install LineageOS or Evolution X](../install-lineageos/).

@@ -1,0 +1,1396 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+import Base from '../../layouts/Base.astro';
+import BlogSwitch from '../../components/BlogSwitch.astro';
+import DisforaComments from '../../components/DisforaComments.astro';
+import Icon from '../../components/Icon.astro';
+import { cloudinary } from '../../config/site.config';
+import { getCloudinaryBoardShots } from '../../lib/cloudinary';
+import { morphStyle } from '../../lib/shapes';
+
+const buildShots = await getCloudinaryBoardShots();
+
+const boardConfig = {
+  cloudName: cloudinary.cloudName,
+  boardTag: cloudinary.boardTag,
+  initialShots: buildShots,
+};
+---
+
+<Base
+  title="Image Board · Blog"
+  description="Live Cloudinary screenshot and ROM photo board for Varifocal Android builds, with ROM and Android version filters."
+  searchTitle="Varifocal Image Board"
+  trail={[
+    { label: 'Blog', href: '/blog/', sub: 'Build notes', icon: 'description', chip: true, transitionName: 'section-blog' },
+    { label: 'Image board', icon: 'smartphone', transitionName: 'crumb-blog-board' },
+  ]}
+>
+  <section class="page intro">
+    <BlogSwitch active="board" />
+
+    <header class="panel role-tertiary morph-host" style="view-transition-name: blog-hero">
+      <span class="decor morph" style={`${morphStyle('Circle', 'SoftBurst')}; --spin: 38s`} aria-hidden="true"></span>
+      <span class="shape-icon" style={morphStyle('SoftBurst', 'Sunny')} aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true">
+          <path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v8.59l3.3-3.3a1 1 0 0 1 1.4 0L13 14.59l2.3-2.3a1 1 0 0 1 1.4 0L19 14.59V6H5Zm3.5 2.5A1.5 1.5 0 1 1 7 10a1.5 1.5 0 0 1 1.5-1.5Z" />
+        </svg>
+      </span>
+      <div class="panel-text">
+        <p class="panel-kicker">Blog · Gallery</p>
+        <h1>ROM screenshots &amp; photos</h1>
+        <p>Screenshots and device photos from recent ROM and kernel builds. Select any image to view it full-screen.</p>
+      </div>
+      <div class="panel-actions">
+        <span class="status-pill" data-board-source hidden></span>
+        <button type="button" class="btn btn-m refresh-btn" data-board-refresh hidden>
+          <Icon name="update" />
+          <span>Refresh</span>
+        </button>
+      </div>
+    </header>
+  </section>
+
+  <section
+    class="page board-section"
+    style="view-transition-name: blog-surface"
+    aria-label="Cloudinary image board"
+    data-board-root
+    data-board-config={JSON.stringify(boardConfig)}
+  >
+    <div class="board-toolbar rise" style="--i: 2" data-board-toolbar hidden>
+      <fieldset class="connected-group board-filters" data-rom-filters>
+        <legend class="sr-only">Filter images by ROM</legend>
+      </fieldset>
+
+      <fieldset class="connected-group board-filters" data-android-filters hidden>
+        <legend class="sr-only">Filter images by Android version</legend>
+      </fieldset>
+
+      <span class="shot-count" data-shot-count aria-live="polite"></span>
+    </div>
+
+    <div class="m3-progress" role="progressbar" aria-label="Loading gallery media" data-board-loading hidden>
+      <span class="m3-progress-bar"></span>
+    </div>
+
+    <ul class="shot-grid" data-shot-grid></ul>
+
+    <nav class="board-pagination" aria-label="Image board pages" data-board-pagination hidden>
+      <div class="pagination-controls">
+        <button
+          type="button"
+          class="btn btn-outlined page-nav"
+          data-page-prev
+          aria-label="Previous page"
+          title="Previous page"
+        >
+          <Icon name="arrow_back" />
+          <span>Previous</span>
+        </button>
+
+        <div class="page-group" role="group" aria-label="Page numbers" data-page-numbers></div>
+
+        <button
+          type="button"
+          class="btn btn-outlined page-nav"
+          data-page-next
+          aria-label="Next page"
+          title="Next page"
+        >
+          <span>Next</span>
+          <Icon name="arrow_forward" />
+        </button>
+      </div>
+      <p class="page-summary" data-page-summary aria-live="polite"></p>
+    </nav>
+
+    <div class="empty-card morph-host rise" style="--i: 2" data-board-empty hidden={buildShots.length > 0}>
+      <span class="shape-icon" style={morphStyle('Cookie9Sided', 'Sunny')} aria-hidden="true">
+        <Icon name="smartphone" fill />
+      </span>
+      <div class="empty-copy">
+        <h2 data-empty-title>No photos posted yet</h2>
+        <p data-empty-desc>Screenshots from ROM and kernel builds will appear here soon.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page">
+    <DisforaComments heading="Board comments" />
+  </section>
+
+  <dialog class="lightbox" data-lightbox aria-label="Image viewer">
+    <div class="lb-shell">
+      <header class="lb-head">
+        <div class="lb-titles">
+          <p class="lb-title" data-lb-title></p>
+          <p class="lb-sub" data-lb-sub></p>
+        </div>
+        <div class="lb-actions">
+          <span class="lb-counter" data-lb-counter></span>
+          <a class="btn btn-outlined lb-open" href="#" target="_blank" rel="noopener noreferrer" data-lb-original>
+            <Icon name="open_in_new" />
+            <span>Original</span>
+          </a>
+          <button type="button" class="icon-btn lb-close" data-lb-close aria-label="Close viewer" title="Close viewer">
+            <Icon name="close" />
+          </button>
+        </div>
+      </header>
+
+      <div class="lb-stage">
+        <button type="button" class="icon-btn lb-nav lb-prev" data-lb-prev aria-label="Previous image" title="Previous image">
+          <Icon name="arrow_back" />
+        </button>
+        <img class="lb-img" alt="" data-lb-img hidden />
+        <video class="lb-video" controls playsinline data-lb-video hidden></video>
+        <button type="button" class="icon-btn lb-nav lb-next" data-lb-next aria-label="Next image" title="Next image">
+          <Icon name="arrow_forward" />
+        </button>
+      </div>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  interface Shot {
+    id: string;
+    mediaType?: 'image' | 'video';
+    thumb: string;
+    full: string;
+    title: string;
+    rom: string;
+    romLabel: string;
+    android: string;
+    iteration: number;
+    width?: number;
+    height?: number;
+    date: string;
+  }
+
+  interface CloudinaryResource {
+    public_id: string;
+    version: number;
+    format?: string;
+    width?: number;
+    height?: number;
+    created_at?: string;
+    context?: {
+      custom?: {
+        rom?: string;
+        android?: string;
+        iteration?: string;
+        caption?: string;
+      };
+    };
+  }
+
+  const ROM_LABELS: Record<string, string> = {
+    lineageos: 'LineageOS',
+    evox: 'Evolution X',
+    muru: 'Muru',
+    sukisu: 'SukiSU Ultra',
+    kernelsu: 'KernelSU',
+    twrp: 'TWRP',
+    magisk: 'Magisk',
+    crdroid: 'crDroid',
+    aosp: 'AOSP',
+    oneui: 'One UI',
+    gsi: 'GSI',
+  };
+
+  const BRAND_SVGS: Record<string, string> = {
+    lineageos:
+      '<svg viewBox="0 0 39.9 16.2" width="22" height="14" fill="none" aria-hidden="true"><path fill="currentColor" d="M36,8.2c-1.1,0-2.2,0.5-3,1.3l-0.2-0.1C31.2,8.8,29.6,8.3,28,8l0,0c0-4.4-3.6-8-8-8s-8,3.6-8,8h-0.2 c-1.6,0.3-3.1,0.8-4.6,1.4L7,9.5C5.5,7.8,3,7.7,1.3,9.2c-1.6,1.5-1.8,4-0.3,5.6s4,1.8,5.6,0.3c1.1-1,1.5-2.5,1.2-3.9l0,0 c1.4-0.5,2.8-1,4.3-1.3c1,4.3,5.3,7,9.6,5.9c2.9-0.7,5.2-3,5.9-5.9c1.5,0.3,2.9,0.7,4.3,1.3l0,0c-0.5,2.1,0.8,4.3,2.9,4.8 c2.1,0.5,4.3-0.8,4.8-2.9S39,8.8,36.9,8.3C36.6,8.2,36.3,8.2,36,8.2z M4,14.2c-1.1,0-2-0.9-2-2s0.9-2,2-2s2,0.9,2,2S5.1,14.2,4,14.2 z M20,14.2c-3.3,0-6-2.7-6-6s2.7-6,6-6s6,2.7,6,6S23.3,14.2,20,14.2z M36,14.2c-1.1,0-2-0.9-2-2s0.9-2,2-2s2,0.9,2,2 S37.1,14.2,36,14.2z M23,8.2c0,1.7-1.3,3-3,3c-1.7,0-3-1.3-3-3s1.3-3,3-3C21.7,5.2,23,6.5,23,8.2z"/></svg>',
+    evox:
+      '<svg viewBox="0 0 39 54" width="14" height="18" fill="none" aria-hidden="true"><path d="M37.0867 2H4.60425L13.0256 10.3138H35.4826L37.0867 2Z" fill="currentColor"/><path d="M34.2794 20.2111H5.4061L3 28.9208L28.6651 50.695L31.0712 40.7976L17.4366 28.9208H36.6855L34.2794 20.2111Z" fill="currentColor"/></svg>',
+    muru:
+      '<svg viewBox="0 0 64 64" width="16" height="16" fill="none" aria-hidden="true"><path d="M10 48V18l14 16 8-12 8 12 14-16v30" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="46" r="4.5" fill="currentColor"/></svg>',
+    sukisu:
+      '<svg viewBox="0 0 192 192" width="16" height="16" fill="none" aria-hidden="true"><rect x="98" y="16" width="76" height="76" rx="14" fill="currentColor"/><rect x="18" y="100" width="76" height="76" rx="14" fill="currentColor"/><path d="M54 24l9 22 22 9-22 9-9 22-9-22-22-9 22-9 9-22Z" fill="currentColor"/></svg>',
+    kernelsu:
+      '<svg viewBox="0 0 192 192" width="16" height="16" fill="none" aria-hidden="true"><rect x="100" y="11" width="81" height="81" fill="currentColor"/><rect x="11" y="100" width="81" height="81" fill="currentColor"/></svg>',
+    twrp:
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm2 4v4h2.5L12 15 7.5 10H10V6Z"/></svg>',
+  };
+
+  function brandIconHtml(rom: string): string {
+    return (
+      BRAND_SVGS[rom] ??
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/></svg>'
+    );
+  }
+
+  function prettyRom(slug: string): string {
+    return ROM_LABELS[slug] ?? slug.charAt(0).toUpperCase() + slug.slice(1);
+  }
+
+  function parseCloudinaryItem(item: CloudinaryResource, cloudName: string): Shot {
+    const custom = item.context?.custom ?? {};
+    const base = item.public_id.split('/').pop() ?? item.public_id;
+    const match = base.match(/^([a-z0-9]+)-(\d+(?:\.\d+)?)-(\d+)$/i);
+
+    const rom = (custom.rom || match?.[1] || 'rom').toLowerCase();
+    const android = custom.android || match?.[2] || '';
+    const iteration = Number(custom.iteration || match?.[3] || 1);
+    const romLabel = prettyRom(rom);
+    const ext = item.format || 'jpg';
+    const title = custom.caption || `${romLabel}${android ? ` · Android ${android}` : ''} #${iteration}`;
+
+    let date = 'Live';
+    if (item.created_at) {
+      try {
+        date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(
+          new Date(item.created_at),
+        );
+      } catch {
+        date = 'Live';
+      }
+    }
+
+    return {
+      id: item.public_id,
+      thumb: `https://res.cloudinary.com/${encodeURIComponent(cloudName)}/image/upload/f_auto,q_auto,w_900/v${item.version}/${item.public_id}.${ext}`,
+      full: `https://res.cloudinary.com/${encodeURIComponent(cloudName)}/image/upload/f_auto,q_auto/v${item.version}/${item.public_id}.${ext}`,
+      title,
+      rom,
+      romLabel,
+      android,
+      iteration,
+      width: item.width,
+      height: item.height,
+      date,
+    };
+  }
+
+  function initBoard() {
+    const root = document.querySelector<HTMLElement>('[data-board-root]');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const cfg = JSON.parse(root.dataset.boardConfig || '{}') as {
+      cloudName: string;
+      boardTag: string;
+      initialShots?: Shot[];
+    };
+    const cloudParam = new URLSearchParams(location.search).get('cloud')?.trim();
+    const cloudName = cloudParam || cfg.cloudName || '';
+    const boardTag = cfg.boardTag || 'board';
+    const initialShots = cfg.initialShots ?? [];
+
+    const toolbar = root.querySelector<HTMLElement>('[data-board-toolbar]')!;
+    const romFiltersEl = root.querySelector<HTMLFieldSetElement>('[data-rom-filters]')!;
+    const androidFiltersEl = root.querySelector<HTMLFieldSetElement>('[data-android-filters]')!;
+    const countEl = root.querySelector<HTMLElement>('[data-shot-count]')!;
+    const loadingEl = root.querySelector<HTMLElement>('[data-board-loading]')!;
+    const grid = root.querySelector<HTMLUListElement>('[data-shot-grid]')!;
+    const paginationEl = root.querySelector<HTMLElement>('[data-board-pagination]')!;
+    const pagePrevBtn = root.querySelector<HTMLButtonElement>('[data-page-prev]')!;
+    const pageNextBtn = root.querySelector<HTMLButtonElement>('[data-page-next]')!;
+    const pageNumbersEl = root.querySelector<HTMLElement>('[data-page-numbers]')!;
+    const pageSummaryEl = root.querySelector<HTMLElement>('[data-page-summary]')!;
+    const emptyEl = root.querySelector<HTMLElement>('[data-board-empty]')!;
+    const emptyTitle = root.querySelector<HTMLElement>('[data-empty-title]')!;
+    const emptyDesc = root.querySelector<HTMLElement>('[data-empty-desc]')!;
+    const sourceEl = document.querySelector<HTMLElement>('[data-board-source]')!;
+    const refreshBtn = document.querySelector<HTMLButtonElement>('[data-board-refresh]')!;
+
+    const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+    const lbImg = dialog.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const lbVideo = dialog.querySelector<HTMLVideoElement>('[data-lb-video]')!;
+    const lbTitle = dialog.querySelector<HTMLElement>('[data-lb-title]')!;
+    const lbSub = dialog.querySelector<HTMLElement>('[data-lb-sub]')!;
+    const lbCounter = dialog.querySelector<HTMLElement>('[data-lb-counter]')!;
+    const lbOriginal = dialog.querySelector<HTMLAnchorElement>('[data-lb-original]')!;
+    const lbClose = dialog.querySelector<HTMLButtonElement>('[data-lb-close]')!;
+    const lbPrev = dialog.querySelector<HTMLButtonElement>('[data-lb-prev]')!;
+    const lbNext = dialog.querySelector<HTMLButtonElement>('[data-lb-next]')!;
+
+    const PAGE_SIZE = 9;
+    const initialPageParam = Number.parseInt(new URLSearchParams(location.search).get('page') || '1', 10);
+
+    let allShots: Shot[] = [...initialShots];
+    let visibleShots: Shot[] = [...allShots];
+    let activeRom = 'all';
+    let activeAndroid = 'all';
+    let currentPage = Number.isFinite(initialPageParam) && initialPageParam > 0 ? initialPageParam : 1;
+    let currentIndex = 0;
+
+    function syncPageUrl(page: number) {
+      try {
+        const nextUrl = new URL(location.href);
+        if (page <= 1) nextUrl.searchParams.delete('page');
+        else nextUrl.searchParams.set('page', String(page));
+        history.replaceState(null, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
+      } catch {
+        // Ignore history restrictions.
+      }
+    }
+
+    function pageTokens(current: number, total: number): Array<number | 'ellipsis'> {
+      if (total <= 7) return Array.from({ length: total }, (_, idx) => idx + 1);
+      const out: Array<number | 'ellipsis'> = [1];
+      const start = Math.max(2, current - 1);
+      const end = Math.min(total - 1, current + 1);
+      if (start > 2) out.push('ellipsis');
+      for (let p = start; p <= end; p++) out.push(p);
+      if (end < total - 1) out.push('ellipsis');
+      out.push(total);
+      return out;
+    }
+
+    if (allShots.length > 0) {
+      sourceEl.hidden = false;
+      sourceEl.textContent = `${allShots.length} ${allShots.length === 1 ? 'photo' : 'photos'}`;
+      rebuildFilters();
+      renderGrid();
+    }
+
+    function buildFilterSegment(
+      groupName: string,
+      value: string,
+      label: string,
+      checked: boolean,
+      iconHtml?: string,
+    ): HTMLLabelElement {
+      const lbl = document.createElement('label');
+      lbl.className = 'segment board-segment';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = groupName;
+      input.value = value;
+      input.checked = checked;
+      lbl.appendChild(input);
+      if (iconHtml) {
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'chip-emblem';
+        iconWrap.innerHTML = iconHtml;
+        lbl.appendChild(iconWrap);
+      }
+      const text = document.createElement('span');
+      text.textContent = label;
+      lbl.appendChild(text);
+      return lbl;
+    }
+
+    function rebuildFilters() {
+      const romCounts = new Map<string, number>();
+      const androidCounts = new Map<string, number>();
+      for (const s of allShots) {
+        romCounts.set(s.rom, (romCounts.get(s.rom) ?? 0) + 1);
+        if (s.android) androidCounts.set(s.android, (androidCounts.get(s.android) ?? 0) + 1);
+      }
+
+      romFiltersEl.innerHTML = '<legend class="sr-only">Filter images by ROM</legend>';
+      romFiltersEl.appendChild(buildFilterSegment('board-rom', 'all', `All (${allShots.length})`, activeRom === 'all'));
+      for (const [rom, count] of romCounts) {
+        romFiltersEl.appendChild(
+          buildFilterSegment('board-rom', rom, `${prettyRom(rom)} (${count})`, activeRom === rom, brandIconHtml(rom)),
+        );
+      }
+
+      androidFiltersEl.innerHTML = '<legend class="sr-only">Filter images by Android version</legend>';
+      if (androidCounts.size > 1) {
+        androidFiltersEl.hidden = false;
+        androidFiltersEl.appendChild(buildFilterSegment('board-android', 'all', 'All Android', activeAndroid === 'all'));
+        for (const [ver, count] of [...androidCounts.entries()].sort((a, b) => Number(b[0]) - Number(a[0]))) {
+          androidFiltersEl.appendChild(
+            buildFilterSegment('board-android', ver, `Android ${ver} (${count})`, activeAndroid === ver),
+          );
+        }
+      } else {
+        androidFiltersEl.hidden = true;
+      }
+
+      toolbar.hidden = allShots.length === 0;
+    }
+
+    function renderPagination(totalPages: number, startIdx: number, endIdx: number) {
+      if (totalPages <= 1) {
+        paginationEl.hidden = true;
+        pageNumbersEl.innerHTML = '';
+        pageSummaryEl.textContent = '';
+        return;
+      }
+
+      paginationEl.hidden = false;
+      pagePrevBtn.disabled = currentPage <= 1;
+      pageNextBtn.disabled = currentPage >= totalPages;
+
+      pageNumbersEl.innerHTML = '';
+      for (const token of pageTokens(currentPage, totalPages)) {
+        if (token === 'ellipsis') {
+          const dots = document.createElement('span');
+          dots.className = 'page-ellipsis';
+          dots.setAttribute('aria-hidden', 'true');
+          dots.textContent = '…';
+          pageNumbersEl.appendChild(dots);
+          continue;
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'page-btn state';
+        btn.dataset.page = String(token);
+        btn.textContent = String(token);
+        if (token === currentPage) {
+          btn.setAttribute('aria-current', 'page');
+          btn.setAttribute('aria-label', `Page ${token}, current page`);
+        } else {
+          btn.setAttribute('aria-label', `Go to page ${token}`);
+        }
+        pageNumbersEl.appendChild(btn);
+      }
+
+      pageSummaryEl.textContent = `Showing ${startIdx + 1}-${endIdx} of ${visibleShots.length} · Page ${currentPage} of ${totalPages}`;
+    }
+
+    function renderGrid(opts?: { scrollToTop?: boolean }) {
+      visibleShots = allShots.filter(
+        (s) => (activeRom === 'all' || s.rom === activeRom) && (activeAndroid === 'all' || s.android === activeAndroid),
+      );
+      const totalPages = Math.max(1, Math.ceil(visibleShots.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const pageShots = visibleShots.slice(startIdx, startIdx + PAGE_SIZE);
+      const endIdx = startIdx + pageShots.length;
+      grid.innerHTML = '';
+
+      pageShots.forEach((shot, i) => {
+        const li = document.createElement('li');
+        li.className = 'shot-item';
+        li.style.setProperty('--i', String(Math.min(i, 9)));
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'shot-btn state morph-host';
+        btn.dataset.openShot = shot.id;
+        btn.setAttribute('aria-label', `View ${shot.title}`);
+
+        const frame = document.createElement('div');
+        frame.className = 'shot-frame';
+        const img = document.createElement('img');
+        img.src = shot.thumb;
+        img.alt = shot.title;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        frame.appendChild(img);
+
+        if (shot.mediaType === 'video') {
+          const playPill = document.createElement('span');
+          playPill.className = 'video-badge';
+          playPill.setAttribute('aria-hidden', 'true');
+          playPill.innerHTML =
+            '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5.14v14l11-7-11-7Z"/></svg><span>Video</span>';
+          frame.appendChild(playPill);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'shot-meta';
+
+        const badges = document.createElement('div');
+        badges.className = 'shot-badges';
+
+        const romBadge = document.createElement('span');
+        romBadge.className = 'shot-brand';
+        romBadge.innerHTML = `${brandIconHtml(shot.rom)}<span>${shot.romLabel}</span>`;
+        badges.appendChild(romBadge);
+
+        if (shot.android) {
+          const verBadge = document.createElement('span');
+          verBadge.className = 'shot-ver';
+          verBadge.textContent = `Android ${shot.android}`;
+          badges.appendChild(verBadge);
+        }
+
+        const title = document.createElement('span');
+        title.className = 'shot-title';
+        title.textContent = shot.title;
+
+        const sub = document.createElement('span');
+        sub.className = 'shot-sub';
+        const dims = shot.width && shot.height ? `${shot.width}x${shot.height} · ` : '';
+        sub.textContent = `${dims}${shot.date}`;
+
+        meta.append(badges, title, sub);
+        btn.append(frame, meta);
+        li.appendChild(btn);
+        grid.appendChild(li);
+      });
+
+      countEl.textContent =
+        totalPages > 1
+          ? `${visibleShots.length} ${visibleShots.length === 1 ? 'photo' : 'photos'} · Page ${currentPage}/${totalPages}`
+          : `${visibleShots.length} ${visibleShots.length === 1 ? 'photo' : 'photos'}`;
+
+      renderPagination(totalPages, startIdx, endIdx);
+      syncPageUrl(currentPage);
+
+      if (allShots.length > 0 && visibleShots.length === 0) {
+        emptyEl.hidden = false;
+        emptyTitle.textContent = 'No photos match this filter';
+        emptyDesc.textContent = 'Try switching back to All to see every uploaded screenshot.';
+      } else if (allShots.length > 0) {
+        emptyEl.hidden = true;
+      }
+
+      if (opts?.scrollToTop) {
+        const reduced =
+          document.documentElement.dataset.motion === 'lite' ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        root!.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+      }
+    }
+
+    function goToPage(page: number) {
+      const totalPages = Math.max(1, Math.ceil(visibleShots.length / PAGE_SIZE));
+      const clamped = Math.min(totalPages, Math.max(1, page));
+      if (clamped === currentPage) return;
+      currentPage = clamped;
+      renderGrid({ scrollToTop: true });
+    }
+
+    function stopVideo() {
+      lbVideo.pause();
+      lbVideo.removeAttribute('src');
+      lbVideo.load();
+    }
+
+    function openLightbox(index: number) {
+      if (!visibleShots.length) return;
+      currentIndex = (index + visibleShots.length) % visibleShots.length;
+      const targetPage = Math.floor(currentIndex / PAGE_SIZE) + 1;
+      if (targetPage !== currentPage) {
+        currentPage = targetPage;
+        renderGrid();
+      }
+      const shot = visibleShots[currentIndex]!;
+      stopVideo();
+
+      if (shot.mediaType === 'video') {
+        lbImg.hidden = true;
+        lbVideo.hidden = false;
+        lbVideo.poster = shot.thumb;
+        lbVideo.src = shot.full;
+        lbVideo.play().catch(() => {});
+      } else {
+        lbVideo.hidden = true;
+        lbImg.hidden = false;
+        lbImg.classList.add('is-swapping');
+        lbImg.src = shot.full;
+        lbImg.alt = shot.title;
+        lbImg.onload = () => lbImg.classList.remove('is-swapping');
+      }
+
+      lbTitle.textContent = shot.title;
+      const dims = shot.width && shot.height ? ` · ${shot.width}x${shot.height}` : '';
+      lbSub.textContent = `${shot.romLabel}${shot.android ? ` · Android ${shot.android}` : ''}${dims} · ${shot.date}`;
+      lbCounter.textContent = `${currentIndex + 1} / ${visibleShots.length}`;
+      lbOriginal.href = shot.full;
+      if (!dialog.open) dialog.showModal();
+    }
+
+    async function loadCloudinary(bust = false) {
+      if (!cloudName) {
+        loadingEl.hidden = true;
+        refreshBtn.hidden = true;
+        if (allShots.length === 0) {
+          sourceEl.hidden = true;
+          emptyEl.hidden = false;
+          emptyTitle.textContent = 'No photos posted yet';
+          emptyDesc.textContent = 'Screenshots from ROM and kernel builds will appear here soon.';
+        }
+        return;
+      }
+
+      if (allShots.length === 0) loadingEl.hidden = false;
+      const q = bust ? `?_t=${Date.now()}` : '';
+      const endpoint = `https://res.cloudinary.com/${encodeURIComponent(cloudName)}/image/list/${encodeURIComponent(boardTag)}.json${q}`;
+
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { resources?: CloudinaryResource[] };
+        const liveItems = (data.resources ?? []).map((item) => parseCloudinaryItem(item, cloudName));
+        const merged = new Map<string, Shot>();
+        for (const s of liveItems) merged.set(s.id, s);
+        for (const s of initialShots) if (!merged.has(s.id)) merged.set(s.id, s);
+        allShots = [...merged.values()].sort(
+          (a, b) => Number(b.android || 0) - Number(a.android || 0) || b.iteration - a.iteration,
+        );
+
+        loadingEl.hidden = true;
+        refreshBtn.hidden = false;
+
+        if (allShots.length === 0) {
+          sourceEl.hidden = true;
+          toolbar.hidden = true;
+          grid.innerHTML = '';
+          emptyEl.hidden = false;
+          emptyTitle.textContent = 'No photos posted yet';
+          emptyDesc.textContent = 'Screenshots from ROM and kernel builds will appear here soon.';
+          return;
+        }
+
+        sourceEl.hidden = false;
+        sourceEl.textContent = `${allShots.length} ${allShots.length === 1 ? 'photo' : 'photos'}`;
+        rebuildFilters();
+        renderGrid();
+      } catch {
+        loadingEl.hidden = true;
+        if (allShots.length > 0) {
+          sourceEl.hidden = false;
+          sourceEl.textContent = `${allShots.length} ${allShots.length === 1 ? 'photo' : 'photos'}`;
+          return;
+        }
+        sourceEl.hidden = true;
+        refreshBtn.hidden = true;
+        toolbar.hidden = true;
+        grid.innerHTML = '';
+        emptyEl.hidden = false;
+        emptyTitle.textContent = 'No photos posted yet';
+        emptyDesc.textContent = 'Screenshots from ROM and kernel builds will appear here soon.';
+      }
+    }
+
+    romFiltersEl.addEventListener('change', (e) => {
+      const target = e.target as HTMLInputElement;
+      if (target?.name === 'board-rom') {
+        activeRom = target.value;
+        currentPage = 1;
+        renderGrid();
+      }
+    });
+
+    androidFiltersEl.addEventListener('change', (e) => {
+      const target = e.target as HTMLInputElement;
+      if (target?.name === 'board-android') {
+        activeAndroid = target.value;
+        currentPage = 1;
+        renderGrid();
+      }
+    });
+
+    pagePrevBtn.addEventListener('click', () => goToPage(currentPage - 1));
+    pageNextBtn.addEventListener('click', () => goToPage(currentPage + 1));
+    pageNumbersEl.addEventListener('click', (event) => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-page]');
+      if (!btn) return;
+      const page = Number.parseInt(btn.dataset.page || '', 10);
+      if (Number.isFinite(page)) goToPage(page);
+    });
+
+    grid.addEventListener('click', (event) => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-open-shot]');
+      if (!btn) return;
+      const idx = visibleShots.findIndex((s) => s.id === btn.dataset.openShot);
+      if (idx >= 0) openLightbox(idx);
+    });
+
+    refreshBtn.addEventListener('click', () => loadCloudinary(true));
+    lbClose.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', stopVideo);
+    lbPrev.addEventListener('click', () => openLightbox(currentIndex - 1));
+    lbNext.addEventListener('click', () => openLightbox(currentIndex + 1));
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') openLightbox(currentIndex - 1);
+      if (e.key === 'ArrowRight') openLightbox(currentIndex + 1);
+    });
+
+    loadCloudinary(false);
+  }
+
+  initBoard();
+  document.addEventListener('astro:page-load', initBoard);
+</script>
+
+<style>
+  .intro {
+    display: grid;
+    gap: 18px;
+    padding-block: clamp(1.5rem, 4vw, 2.5rem) 1.75rem;
+  }
+
+  /* M3 Expressive Hero Panel */
+  .panel {
+    view-transition-class: morph;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 24px;
+    padding: clamp(24px, 4vw, 38px);
+    overflow: hidden;
+    border-radius: var(--shape-xxl);
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .panel .decor {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: -55%;
+    inset-inline-end: -6%;
+    block-size: 195%;
+    aspect-ratio: 1;
+    background-color: var(--md-sys-color-tertiary);
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  .panel .shape-icon {
+    --shape-icon-size: 76px;
+    --shape-bg: var(--md-sys-color-tertiary);
+    --shape-fg: var(--md-sys-color-on-tertiary);
+  }
+
+  .panel-text {
+    flex: 1 1 min(100%, 16rem);
+    display: grid;
+    gap: 4px;
+    min-inline-size: 0;
+  }
+
+  .panel-kicker {
+    margin: 0;
+    font: var(--type-label-l-em);
+    opacity: 0.85;
+  }
+
+  .panel-text h1 {
+    margin: 0;
+    font: var(--type-display-s-em);
+    font-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.55rem);
+    letter-spacing: -0.015em;
+  }
+
+  .panel-text p:last-child {
+    margin: 2px 0 0;
+    font: var(--type-body-l);
+    opacity: 0.92;
+    max-inline-size: 56ch;
+  }
+
+  .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 40px;
+    padding: 0 14px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: color-mix(in srgb, var(--md-sys-color-on-tertiary-container) 14%, transparent);
+    color: var(--md-sys-color-on-tertiary-container);
+    font: var(--type-label-l-em);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .refresh-btn {
+    --btn-bg: var(--md-sys-color-tertiary);
+    --btn-fg: var(--md-sys-color-on-tertiary);
+  }
+
+  .status-pill[hidden],
+  .refresh-btn[hidden],
+  .board-toolbar[hidden],
+  .board-filters[hidden],
+  .board-pagination[hidden],
+  .m3-progress[hidden],
+  .empty-card[hidden] {
+    display: none;
+  }
+
+  .board-section {
+    view-transition-class: morph;
+    display: grid;
+    gap: 20px;
+    scroll-margin-block-start: calc(var(--top-bar-height) + 1rem);
+  }
+
+  .board-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+  }
+
+  .board-toolbar :global(.board-segment) {
+    gap: 7px;
+  }
+
+  .board-toolbar :global(.chip-emblem) {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .shot-count {
+    margin-inline-start: auto;
+    font: var(--type-label-l);
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Material 3 Expressive linear indeterminate progress indicator (component tokens per §3.11) */
+  .m3-progress {
+    position: relative;
+    block-size: var(--md-comp-progress-indicator-track-height, 4px);
+    inline-size: 100%;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-comp-progress-indicator-track-color, var(--md-sys-color-surface-container-highest));
+  }
+
+  .m3-progress-bar {
+    position: absolute;
+    inset-block: 0;
+    inline-size: 40%;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-comp-progress-indicator-active-color, var(--md-sys-color-primary));
+    animation: m3-indeterminate 1.4s cubic-bezier(0.2, 0, 0, 1) infinite;
+  }
+
+  @keyframes m3-indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(350%);
+    }
+  }
+
+  /* 9 items per page: symmetric 3x3 grid on medium/expanded screens, 2-col on compact. */
+  .shot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .shot-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .shot-grid :global(.shot-item) {
+    display: grid;
+    min-inline-size: 0;
+    animation: shot-enter 440ms cubic-bezier(0.2, 0, 0, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+
+  @keyframes shot-enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .shot-grid :global(.shot-btn) {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--spring-default-effects),
+      border-color var(--spring-default-effects),
+      border-radius var(--spring-fast-spatial);
+  }
+
+  .shot-grid :global(.shot-btn:hover) {
+    background-color: var(--md-sys-color-surface-container);
+    border-color: var(--md-sys-color-primary);
+  }
+
+  .shot-grid :global(.shot-btn:active) {
+    border-radius: var(--md-sys-shape-corner-large);
+  }
+
+  .shot-grid :global(.shot-frame) {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    max-block-size: 22rem;
+    inline-size: 100%;
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container-lowest);
+  }
+
+  .shot-grid :global(.shot-frame img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: scale var(--spring-default-spatial);
+  }
+
+  .shot-grid :global(.shot-btn:hover .shot-frame img) {
+    scale: 1.045;
+  }
+
+  .shot-grid :global(.shot-meta) {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 12px 14px 14px;
+    min-inline-size: 0;
+  }
+
+  .shot-grid :global(.shot-badges) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .shot-grid :global(.shot-brand) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    font: var(--type-label-m-em);
+  }
+
+  .shot-grid :global(.shot-ver) {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--type-label-m-em);
+  }
+
+  .shot-grid :global(.shot-title) {
+    font: var(--type-title-s-em);
+    color: var(--md-sys-color-on-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .shot-grid :global(.shot-sub) {
+    font: var(--type-label-s);
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Material 3 Expressive Pagination (Connected button group + 48dp touch targets) */
+  .board-pagination {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding-block-start: 6px;
+  }
+
+  .pagination-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .page-nav {
+    --btn-height: 48px;
+    --btn-pad: 18px;
+    --icon-size: 18px;
+    font: var(--type-label-l-em);
+  }
+
+  .page-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .page-group :global(.page-btn) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    padding-inline: 14px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-small);
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--type-label-l);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color var(--spring-default-effects),
+      color var(--spring-default-effects),
+      border-radius var(--spring-fast-spatial);
+  }
+
+  .page-group :global(.page-btn:first-child) {
+    border-start-start-radius: var(--md-sys-shape-corner-full);
+    border-end-start-radius: var(--md-sys-shape-corner-full);
+  }
+
+  .page-group :global(.page-btn:last-child) {
+    border-start-end-radius: var(--md-sys-shape-corner-full);
+    border-end-end-radius: var(--md-sys-shape-corner-full);
+  }
+
+  .page-group :global(.page-btn:hover) {
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .page-group :global(.page-btn:active) {
+    border-radius: var(--md-sys-shape-corner-extra-small);
+  }
+
+  .page-group :global(.page-btn[aria-current='page']) {
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font: var(--type-label-l-em);
+    font-variation-settings: var(--font-rond-ui);
+  }
+
+  .page-group :global(.page-ellipsis) {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 32px;
+    min-block-size: 48px;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--type-label-l);
+  }
+
+  .page-summary {
+    margin: 0;
+    font: var(--type-label-m);
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 22px;
+    padding: clamp(22px, 3.5vw, 32px);
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .empty-card .shape-icon {
+    --shape-icon-size: 56px;
+    --shape-bg: var(--md-sys-color-secondary-container);
+    --shape-fg: var(--md-sys-color-on-secondary-container);
+    flex-shrink: 0;
+  }
+
+  .empty-copy {
+    display: grid;
+    gap: 4px;
+    min-inline-size: 0;
+    flex: 1 1 min(100%, 20rem);
+  }
+
+  .empty-copy h2 {
+    margin: 0;
+    font: var(--type-title-l-em);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .empty-copy p {
+    margin: 0;
+    font: var(--type-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+    max-inline-size: 62ch;
+  }
+
+  .empty-copy code {
+    padding: 0.1em 0.42em;
+    border-radius: var(--md-sys-shape-corner-small);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-ref-typeface-mono);
+    font-size: 0.85em;
+  }
+
+  /* Material 3 Expressive Lightbox Dialog with spring entrance */
+  .lightbox {
+    margin: auto;
+    padding: 0;
+    inline-size: min(94vw, 58rem);
+    max-block-size: 92dvh;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.92) translateY(14px);
+    transition:
+      opacity var(--spring-default-effects),
+      transform var(--spring-default-spatial),
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
+  }
+
+  .lightbox[open] {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  @starting-style {
+    .lightbox[open] {
+      opacity: 0;
+      transform: scale(0.92) translateY(14px);
+    }
+  }
+
+  .lightbox::backdrop {
+    background-color: color-mix(in srgb, var(--md-sys-color-scrim) 0%, transparent);
+    backdrop-filter: blur(0px);
+    transition:
+      background-color var(--spring-default-effects),
+      backdrop-filter var(--spring-default-effects),
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
+  }
+
+  .lightbox[open]::backdrop {
+    background-color: color-mix(in srgb, var(--md-sys-color-scrim) 80%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  @starting-style {
+    .lightbox[open]::backdrop {
+      background-color: color-mix(in srgb, var(--md-sys-color-scrim) 0%, transparent);
+      backdrop-filter: blur(0px);
+    }
+  }
+
+  .lb-shell {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    max-block-size: 92dvh;
+  }
+
+  .lb-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 14px 18px;
+    border-block-end: 1px solid var(--md-sys-color-outline-variant);
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  .lb-titles {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .lb-title {
+    margin: 0;
+    font: var(--type-title-m-em);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .lb-sub {
+    margin: 0;
+    font: var(--type-label-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .lb-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lb-counter {
+    font: var(--type-label-m-em);
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+    padding-inline: 6px;
+  }
+
+  .lb-open {
+    min-block-size: 40px;
+    padding-inline: 14px;
+    font: var(--type-label-l-em);
+  }
+
+  .icon-btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: var(--md-sys-shape-corner-full);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+    cursor: pointer;
+    --icon-size: 20px;
+    transition:
+      background-color var(--spring-fast-effects),
+      color var(--spring-fast-effects),
+      border-radius var(--spring-fast-spatial);
+  }
+
+  .icon-btn:hover {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    border-radius: var(--md-sys-shape-corner-medium);
+  }
+
+  .icon-btn:active {
+    border-radius: var(--md-sys-shape-corner-small);
+  }
+
+  .lb-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    min-block-size: 0;
+    background-color: var(--md-sys-color-surface-container-lowest);
+  }
+
+  .shot-grid :global(.video-badge) {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 88%, transparent);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface);
+    font: var(--type-label-m-em);
+    backdrop-filter: blur(6px);
+  }
+
+  .lb-img,
+  .lb-video {
+    display: block;
+    margin-inline: auto;
+    max-inline-size: 100%;
+    max-block-size: calc(92dvh - 110px);
+    object-fit: contain;
+    border-radius: var(--md-sys-shape-corner-medium);
+    transition:
+      opacity var(--spring-fast-effects),
+      transform var(--spring-fast-spatial);
+  }
+
+  .lb-img[hidden],
+  .lb-video[hidden] {
+    display: none;
+  }
+
+  .lb-img.is-swapping {
+    opacity: 0.25;
+    transform: scale(0.97);
+  }
+
+  :global(:root[data-motion='lite']) .shot-grid :global(.shot-item),
+  :global(:root[data-motion='lite']) .m3-progress-bar {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shot-grid :global(.shot-item),
+    .m3-progress-bar {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .panel {
+      gap: 14px;
+      padding: 18px;
+      border-radius: var(--shape-xl);
+    }
+
+    .panel .shape-icon {
+      --shape-icon-size: 54px;
+    }
+
+    .board-filters {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      gap: 6px;
+    }
+
+    .board-toolbar :global(.board-segment) {
+      border-radius: var(--md-sys-shape-corner-full);
+    }
+
+    .shot-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .shot-grid :global(.shot-btn) {
+      border-radius: var(--md-sys-shape-corner-large);
+    }
+
+    .shot-grid :global(.shot-frame) {
+      max-block-size: 15rem;
+    }
+
+    .pagination-controls {
+      gap: 6px;
+    }
+
+    .page-nav {
+      --btn-pad: 12px;
+      --btn-gap: 4px;
+    }
+
+    .lb-stage {
+      padding: 10px;
+      gap: 6px;
+    }
+  }
+</style>

@@ -51,7 +51,7 @@ const { current } = Astro.props;
     position: fixed;
     inset-block-end: max(12px, env(safe-area-inset-bottom));
     inset-inline: 0;
-    z-index: 20;
+    z-index: 40;
     inline-size: max-content;
     max-inline-size: calc(100vw - 16px);
     margin-inline: auto;
@@ -162,8 +162,8 @@ const { current } = Astro.props;
     }
 
     .icon-pill {
-      inline-size: 46px;
-      block-size: 28px;
+      inline-size: min(56px, 100%);
+      block-size: 30px;
       border-radius: var(--md-sys-shape-corner-full);
       --icon-size: 20px;
     }
@@ -186,7 +186,7 @@ const { current } = Astro.props;
       overflow: hidden;
       text-overflow: ellipsis;
       font-size: 0.6875rem;
-      line-height: 1.15;
+      line-height: 1.25;
     }
   }
 </style>

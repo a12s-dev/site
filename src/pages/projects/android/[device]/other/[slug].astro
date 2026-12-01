@@ -4,6 +4,7 @@
 import '@astrojs/starlight/style/markdown.css';
 import '../../../../../styles/starlight.css';
 import Base from '../../../../../layouts/Base.astro';
+import DisforaComments from '../../../../../components/DisforaComments.astro';
 import Icon from '../../../../../components/Icon.astro';
 import ReleaseLogo from '../../../../../components/ReleaseLogo.astro';
 import { detectReleaseBrand, releaseBrandMeta } from '../../../../../lib/brands';
@@ -181,6 +182,8 @@ const fileIcon =
         </div>
       </section>
     </div>
+
+    <DisforaComments />
   </article>
 </Base>
 

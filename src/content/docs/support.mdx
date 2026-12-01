@@ -1,6 +1,6 @@
 ---
 title: Support
-description: Where to ask for help, how to report a bug and how to help the project.
+description: Where to ask for help, sponsor build compute via ServerHive, report bugs, and contribute.
 ---
 
 {/* SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE. */}
@@ -9,37 +9,46 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 ## Get help
 
-Most answers are already in the [FAQ](../faq/) and the [guides](../docs/). If you are still stuck, ask.
+Check the [FAQ](../faq/) and device [guides](../docs/) first. If your issue is not covered there, reach out through one of the channels below.
 
 <CardGrid>
-  <LinkCard title="Telegram" description="The quickest way to reach us and other users. t.me/Varifocal" href="https://t.me/Varifocal" />
-  <LinkCard title="Discord" description="Hang out, ask questions, or test builds. discord.gg/rmVETGuNx6" href="https://discord.gg/rmVETGuNx6" />
-  <LinkCard title="GitHub" description="Source code and releases. github.com/varifocal" href="https://github.com/varifocal" />
-  <LinkCard title="Email" description="For anything that does not fit a chat. varifocall@gmail.com" href="mailto:varifocall@gmail.com" />
-  <LinkCard title="Project on GitHub" description="Device, kernel and vendor trees. github.com/a12s-dev" href="https://github.com/a12s-dev" />
+  <LinkCard title="Telegram" description="Fastest place to reach maintainers and other users. t.me/Varifocal" href="https://t.me/Varifocal" />
+  <LinkCard title="Discord" description="Testing feedback, build chat, and questions. discord.gg/rmVETGuNx6" href="https://discord.gg/rmVETGuNx6" />
+  <LinkCard title="GitHub" description="Personal repos and tools. github.com/varifocal" href="https://github.com/varifocal" />
+  <LinkCard title="a12s-dev on GitHub" description="Device, kernel, and vendor trees. github.com/a12s-dev" href="https://github.com/a12s-dev" />
+  <LinkCard title="Email" description="Longer reports or private questions. varifocall@gmail.com" href="mailto:varifocall@gmail.com" />
 </CardGrid>
 
-## Report a bug
+## Sponsor build compute
 
-A good report gets fixed much faster. Include:
+Building full Android 17 ROMs like LineageOS 24.0 and Evolution X 12.4 from source takes high-core-count CPUs, plenty of RAM, and fast NVMe storage. If you want to help keep builds running and speed up releases, you can sponsor build server compute directly through ServerHive.
 
-- **Your model number**, from Settings, About phone.
-- **The exact build**, for example `Release 1 (rom38)` or the kernel version.
-- **What you did, what you expected and what happened.** Steps to make it happen again are gold.
-- **Logs**, if you can get them. With USB debugging on, run these on your computer right after the problem shows up:
+<LinkCard
+  title="Sponsor compute on ServerHive"
+  description="Fund ROM and kernel build server compute for Varifocal via Telegram (@ServerHive_bot)."
+  href="https://t.me/ServerHive_bot?start=dev_SDPMYQ"
+/>
 
-  ```sh
-  adb logcat -d > logcat.txt
-  adb shell dmesg > dmesg.txt
-  ```
+## Reporting a bug
 
-  `dmesg` needs root on most builds. Send the `logcat.txt` anyway if it does not work.
+Specific bug reports get fixed; "camera broken" without details usually cannot be reproduced. Include:
 
-Check the **Known issues** in the release notes first, your bug might already be on the list.
+1. **Model number** from **Settings** -> **About phone** (for example `SM-A127F/DS`).
+2. **Exact release tag and build** (for example `release-4`, `evox-12.4-20261201`, or `Muru v2.0 muru-balanced-los`).
+3. **Reproduction steps:** what you did, what you expected, and what happened instead.
+4. **Logs** captured right after reproducing the bug with USB debugging enabled:
 
-## Help the project
+   ```sh
+   adb logcat -d > logcat.txt
+   adb shell dmesg > dmesg.txt
+   ```
 
-- **Try the test builds** and report what breaks.
-- **Share the site** with other Galaxy A12 owners.
-- **Fix something.** The guides on this site can be edited on GitHub, and the build trees live under
-  [a12s-dev](https://github.com/a12s-dev).
+   `dmesg` requires root on `user` builds. Send `logcat.txt` even if `dmesg` fails.
+
+Check the **Known issues** section of the release notes before posting in case the bug is already tracked.
+
+## Contributing
+
+- Test pre-release builds and attach logs when something breaks.
+- Edit any doc or blog page directly via the **Edit & open PR** button at the bottom of the page.
+- Device, kernel, and vendor repositories live under [github.com/a12s-dev](https://github.com/a12s-dev).

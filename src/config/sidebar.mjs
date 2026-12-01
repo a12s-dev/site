@@ -13,24 +13,25 @@ export const starlightSidebar = [
     items: [
       { label: 'Before you flash', link: '/docs/a12s/before-you-flash/' },
       { label: 'Unlock the bootloader', link: '/docs/a12s/unlock-bootloader/' },
-      { label: 'Install LineageOS', link: '/docs/a12s/install-lineageos/' },
-      { label: 'Flash the SukiSU kernel', link: '/docs/a12s/flash-kernel/' },
-      { label: 'Root & GSI (Magisk + TWRP)', link: '/docs/a12s/root-and-gsi/' },
+      { label: 'Install LineageOS / Evolution X', link: '/docs/a12s/install-lineageos/' },
+      { label: 'Flash a custom kernel', link: '/docs/a12s/flash-kernel/' },
+      { label: 'Root and GSI (Magisk + TWRP)', link: '/docs/a12s/root-and-gsi/' },
       { label: 'Updating', link: '/docs/a12s/updating/' },
     ],
   },
   {
     label: 'Lenovo K8 Plus (marino)',
     items: [
-      { label: 'Root & TWRP', link: '/docs/marino/root-and-twrp/' },
+      { label: 'Root and TWRP', link: '/docs/marino/root-and-twrp/' },
       { label: 'Install a GSI ROM', link: '/docs/marino/install-gsi/' },
-      { label: 'Troubleshooting & FAQ', link: '/docs/marino/troubleshooting/' },
+      { label: 'Troubleshooting and FAQ', link: '/docs/marino/troubleshooting/' },
     ],
   },
   {
     label: 'Blog',
     items: [
       { label: 'All posts', link: '/blog/' },
+      { label: 'Image board', link: '/blog/board/' },
       { autogenerate: { directory: 'blog' } },
     ],
   },

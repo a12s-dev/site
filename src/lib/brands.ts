@@ -2,12 +2,24 @@
 // Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 
 /** Brand identifiers matched to Android ROMs, recoveries, kernels, and packages. */
-export type ReleaseBrand = 'lineageos' | 'twrp' | 'kernelsu' | 'magisk' | 'gapps' | 'tool';
+export type ReleaseBrand =
+  | 'lineageos'
+  | 'evox'
+  | 'muru'
+  | 'sukisu'
+  | 'kernelsu'
+  | 'twrp'
+  | 'magisk'
+  | 'gapps'
+  | 'tool';
 
 export const releaseBrandMeta: Record<ReleaseBrand, { label: string }> = {
   lineageos: { label: 'LineageOS' },
-  twrp: { label: 'TWRP' },
+  evox: { label: 'Evolution X' },
+  muru: { label: 'Muru' },
+  sukisu: { label: 'SukiSU Ultra' },
   kernelsu: { label: 'KernelSU' },
+  twrp: { label: 'TWRP' },
   magisk: { label: 'Magisk' },
   gapps: { label: 'Open GApps' },
   tool: { label: 'Android Package' },
@@ -16,9 +28,12 @@ export const releaseBrandMeta: Record<ReleaseBrand, { label: string }> = {
 /** Detects the best matching Android project logo from a release title, tag, or category. */
 export function detectReleaseBrand(text: string, fallbackCategory?: string): ReleaseBrand {
   const s = text.toLowerCase();
+  if (/\b(evolution\s?x|evox)\b/.test(s)) return 'evox';
   if (/\b(lineageos|lineage|los\s?\d+)\b/.test(s)) return 'lineageos';
+  if (/\b(muru)\b/.test(s)) return 'muru';
+  if (/\b(sukisu)\b/.test(s)) return 'sukisu';
+  if (/\b(kernelsu|ksun|ksu)\b/.test(s)) return 'kernelsu';
   if (/\b(twrp|team\s?win)\b/.test(s)) return 'twrp';
-  if (/\b(sukisu|kernelsu|ksu)\b/.test(s)) return 'kernelsu';
   if (/\b(gapps|deviceid|nikgapps|mindthegapps|opengapps)\b/.test(s)) return 'gapps';
   if (/\b(magisk|zygisk|lsposed)\b/.test(s)) return 'magisk';
   if (fallbackCategory === 'recoveries') return 'twrp';

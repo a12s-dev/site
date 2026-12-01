@@ -26,8 +26,10 @@ const curatedFile = z.object({
 });
 
 const category = z.object({
-  /** owner/name of the repo whose GitHub releases are the builds. */
+  /** owner/name of a single repo whose GitHub releases are the builds. */
   repo: z.string().optional(),
+  /** Optional list of owner/name repos when builds in this category come from multiple repositories. */
+  repos: z.array(z.string()).default([]),
   summary: z.string(),
   /** Curated direct downloads (e.g. TWRP images, LOS 15.1 activator, GSI tars). */
   files: z.array(curatedFile).default([]),

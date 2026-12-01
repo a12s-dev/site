@@ -250,6 +250,7 @@ const letters: [string, number, number, number, number, number, number, number][
 <style>
   .wordmark-stage {
     inline-size: 100%;
+    overflow: clip;
     view-timeline-name: --wordmark;
     view-timeline-axis: block;
   }
@@ -260,7 +261,7 @@ const letters: [string, number, number, number, number, number, number, number][
     font-size: clamp(2.05rem, 10.6vw, 11.5rem);
     line-height: 0.95;
     letter-spacing: -0.02em;
-    color: #f5f5f5;
+    color: var(--md-sys-color-on-surface);
     user-select: none;
     margin-inline-start: -0.02em;
     max-inline-size: 100%;
@@ -440,14 +441,14 @@ const letters: [string, number, number, number, number, number, number, number][
 
   @keyframes wordmark-grow {
     0% {
-      scale: 0.36;
-      translate: 0 0.42em;
-      opacity: 0.35;
+      scale: 0.62;
+      translate: 0 0.06em;
+      opacity: 0.72;
     }
     55% {
-      scale: 0.72;
-      translate: 0 0.14em;
-      opacity: 0.85;
+      scale: 0.86;
+      translate: 0 0.02em;
+      opacity: 0.92;
     }
     100% {
       scale: 1;
@@ -458,8 +459,8 @@ const letters: [string, number, number, number, number, number, number, number][
 
   @keyframes wordmark-letter-rise {
     0% {
-      translate: 0 0.24em;
-      opacity: 0.3;
+      translate: 0 0.08em;
+      opacity: 0.65;
     }
     100% {
       translate: 0 0;

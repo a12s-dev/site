@@ -64,9 +64,15 @@ const hasTrail = trail.length > 0;
         const Tag = item.href ? 'a' : 'span';
         const showOnMobile = isLast;
 
+        const sepName = item.transitionName ? `sep-${item.transitionName}` : undefined;
+
         return (
           <>
-            <Icon name="chevron_right" class:list={['sep', { 'hide-mobile': !showOnMobile }]} />
+            <Icon
+              name="chevron_right"
+              class:list={['sep', { 'hide-mobile': !showOnMobile }]}
+              style={sepName ? `view-transition-name: ${sepName}` : undefined}
+            />
             {isChip ? (
               <Tag
                 class:list={['crumb-chip', { state: Boolean(item.href), 'hide-mobile': !showOnMobile }]}
@@ -154,6 +160,7 @@ const hasTrail = trail.length > 0;
   }
 
   .sep {
+    view-transition-class: crumb;
     color: var(--md-sys-color-outline);
     flex-shrink: 0;
   }

@@ -3,12 +3,20 @@
 // Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Base from '../../../../../layouts/Base.astro';
 import BuildRow from '../../../../../components/BuildRow.astro';
-import FilterSegments from '../../../../../components/FilterSegments.astro';
 import Icon from '../../../../../components/Icon.astro';
 import ReleaseLogo from '../../../../../components/ReleaseLogo.astro';
-import { detectReleaseBrand } from '../../../../../lib/brands';
+import { detectReleaseBrand, releaseBrandMeta, type ReleaseBrand } from '../../../../../lib/brands';
 import { categories, categoryIds, type CategoryId } from '../../../../../lib/categories';
-import { curatedCategoryPath, curatedSlug, getBuilds, getDevices, guideFor, latestOfficial, type Device } from '../../../../../lib/data';
+import {
+  categoryRepos,
+  curatedCategoryPath,
+  curatedSlug,
+  getBuilds,
+  getDevices,
+  guideFor,
+  latestOfficial,
+  type Device,
+} from '../../../../../lib/data';
 import { plural } from '../../../../../lib/format';
 import { morphStyle } from '../../../../../lib/shapes';
 import { url, vtName } from '../../../../../lib/url';
@@ -19,7 +27,7 @@ export async function getStaticPaths() {
     categoryIds
       .filter((category) => {
         const src = device.data.categories[category];
-        return Boolean(src.repo) || src.files.length > 0;
+        return categoryRepos(src).length > 0 || src.files.length > 0;
       })
       .map((category) => ({ params: { device: device.id, category }, props: { device, category } })),
   );
@@ -34,13 +42,26 @@ const { device, category } = Astro.props;
 const info = categories[category];
 const { name, codename, brand } = device.data;
 const source = device.data.categories[category];
-const builds = source.repo ? await getBuilds(device.id, category) : [];
+const repos = categoryRepos(source);
+const builds = repos.length > 0 ? await getBuilds(device.id, category) : [];
 const curatedFiles = source.files;
 const totalCount = builds.length + curatedFiles.length;
 const latest = latestOfficial(builds);
 const tests = builds.filter((build) => build.data.prerelease).length;
 const guide = guideFor(device.id, category) ?? device.data.guide;
-const repo = source.repo;
+
+const brandCounts = new Map<ReleaseBrand, number>();
+for (const build of builds) {
+  const b = detectReleaseBrand(`${build.data.title} ${build.data.subtitle ?? ''} ${build.data.tag}`, category);
+  brandCounts.set(b, (brandCounts.get(b) ?? 0) + 1);
+}
+const brandFilters = [...brandCounts.entries()].map(([id, count]) => ({
+  id,
+  label: releaseBrandMeta[id].label,
+  count,
+}));
+const hasBrandFilters = brandFilters.length > 1;
+const hasChannelFilters = tests > 0 && tests < builds.length;
 
 const iconFor = (kind: string) =>
   kind === 'zip' || kind === 'tar'
@@ -93,34 +114,75 @@ const iconFor = (kind: string) =>
 
   {
     builds.length > 0 && (
-      <section class="page builds" aria-label="GitHub Release Builds" data-filter-scope>
-        {tests > 0 && tests < builds.length && (
-          <FilterSegments
-            name="channel"
-            label="Show builds"
-            options={[
-              { value: 'all', label: `All (${builds.length})` },
-              { value: 'official', label: 'Official' },
-              { value: 'test', label: 'Test' },
-            ]}
-          />
+      <section class="page builds" aria-label="GitHub Release Builds" data-build-filter-scope>
+        {(hasBrandFilters || hasChannelFilters) && (
+          <div class="filter-bar rise" style="--i: 0">
+            {hasBrandFilters && (
+              <fieldset class="connected-group brand-filter-group">
+                <legend class="sr-only">Filter by project</legend>
+                <label class="segment brand-segment">
+                  <input type="radio" name="brand" value="all" checked data-brand-filter />
+                  <span>All ({builds.length})</span>
+                </label>
+                {brandFilters.map((bf) => (
+                  <label class="segment brand-segment">
+                    <input type="radio" name="brand" value={bf.id} data-brand-filter />
+                    <ReleaseLogo brand={bf.id} size="chip" />
+                    <span>
+                      {bf.label} ({bf.count})
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
+
+            {hasChannelFilters && (
+              <fieldset class="connected-group channel-filter-group">
+                <legend class="sr-only">Filter by release channel</legend>
+                <label class="segment">
+                  <input type="radio" name="channel" value="all" checked data-channel-filter />
+                  <span>All</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="channel" value="official" data-channel-filter />
+                  <span>Official</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="channel" value="test" data-channel-filter />
+                  <span>Test</span>
+                </label>
+              </fieldset>
+            )}
+
+            <span class="filter-count" data-filter-count>
+              {plural(builds.length, 'build')}
+            </span>
+          </div>
         )}
 
-        <ul class="list-group">
+        <ul class="list-group" data-build-list>
           {builds.map((build) => (
             <BuildRow build={build} latest={build === latest} />
           ))}
         </ul>
 
+        <p class="empty filter-empty" data-filter-empty hidden>
+          No builds match this filter combination.
+        </p>
+
         <p class="legend">
           <strong>Official</strong> builds are tested for daily use. <strong>Test</strong> builds include newer changes
           and may contain bugs.
         </p>
-        {repo && (
-          <a class="btn btn-text source" href={`https://github.com/${repo}/releases`}>
-            <Icon name="open_in_new" />
-            All releases on GitHub
-          </a>
+        {repos.length > 0 && (
+          <div class="sources">
+            {repos.map((repo) => (
+              <a class="btn btn-text source" href={`https://github.com/${repo}/releases`}>
+                <Icon name="open_in_new" />
+                {repos.length === 1 ? 'All releases on GitHub' : `${repo.split('/').pop()} releases on GitHub`}
+              </a>
+            ))}
+          </div>
         )}
       </section>
     )
@@ -179,6 +241,78 @@ const iconFor = (kind: string) =>
     )
   }
 </Base>
+
+<script>
+  function initCategoryBuildFilters() {
+    const scope = document.querySelector<HTMLElement>('[data-build-filter-scope]');
+    if (!scope || scope.dataset.bound === '1') return;
+    scope.dataset.bound = '1';
+
+    const brandInputs = scope.querySelectorAll<HTMLInputElement>('[data-brand-filter]');
+    const channelInputs = scope.querySelectorAll<HTMLInputElement>('[data-channel-filter]');
+    const rows = scope.querySelectorAll<HTMLElement>('.build-row');
+    const countEl = scope.querySelector<HTMLElement>('[data-filter-count]');
+    const emptyEl = scope.querySelector<HTMLElement>('[data-filter-empty]');
+
+    let activeBrand = 'all';
+    let activeChannel = 'all';
+
+    const apply = () => {
+      const reduced =
+        document.documentElement.dataset.motion === 'lite' ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let shown = 0;
+      rows.forEach((row) => {
+        const matchBrand = activeBrand === 'all' || row.dataset.brand === activeBrand;
+        const matchChannel = activeChannel === 'all' || row.dataset.channel === activeChannel;
+        const visible = matchBrand && matchChannel;
+        const wasHidden = row.hasAttribute('data-filtered-out');
+        row.toggleAttribute('data-filtered-out', !visible);
+        if (visible) {
+          if (wasHidden && !reduced) {
+            row.animate(
+              [
+                { opacity: 0, transform: 'translateY(10px) scale(0.97)' },
+                { opacity: 1, transform: 'none' },
+              ],
+              { duration: 320, delay: shown * 25, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' },
+            );
+          }
+          shown++;
+        }
+      });
+      if (countEl) countEl.textContent = `${shown} ${shown === 1 ? 'build' : 'builds'}`;
+      if (emptyEl) emptyEl.hidden = shown > 0;
+    };
+
+    brandInputs.forEach((input) => {
+      input.addEventListener('change', () => {
+        activeBrand = input.value;
+        apply();
+      });
+    });
+
+    channelInputs.forEach((input) => {
+      input.addEventListener('change', () => {
+        activeChannel = input.value;
+        apply();
+      });
+    });
+
+    const initialBrand = new URLSearchParams(location.search).get('brand')?.toLowerCase();
+    if (initialBrand) {
+      const target = scope.querySelector<HTMLInputElement>(`[data-brand-filter][value="${CSS.escape(initialBrand)}"]`);
+      if (target) {
+        target.checked = true;
+        activeBrand = initialBrand;
+        apply();
+      }
+    }
+  }
+
+  initCategoryBuildFilters();
+  document.addEventListener('astro:page-load', initCategoryBuildFilters);
+</script>
 
 <style>
   .intro {
@@ -265,6 +399,28 @@ const iconFor = (kind: string) =>
   .curated {
     display: grid;
     gap: 16px;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+
+  .brand-segment {
+    gap: 7px;
+  }
+
+  .filter-count {
+    margin-inline-start: auto;
+    font: var(--type-label-l);
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filter-empty {
+    padding: 28px 20px;
   }
 
   .builds + .curated {
@@ -375,9 +531,15 @@ const iconFor = (kind: string) =>
     font-weight: 600;
   }
 
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-inline-start: -12px;
+  }
+
   .source {
     justify-self: start;
-    margin-inline-start: -12px;
   }
 
   @media (max-width: 40rem) {

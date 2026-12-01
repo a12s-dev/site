@@ -380,24 +380,75 @@
   color: var(--md-sys-color-on-surface);
 }
 
-.sl-markdown-content h2:not(:where(.not-content *)) {
-  margin-top: 2rem;
-  padding-bottom: 0.5rem;
+/* M3 Expressive full-width underlined section headings (both Starlight docs and release notes) */
+.sl-markdown-content .sl-heading-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper > :is(h2, h3, h4, h5, h6) {
+  flex: 1 1 auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2,
+.sl-markdown-content > h2:not(:where(.not-content *)),
+.sl-markdown-content section > h2:not(:where(.not-content *)) {
+  position: relative;
+  margin-top: 2.25rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.65rem;
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2::after,
+.sl-markdown-content > h2:not(:where(.not-content *))::after,
+.sl-markdown-content section > h2:not(:where(.not-content *))::after {
+  content: '';
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline-start: 0;
+  inline-size: 2.75rem;
+  block-size: 3px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h4 {
+  margin-top: 1.35rem;
+  margin-bottom: 0.45rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h5 {
+  margin-top: 1.1rem;
+  margin-bottom: 0.35rem;
+}
+
+.sl-markdown-content h2:not(:where(.not-content *)) {
   font: var(--type-headline-m-em);
   letter-spacing: var(--track-headline);
   font-variation-settings: var(--font-rond-headline);
 }
 
 .sl-markdown-content h3:not(:where(.not-content *)) {
-  margin-top: 1.5rem;
+  margin-top: 1.65rem;
+  margin-bottom: 0.55rem;
   font: var(--type-headline-s-em);
   letter-spacing: var(--track-headline);
   font-variation-settings: var(--font-rond-headline);
 }
 
 .sl-markdown-content h4:not(:where(.not-content *)) {
-  margin-top: 1.25rem;
+  margin-top: 1.3rem;
+  margin-bottom: 0.4rem;
   font: var(--type-title-l-em);
   letter-spacing: var(--track-title-l);
   font-variation-settings: var(--font-rond-title);
@@ -405,27 +456,17 @@
 
 .sl-markdown-content h5:not(:where(.not-content *)) {
   margin-top: 1rem;
+  margin-bottom: 0.3rem;
   font: var(--type-title-m-em);
   letter-spacing: var(--track-title-m);
   font-variation-settings: var(--font-rond-title);
 }
 
-/* M3 heading anchor icon buttons (48dp touch target, shape-small) */
-.sl-markdown-content .sl-heading-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.sl-markdown-content .sl-heading-wrapper > :is(h2, h3, h4, h5) {
-  flex: 1 1 auto;
-}
-
 .sl-markdown-content .sl-anchor-link {
   display: inline-grid;
   place-items: center;
-  inline-size: 32px;
-  block-size: 32px;
+  inline-size: 36px;
+  block-size: 36px;
   border-radius: var(--md-sys-shape-corner-full);
   color: var(--md-sys-color-on-surface-variant);
   text-decoration: none !important;
@@ -471,17 +512,46 @@
   overflow-wrap: anywhere;
 }
 
-/* Strict M3 data tables: surface-container + surface-container-high header + outline-variant dividers */
-.sl-markdown-content :is(table):not(:where(.not-content *)) {
+/* Strict M3 data tables: real full-width display:table inside a rounded scroll wrapper */
+.sl-markdown-content .vf-table-wrap:not(:where(.not-content *)) {
   display: block;
   inline-size: 100%;
   max-inline-size: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  margin-block: 1.25rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.sl-markdown-content .vf-table-wrap > table:not(:where(.not-content *)) {
+  display: table !important;
+  inline-size: 100% !important;
+  min-inline-size: 100%;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: var(--type-body-m);
+  letter-spacing: var(--track-body-m);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fallback for any table not wrapped by rehypeTableWrap */
+.sl-markdown-content :is(table):not(.vf-table-wrap > table):not(:where(.not-content *)) {
+  display: table;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  margin-block: 1.25rem;
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-corner-large);
+  overflow: hidden;
   background-color: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface);
   font: var(--type-body-m);
@@ -496,14 +566,19 @@
 .sl-markdown-content :is(th, td):not(:where(.not-content *)),
 .sl-markdown-content :is(th:first-child, td:first-child):not(:where(.not-content *)),
 .sl-markdown-content :is(th:last-child, td:last-child):not(:where(.not-content *)) {
-  padding: 0.75rem 1rem;
+  padding: 0.78rem 1rem;
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  text-align: start;
   vertical-align: top;
 }
 
+.sl-markdown-content :is(th + th, td + td):not(:where(.not-content *)) {
+  border-inline-start: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 48%, transparent);
+}
+
 .sl-markdown-content th:not(:where(.not-content *)) {
-  font: var(--type-title-s-em);
-  letter-spacing: var(--track-title-s);
+  font: var(--type-label-l-em);
+  letter-spacing: var(--track-label-l);
   color: var(--md-sys-color-on-surface);
   white-space: nowrap;
 }
@@ -512,16 +587,34 @@
   color: var(--md-sys-color-on-surface);
 }
 
+.sl-markdown-content tbody tr:nth-child(even) td:not(:where(.not-content *)) {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 2.5%, transparent);
+}
+
 .sl-markdown-content tbody tr:last-child td:not(:where(.not-content *)) {
   border-bottom: 0;
 }
 
 .sl-markdown-content tbody tr:hover td:not(:where(.not-content *)) {
-  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent);
+}
+
+.sl-markdown-content td:has(> img):not(:where(.not-content *)) {
+  text-align: center;
+  padding: 0.65rem;
+}
+
+.sl-markdown-content td img:not(:where(.not-content *)) {
+  display: block;
+  margin-inline: auto;
+  border-radius: var(--md-sys-shape-corner-medium);
 }
 
 .sl-markdown-content td code:not(:where(.not-content *)) {
   font-size: 0.8125rem;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 /* M3 divider using outlineVariant */
@@ -598,6 +691,12 @@
 .starlight-aside .starlight-aside__content a {
   color: inherit;
   text-decoration: underline;
+}
+
+.starlight-aside :not(pre) > code {
+  background-color: color-mix(in srgb, currentColor 14%, transparent) !important;
+  border-color: color-mix(in srgb, currentColor 24%, transparent) !important;
+  color: inherit !important;
 }
 
 /* Steps from @astrojs/starlight/components --------------------------------- */
@@ -984,25 +1083,95 @@ mobile-starlight-toc .dropdown a[aria-current='true'] {
   color: var(--md-sys-color-primary);
 }
 
-/* Starlight Tabs (original clean underline tabs + gliding indicator & panel motion) */
+/* Starlight Tabs (Material 3 Expressive contained primary tabs + gliding indicator) */
 
-starlight-tabs [role='tablist'] {
-  position: relative;
-  max-inline-size: 100%;
+starlight-tabs {
+  display: block;
+  margin-block: 1.25rem;
+  border-radius: var(--md-sys-shape-corner-large);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container-low);
+  overflow: hidden;
+}
+
+starlight-tabs .tablist-wrapper {
+  background-color: var(--md-sys-color-surface-container);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  padding-inline: 8px;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
 }
 
-starlight-tabs [role='tablist']::-webkit-scrollbar {
+starlight-tabs .tablist-wrapper::-webkit-scrollbar {
   display: none;
+}
+
+starlight-tabs [role='tablist'] {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  list-style: none;
+  overflow: visible !important;
+}
+
+starlight-tabs [role='tablist'] > li {
+  margin: 0 !important;
+  display: flex;
+}
+
+starlight-tabs [role='tab'] {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 48px;
+  margin: 0 !important;
+  padding: 0 18px !important;
+  border: 0 !important;
+  border-radius: var(--md-sys-shape-corner-medium) var(--md-sys-shape-corner-medium) 0 0;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  font: var(--type-label-l) !important;
+  letter-spacing: var(--track-label-l);
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition:
+    background-color var(--spring-fast-effects),
+    color var(--spring-default-effects);
+}
+
+starlight-tabs [role='tab']:hover {
+  background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+  color: var(--md-sys-color-on-surface) !important;
+}
+
+starlight-tabs [role='tab'][aria-selected='true'] {
+  color: var(--md-sys-color-primary) !important;
+  font: var(--type-label-l-em) !important;
+  font-variation-settings: var(--font-rond-ui);
+}
+
+starlight-tabs:not([data-vf-tabs-ready]) [role='tab'][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 12px;
+  block-size: 3px;
+  border-radius: 3px 3px 0 0;
+  background-color: var(--md-sys-color-primary);
 }
 
 starlight-tabs .vf-tab-indicator {
   position: absolute;
-  inset-block-end: -2px;
+  inset-block-end: 0;
   inset-inline-start: 0;
-  block-size: 2.5px;
-  border-radius: var(--shape-full);
+  block-size: 3px;
+  border-radius: 3px 3px 0 0;
   background-color: var(--md-sys-color-primary);
   pointer-events: none;
   opacity: 0;
@@ -1016,16 +1185,21 @@ starlight-tabs .vf-tab-indicator[data-ready] {
   opacity: 1;
 }
 
-starlight-tabs[data-vf-tabs-ready] [role='tab'][aria-selected='true'] {
-  border-color: transparent;
+starlight-tabs [role='tabpanel'] {
+  margin: 0 !important;
+  padding: 1.15rem 1.25rem;
 }
 
-starlight-tabs [role='tab'] {
-  transition: color var(--spring-default-effects);
+starlight-tabs [role='tabpanel'] > :first-child {
+  margin-top: 0 !important;
 }
 
-/* Expressive Code blocks: clean M3 block (no macOS traffic lights) + copy
- * transform overlay that turns the whole block into "Copied!" and restores. */
+starlight-tabs [role='tabpanel'] > :last-child {
+  margin-bottom: 0 !important;
+}
+
+/* Expressive Code & Shiki code blocks: unified M3 surface with dedicated header
+ * bar so the copy button NEVER overlaps code text (even long SHA-256 lines). */
 
 .expressive-code {
   max-inline-size: 100%;
@@ -1050,67 +1224,96 @@ starlight-tabs [role='tab'] {
   content: none !important;
 }
 
-/* Collapse empty terminal headers so shell blocks are pure clean blocks */
-.expressive-code .frame.is-terminal .header:has(.title:empty),
-.expressive-code .frame.is-terminal figcaption.header:not(:has(.title:not(:empty))) {
-  display: none !important;
-}
-
-/* Clean flat M3 label bar when an explicit filename title is provided */
+/* Always render a slim M3 header bar so language/filename + copy button live cleanly above code */
 .expressive-code .frame .header {
-  border: 0;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
-  background-color: var(--md-sys-color-surface-container);
-  padding-inline: 1rem;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  min-block-size: 40px !important;
+  padding: 0 3.25rem 0 1rem !important;
+  border: 0 !important;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant) !important;
+  background-color: var(--md-sys-color-surface-container) !important;
 }
 
-.expressive-code .frame.is-terminal .header {
-  justify-content: flex-start;
+.expressive-code .frame .header .title {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  font: var(--type-label-m-em) !important;
+  letter-spacing: var(--track-label-m) !important;
+}
+
+.expressive-code .frame .header .title::after {
+  display: none !important;
 }
 
 .expressive-code .frame pre {
   border: 0 !important;
   border-radius: 0 !important;
-  background-color: transparent !important;
+  margin: 0 !important;
+  background-color: var(--md-sys-color-surface-container-lowest) !important;
+  padding-block: 0.85rem !important;
+  font-size: 0.875rem !important;
+  line-height: 1.6 !important;
   transition:
     opacity 220ms cubic-bezier(0.2, 0, 0, 1),
     transform 260ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Keep the copy button floating crisply in the top-right corner of the block */
-.expressive-code .frame:not(:has(.header .title:not(:empty))) .copy {
-  inset-block-start: 0.5rem !important;
-  inset-inline-end: 0.5rem !important;
-  z-index: 3;
-}
-
-.expressive-code .frame:has(.header .title:not(:empty)) .copy {
-  inset-inline-end: 0.55rem !important;
-  z-index: 3;
-}
-
 .expressive-code .frame pre code {
-  padding-inline-end: 3.25rem;
+  padding-inline: 0 !important;
+}
+
+.expressive-code .frame .ec-line .code {
+  padding-inline: 1rem !important;
+}
+
+/* Pin copy button strictly inside the 40px header bar (zero overlap with code) */
+.expressive-code .frame .copy {
+  position: absolute !important;
+  inset-block-start: 4px !important;
+  inset-inline-end: 6px !important;
+  margin: 0 !important;
+  z-index: 3;
 }
 
 .expressive-code .copy button {
-  border-radius: var(--shape-m) !important;
+  inline-size: 32px !important;
+  block-size: 32px !important;
+  border-radius: var(--md-sys-shape-corner-small) !important;
   background-color: var(--md-sys-color-surface-container-high) !important;
   border: 1px solid var(--md-sys-color-outline-variant) !important;
   color: var(--md-sys-color-on-surface-variant) !important;
-  opacity: 0.88 !important;
+  opacity: 1 !important;
   transition:
     background-color var(--spring-fast-effects),
     color var(--spring-fast-effects),
-    opacity var(--spring-fast-effects),
+    border-color var(--spring-fast-effects),
     scale var(--spring-fast-spatial) !important;
 }
 
 .expressive-code .copy button:hover,
 .expressive-code .copy button:focus-visible {
-  opacity: 1 !important;
   background-color: var(--md-sys-color-secondary-container) !important;
+  border-color: transparent !important;
   color: var(--md-sys-color-on-secondary-container) !important;
+}
+
+/* Fallback for plain <pre> blocks outside Expressive Code (e.g. raw Shiki markdown) */
+.sl-markdown-content pre:not(.expressive-code pre):not(:where(.not-content *)) {
+  margin-block: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--md-sys-shape-corner-large);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container-lowest) !important;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-x: auto;
 }
 
 /* Hide Expressive Code's default tiny black floating tooltip, replaced by our full-block transform */

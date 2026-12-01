@@ -1,86 +1,79 @@
 ---
 title: Start here
-description: Install, root, and GSI flashing guides for the Samsung Galaxy A12 (a12s) and Lenovo K8 Plus (marino).
+description: Flashing, rooting, and GSI guides for the Samsung Galaxy A12 (a12s) and Lenovo K8 Plus (marino).
 ---
 
 {/* SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE. */}
 
 import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
 
-These guides take you from stock firmware to root, custom recoveries, GSIs, and full custom ROMs, step by step. Read
-each guide through before typing commands; most issues come from a skipped step rather than the build itself.
+These guides walk through unlocking, custom recovery, ROM installation, custom kernels, and GSI setups from start to finish. Read a guide once before running commands. Most flashing failures happen from a skipped step, not a bad build.
 
-<Aside type="caution" title="Check your model number first">
-  Always match your exact hardware model before flashing. The **Samsung Galaxy A12** guides are strictly for the Exynos
-  850 **SM-A127F (`a12s`)** (not the MediaTek SM-A125F), and the **Lenovo K8 Plus** guides are for the **XT1902-2
-  (`marino`)**.
+<Aside type="caution" title="Check your model number before flashing">
+  Match your hardware model first. The Samsung Galaxy A12 guides are for the Exynos 850 **SM-A127F (`a12s`)** only, not the MediaTek **SM-A125F**. The Lenovo K8 Plus guides are for **XT1902-2 (`marino`)**.
 </Aside>
 
-## Samsung Galaxy A12 (a12s)
+## Samsung Galaxy A12 (`a12s`)
 
-Follow 1–4 in order for native **LineageOS 23.2 + SukiSU Ultra**, or jump to the **Root & GSI guide** if you want
-Magisk on stock firmware or a Project Treble GSI with TWRP. After the first install, you only need
-[Updating](./a12s/updating/).
+Follow steps 1 to 3 in order to install **LineageOS 24.0** or **Evolution X 12.4** (Android 17). Step 4 covers flashing a custom kernel (**Muru v2.0** or **SukiSU Ultra**). If you want Magisk on stock One UI or a Project Treble GSI through TWRP, go to **Root and GSI**. After the first install, use [Updating](./a12s/updating/).
 
 <CardGrid>
   <LinkCard
     title="1. Before you flash"
-    description="What you need, what you lose, and how to back up."
+    description="Hardware check, required tools, what you lose, and how to back up."
     href="./a12s/before-you-flash/"
   />
   <LinkCard
     title="2. Unlock the bootloader"
-    description="Turn on OEM unlocking and unlock from download mode (with screenshots)."
+    description="Enable OEM unlocking and unlock from Download Mode, with screenshots."
     href="./a12s/unlock-bootloader/"
   />
   <LinkCard
-    title="3. Install LineageOS"
-    description="Flash the recovery, format data, and sideload LineageOS 23.2."
+    title="3. Install LineageOS or Evolution X"
+    description="Flash recovery and vbmeta, format data, and sideload Android 17 builds."
     href="./a12s/install-lineageos/"
   />
   <LinkCard
-    title="4. Flash the SukiSU kernel"
-    description="Optional. A custom Linux 4.19 kernel with SukiSU Ultra root."
+    title="4. Flash a custom kernel"
+    description="Optional. Install Muru v2.0 (KernelSU-Next + SuSFS) or SukiSU Ultra."
     href="./a12s/flash-kernel/"
   />
   <LinkCard
-    title="Root & GSI (Magisk + TWRP)"
-    description="Root stock One UI with Magisk or flash a GSI via Odin + TWRP with full screenshots."
+    title="Root and GSI (Magisk + TWRP)"
+    description="Patch stock One UI with Magisk or install a GSI using Odin and TWRP."
     href="./a12s/root-and-gsi/"
   />
   <LinkCard
     title="Updating"
-    description="Dirty-flash newer LineageOS and SukiSU builds without wiping."
+    description="Install newer ROM and kernel builds without wiping user data."
     href="./a12s/updating/"
   />
 </CardGrid>
 
-## Lenovo K8 Plus (marino)
+## Lenovo K8 Plus (`marino`)
 
-Step-by-step bootloader unlock, TWRP 3.2.x, Magisk root, and Project Treble GSI guides for the **Lenovo K8 Plus
-(`XT1902-2`)**.
+Bootloader unlock, TWRP recovery, Magisk root, and Project Treble GSI guides for the **Lenovo K8 Plus (`XT1902-2`)**.
 
 <CardGrid>
   <LinkCard
-    title="1. Root & TWRP"
-    description="Unlock via fastboot, flash TWRP recovery, and sideload Magisk."
+    title="1. Root and TWRP"
+    description="Unlock with fastboot, flash TWRP 3.2.x, and sideload Magisk."
     href="./marino/root-and-twrp/"
   />
   <LinkCard
     title="2. Install a GSI ROM"
-    description="Flash the Marino LineageOS 15.1 Treble activator and install Android 10+ GSIs."
+    description="Flash the Marino LineageOS 15.1 Treble activator, then install an Android 10+ GSI."
     href="./marino/install-gsi/"
   />
   <LinkCard
-    title="Troubleshooting & FAQ"
-    description="Common TWRP/ADB fixes and unbricking with Lenovo Rescue & Smart Assistant."
+    title="Troubleshooting and FAQ"
+    description="Fixes for TWRP, ADB, bootloops, and restoring stock firmware with LMSA."
     href="./marino/troubleshooting/"
   />
 </CardGrid>
 
-## Where the files are
+## Downloads and help
 
-Downloads live under the [Android hub](../projects/android/). Pick either the [Galaxy A12](../projects/android/a12s/)
-or [Lenovo K8 Plus](../projects/android/marino/) page for ROMs, kernels, recoveries, and extra helper files.
+All ROMs, kernels, recoveries, and helper tools live under the [Android hub](../projects/android/), split into [Galaxy A12](../projects/android/a12s/) and [Lenovo K8 Plus](../projects/android/marino/).
 
-Stuck? The [FAQ](../faq/) covers the common questions, and [Support](../support/) has the ways to reach a person.
+For common questions, read the [FAQ](../faq/). If you hit a snag not covered there, see [Support](../support/).

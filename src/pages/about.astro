@@ -81,8 +81,8 @@ const langColors = [
           <p class="who-kicker">@{profile.login} · student developer</p>
           <h1 id="about-title" class="who-name">Varifocal</h1>
           <p class="who-line">
-            Building Android ROMs and Linux kernels for the Exynos 850 platform, primarily LineageOS 23.2 and SukiSU on
-            the Galaxy A12, alongside web tooling and self-hosted software.
+            Building Android 17 ROMs (LineageOS 24.0, Evolution X 12.4) and custom Linux kernels (Muru, SukiSU) for the
+            Exynos 850 Galaxy A12, alongside web tooling and self-hosted software.
           </p>
         </div>
       </div>
@@ -204,15 +204,15 @@ const langColors = [
           shape="Cookie9Sided"
           kicker="Current focus"
           title="Active work"
-          summary="LineageOS 23.2 and SukiSU Ultra for the Galaxy A12."
+          summary="LineageOS 24.0, Evolution X 12.4, and Muru / SukiSU kernels for the Galaxy A12."
           note="Half the week goes into reading kernel panic logs; the other half is quiet relief when Wi-Fi and sensors actually come up."
           index={0}
         >
-          <p class="xcard-desc">Focused on making Android 16 stable and reliable for daily use on the Galaxy A12 (a12s).</p>
+          <p class="xcard-desc">Maintaining Android 17 ROMs and Linux 4.19 kernels for daily use on the Galaxy A12 (a12s).</p>
           <ul class="xcard-list">
-            <li>Device tree: common VINTF manifest, keymaster bring-up, GNSS cleanup</li>
-            <li>Kernel: touch firmware for non-BOE panels, DTBOs built in GitHub Actions</li>
-            <li>Vendor: audio and sensor blobs, virtual proximity HAL</li>
+            <li>Device tree: source-built N23 Camera HAL3, native Gralloc4, user builds with SELinux enforcing</li>
+            <li>Kernel: Muru v2.0 (Clang ThinLTO + KernelSU-Next + SuSFS) and SukiSU Ultra builds</li>
+            <li>Vendor: 178 synced A127FXXSDDXJ5 blobs, AIDL Codec2, stock mixer_paths audio routing</li>
           </ul>
           <div class="button-group">
             <a class="btn btn-m btn-tonal" href={url('/projects/android/')}>

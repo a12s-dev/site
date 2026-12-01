@@ -11,7 +11,7 @@
  */
 
 const RIPPLE_SELECTOR =
-  '.btn, .state, .segment, .list-row, .sl-link-card, .pagination-links a, .sidebar-content a';
+  '.btn, .state, .segment, .list-row, .sl-link-card, .pagination-links a, .sidebar-content a, .switch-pill, .icon-btn, .shot-btn, .page-btn, .page-nav';
 
 /** Every card and surface across custom pages and Starlight docs. */
 const SPRING_CARD_SELECTOR = [
@@ -26,6 +26,12 @@ const SPRING_CARD_SELECTOR = [
   '.card',
   '.list-row',
   '.shot',
+  '.shot-btn',
+  '.post-card',
+  '.contrib-card',
+  '.edit-pr-card',
+  '.mdx-dl-card',
+  '.mdx-callout',
   '.spec-strip > div',
   '.sl-link-card',
   '.pagination-links a',
@@ -37,18 +43,24 @@ const SPRING_CARD_SELECTOR = [
 ].join(', ');
 
 /** Buttons and controls that widen slightly and push nearby siblings on press. */
-const PUSH_CONTROL_SELECTOR = '.btn, .segment, .floating-toolbar .item, .crumb-chip, .crumb-link, .brand';
+const PUSH_CONTROL_SELECTOR =
+  '.btn, .segment, .icon-btn, .page-btn, .page-nav, .floating-toolbar .item, .crumb-chip, .crumb-link, .brand';
 
 /** Siblings eligible to be nudged outward by an adjacent pressed control/card. */
 const NUDGEABLE_SIBLING_SELECTOR = [
   'li',
   '.btn',
   '.segment',
+  '.icon-btn',
+  '.page-btn',
+  '.page-nav',
   '.device-card',
   '.category-card',
   '.build-row',
   '.list-row',
   '.card',
+  '.post-card',
+  '.shot-item',
   '.sl-link-card',
   '.shot',
   '.crumb-chip',

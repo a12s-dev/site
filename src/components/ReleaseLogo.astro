@@ -4,18 +4,21 @@
 import { releaseBrandMeta, type ReleaseBrand } from '../lib/brands';
 
 /**
- * 1:1 pure inline SVG recreations of official Android project emblems,
- * dynamically themed to the site's Material 3 Expressive color roles:
+ * Pure inline SVG emblems for Android ROMs, custom kernels, recoveries, and tools,
+ * dynamically themed to Material 3 Expressive color roles:
  *   - LineageOS (Wikimedia official path)
+ *   - Evolution X (stylized split X mark)
+ *   - Muru (geometric M-wave kernel emblem)
+ *   - SukiSU Ultra (KernelSU-family blocks + spark)
+ *   - KernelSU (2x2 offset squares)
  *   - TWRP (circle with opposing arrow cutouts)
- *   - KernelSU (2x2 offset squares, also used for SukiSU)
- *   - Magisk (14-contour traced mask silhouette)
+ *   - Magisk (traced mask silhouette)
  *   - Open GApps (circle with Open / GAPPS lockup)
  */
 interface Props {
   brand: ReleaseBrand;
-  /** 'card' for list/download cards, 'hero' for release detail hero banners. */
-  size?: 'card' | 'hero';
+  /** 'chip' for filter pills/inline badges, 'card' for list/download cards, 'hero' for release banners. */
+  size?: 'chip' | 'card' | 'hero';
   class?: string;
 }
 
@@ -27,7 +30,6 @@ const maskId = `vf-twrp-${Math.random().toString(36).slice(2, 9)}`;
 <span class:list={['release-logo', `brand-${brand}`, `size-${size}`, className]} title={label} aria-hidden="true">
   {
     brand === 'lineageos' && (
-      /* 1:1 official LineageOS SVG path */
       <svg viewBox="0 0 39.9 16.2" fill="none">
         <path
           fill="currentColor"
@@ -38,8 +40,52 @@ const maskId = `vf-twrp-${Math.random().toString(36).slice(2, 9)}`;
   }
 
   {
+    brand === 'evox' && (
+      /* 1:1 official Evolution X emblem (evolution-x.org/images/icons/evoXLogo.svg) */
+      <svg viewBox="0 0 39 54" fill="none">
+        <path d="M37.0867 2H4.60425L13.0256 10.3138H35.4826L37.0867 2Z" fill="currentColor" />
+        <path
+          d="M34.2794 20.2111H5.4061L3 28.9208L28.6651 50.695L31.0712 40.7976L17.4366 28.9208H36.6855L34.2794 20.2111Z"
+          fill="currentColor"
+        />
+      </svg>
+    )
+  }
+
+  {
+    brand === 'muru' && (
+      /* Muru Kernel geometric M + pulse emblem */
+      <svg viewBox="0 0 64 64" fill="none">
+        <path
+          d="M10 48V18l14 16 8-12 8 12 14-16v30"
+          stroke="currentColor"
+          stroke-width="6.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="32" cy="46" r="4.5" fill="currentColor" />
+      </svg>
+    )
+  }
+
+  {
+    brand === 'sukisu' && (
+      /* SukiSU Ultra: KernelSU-family offset blocks with diagonal pulse spark */
+      <svg viewBox="0 0 192 192" fill="none">
+        <rect x="0" y="0" width="192" height="192" rx="28" fill="var(--logo-frame)" />
+        <rect x="98" y="16" width="76" height="76" rx="12" fill="currentColor" />
+        <rect x="18" y="100" width="76" height="76" rx="12" fill="currentColor" />
+        <path
+          d="M54 24l9 22 22 9-22 9-9 22-9-22-22-9 22-9 9-22Z"
+          fill="currentColor"
+          opacity="0.88"
+        />
+      </svg>
+    )
+  }
+
+  {
     brand === 'twrp' && (
-      /* 1:1 TWRP circular emblem with opposing down/up arrow cutouts */
       <svg viewBox="0 0 100 100" fill="none">
         <defs>
           <mask id={maskId}>
@@ -56,7 +102,6 @@ const maskId = `vf-twrp-${Math.random().toString(36).slice(2, 9)}`;
 
   {
     brand === 'kernelsu' && (
-      /* 1:1 KernelSU emblem (also used for SukiSU): framed diagonal offset squares */
       <svg viewBox="0 0 192 192" fill="none">
         <rect x="0" y="0" width="192" height="192" rx="22" fill="var(--logo-frame)" />
         <rect x="100" y="11" width="81" height="81" fill="currentColor" />
@@ -67,7 +112,6 @@ const maskId = `vf-twrp-${Math.random().toString(36).slice(2, 9)}`;
 
   {
     brand === 'magisk' && (
-      /* 1:1 Magisk mask emblem traced from official mark */
       <svg viewBox="0 0 100 100" fill="none">
         <path
           fill="currentColor"
@@ -79,7 +123,6 @@ const maskId = `vf-twrp-${Math.random().toString(36).slice(2, 9)}`;
 
   {
     brand === 'gapps' && (
-      /* 1:1 Open GApps circular emblem with Open / GAPPS lockup */
       <svg viewBox="0 0 100 100" fill="none">
         <circle cx="50" cy="50" r="47" fill="var(--logo-circle)" />
         <text
@@ -113,7 +156,6 @@ const maskId = `vf-twrp-${Math.random().toString(36).slice(2, 9)}`;
 
   {
     brand === 'tool' && (
-      /* Clean Android package utility emblem */
       <svg viewBox="0 0 48 48" fill="none">
         <path
           d="M24 6L39 14.5V33.5L24 42L9 33.5V14.5L24 6Z"
@@ -152,6 +194,27 @@ const maskId = `vf-twrp-${Math.random().toString(36).slice(2, 9)}`;
       scale var(--spring-fast-spatial);
   }
 
+  .size-chip {
+    inline-size: 18px;
+    block-size: 18px;
+    padding: 0;
+    border-radius: 4px;
+    background-color: transparent;
+    color: currentColor;
+    --logo-frame: color-mix(in srgb, currentColor 18%, transparent);
+    --logo-circle: color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+  .size-chip.brand-lineageos {
+    inline-size: 24px;
+    block-size: 16px;
+  }
+
+  .size-chip svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
   .size-card {
     inline-size: 58px;
     block-size: 46px;
@@ -179,17 +242,23 @@ const maskId = `vf-twrp-${Math.random().toString(36).slice(2, 9)}`;
     block-size: 100%;
   }
 
-  /* Harmonious Material 3 palette adaptation per brand on cards */
+  /* Material 3 paired palette adaptation per brand on cards */
   .brand-lineageos.size-card {
     --logo-bg: var(--md-sys-color-primary-container);
     --logo-fg: var(--md-sys-color-on-primary-container);
   }
 
-  .brand-twrp.size-card {
-    --logo-bg: var(--md-sys-color-secondary-container);
-    --logo-fg: var(--md-sys-color-on-secondary-container);
+  .brand-evox.size-card {
+    --logo-bg: var(--md-sys-color-tertiary-container);
+    --logo-fg: var(--md-sys-color-on-tertiary-container);
   }
 
+  .brand-muru.size-card {
+    --logo-bg: var(--md-sys-color-primary-container);
+    --logo-fg: var(--md-sys-color-on-primary-container);
+  }
+
+  .brand-sukisu.size-card,
   .brand-kernelsu.size-card {
     --logo-bg: transparent;
     --logo-frame: var(--md-sys-color-tertiary-container);
@@ -197,9 +266,15 @@ const maskId = `vf-twrp-${Math.random().toString(36).slice(2, 9)}`;
     padding: 4px;
   }
 
+  .brand-sukisu.size-hero,
   .brand-kernelsu.size-hero {
     --logo-bg: transparent;
     padding: 6px;
+  }
+
+  .brand-twrp.size-card {
+    --logo-bg: var(--md-sys-color-secondary-container);
+    --logo-fg: var(--md-sys-color-on-secondary-container);
   }
 
   .brand-magisk.size-card {

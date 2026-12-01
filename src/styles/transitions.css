@@ -38,6 +38,10 @@
   animation-timing-function: var(--ease-default-spatial);
 }
 
+::view-transition-group(root) {
+  z-index: 1;
+}
+
 ::view-transition-old(root) {
   animation: vf-vt-out var(--spring-fast-effects) both;
 }
@@ -51,6 +55,7 @@
 /* Elements that change shape between pages, like a card turning into a page
    header. Their snapshots are stretched to the group so nothing pokes out. */
 ::view-transition-group(*.morph) {
+  z-index: 10;
   animation-duration: var(--duration-slow-spatial);
   animation-timing-function: var(--ease-slow-spatial);
   overflow: clip;
@@ -73,6 +78,10 @@
 
 /* Breadcrumb chips that enter or leave without a paired card slide cleanly
    from the left on the spatial spring instead of fading flatly. */
+::view-transition-group(*.crumb) {
+  z-index: 95;
+}
+
 ::view-transition-new(*.crumb):only-child {
   animation:
     vf-vt-in var(--spring-default-effects) both,
@@ -99,11 +108,97 @@
   }
 }
 
-/* The selected pill in the floating toolbar slides to its new item. */
-::view-transition-group(toolbar-indicator),
-::view-transition-group(toolbar-current) {
+/* Top bar and floating bottom navigation bar always stay above morphing content. */
+::view-transition-group(top-bar) {
   animation-duration: var(--duration-default-spatial);
   animation-timing-function: var(--ease-default-spatial);
+  z-index: 90;
+}
+
+::view-transition-group(floating-toolbar) {
+  animation-duration: var(--duration-default-spatial);
+  animation-timing-function: var(--ease-default-spatial);
+  z-index: 100;
+}
+
+::view-transition-old(floating-toolbar) {
+  animation: vf-vt-out var(--spring-fast-effects) both;
+}
+
+::view-transition-new(floating-toolbar) {
+  animation: vf-vt-in var(--spring-fast-effects) both;
+}
+
+/* Blog <-> Image board segmented switcher:
+   Layer 21: track bar -> Layer 22: gliding active pill -> Layer 23: crisp tab labels. */
+::view-transition-group(toolbar-indicator),
+::view-transition-group(toolbar-current),
+::view-transition-group(blog-switch-bar),
+::view-transition-group(blog-switch-pill),
+::view-transition-group(blog-tab-articles),
+::view-transition-group(blog-tab-board) {
+  animation-duration: var(--duration-default-spatial);
+  animation-timing-function: var(--ease-default-spatial);
+}
+
+::view-transition-group(blog-switch-bar) {
+  z-index: 21;
+}
+
+::view-transition-old(blog-switch-bar) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(blog-switch-bar) {
+  animation: none;
+}
+
+::view-transition-group(blog-switch-pill) {
+  z-index: 22;
+  border-radius: var(--md-sys-shape-corner-full);
+  overflow: clip;
+}
+
+::view-transition-old(blog-switch-pill) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(blog-switch-pill) {
+  animation: none;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+::view-transition-group(blog-tab-articles),
+::view-transition-group(blog-tab-board) {
+  z-index: 23;
+}
+
+::view-transition-old(blog-tab-articles),
+::view-transition-new(blog-tab-articles),
+::view-transition-old(blog-tab-board),
+::view-transition-new(blog-tab-board) {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: none;
+  object-position: center;
+}
+
+::view-transition-old(blog-tab-articles),
+::view-transition-old(blog-tab-board) {
+  animation: vf-vt-out var(--spring-fast-effects) both;
+}
+
+::view-transition-new(blog-tab-articles),
+::view-transition-new(blog-tab-board) {
+  animation: vf-vt-in var(--spring-fast-effects) both;
+}
+
+::view-transition-group(blog-hero),
+::view-transition-group(blog-surface) {
+  z-index: 5;
 }
 
 ::view-transition-old(toolbar-current),

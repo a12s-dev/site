@@ -42,9 +42,15 @@ const { items, title } = Astro.props;
 
   .mdx-spec-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     margin: 0;
+  }
+
+  @media (max-width: 34rem) {
+    .mdx-spec-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .mdx-spec-cell {

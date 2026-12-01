@@ -1,65 +1,74 @@
 ---
-title: Flash the SukiSU kernel
-description: Install a custom 4.19 kernel with SukiSU Ultra root on the Galaxy A12 (SM-A127F).
+title: Flash a custom kernel
+description: Install Muru v2.0 (KernelSU-Next + SuSFS) or SukiSU Ultra custom Linux 4.19 kernels on the Galaxy A12 (SM-A127F).
 ---
 
 {/* SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE. */}
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-The kernel builds are Linux 4.19 with [SukiSU Ultra](https://github.com/SukiSU-Nova/SukiSU-Nova) built in, a
-KernelSU based root solution. Root lives in the kernel itself, so there is no patched boot image to manage.
+Two custom Linux 4.19 kernel families are available in [Galaxy A12 kernel downloads](../../../projects/android/a12s/kernels/). Pick the one built for your ROM rather than mixing branches.
 
-<Aside type="caution" title="Check what the kernel was built for">
-  Each kernel release lists the tree it was built from in its notes. The current ones come from the `android-14.0`
-  branch of the exynos850 kernel source used with Samsung's firmware. The LineageOS ROM already ships its own kernel,
-  so ask in the [Telegram channel](https://t.me/Varifocal) before you swap it out on LineageOS.
+| Kernel | Target ROMs | Root stack | Flash method |
+| --- | --- | --- | --- |
+| **Muru v2.0** | LineageOS 24.0 (`-los-`) and Evolution X 12.4 (`-evox-`) | KernelSU-Next `v3.4.2-legacy` + SuSFS `v1.5.5` | Download Mode (`heimdall flash --BOOT`) |
+| **SukiSU Ultra** (`r22` to `r36`) | Android 14 Samsung / GSI trees (`android-14.0` kernel base) | SukiSU Ultra | TWRP (AnyKernel3 zip) |
+
+<Aside type="caution" title="Match the kernel to your ROM">
+  Muru ships separate boot images for Evolution X (`-evox-`) and LineageOS 24.0 (`-los-`). Flashing the wrong ramdisk or flashing a SukiSU Android 14 zip on top of Android 17 will break booting.
 </Aside>
 
-## What you need
+## Option A: Install Muru v2.0 (LineageOS 24.0 / Evolution X 12.4)
 
-- An [unlocked bootloader](../unlock-bootloader/).
-- A custom recovery that can install zips, such as TWRP. Recovery downloads on this site are coming soon.
-- The kernel zip from the [kernel downloads](../../../projects/android/a12s/kernels/), named like `SukiSU-r22-varifocal-<hash>.zip`.
-  Check its SHA-256 on the release page.
-
-## Install
+Muru comes in two profiles: `muru-perf` (faster ramp-up with tuned `schedutil`) and `muru-balanced` (Samsung EMS `energy_step` EAS governor for longer battery life).
 
 <Steps>
 
-1. Copy the zip to the phone's storage or a microSD card.
-2. Reboot to TWRP.
-3. Optional, but worth it: open **Backup**, tick **Boot** and swipe. This lets you go back in one step.
-4. Open **Install**, pick the `SukiSU-*.zip` and swipe to confirm.
+1. Download the boot image matching both your profile and ROM from the [Muru v2.0 release page](../../../projects/android/a12s/kernels/v2.0-ksun-susfs/), along with `ksu_module_susfs_v1.5.5.zip` and `SHA256SUMS-muru.txt`.
+2. Verify the checksum on your PC:
 
-   The zip is an AnyKernel3 package. It writes the kernel into the boot partition, writes the stock image to the
-   `dtb` partition and prints the build credits.
+   ```sh
+   sha256sum -c --ignore-missing SHA256SUMS-muru.txt
+   ```
 
-5. Choose **Reboot system**.
+3. Boot the phone into Download Mode and flash only the `BOOT` partition:
+
+   ```sh
+   heimdall flash --BOOT muru-balanced-los-boot.img
+   ```
+
+   Replace the filename with `muru-perf-evox-boot.img`, `muru-balanced-evox-boot.img`, or `muru-perf-los-boot.img` to match your setup.
+
+4. Reboot to Android, install **KernelSU-Next Manager v3.4.2**, then install `ksu_module_susfs_v1.5.5.zip` under **Modules** and reboot once more.
 
 </Steps>
 
-Once the phone is up, install the SukiSU Ultra manager app from the project's releases to grant root to apps.
+## Option B: Install SukiSU Ultra (TWRP)
 
-## The other files
+Use this option for TWRP-based Android 14 / GSI setups.
 
-Each kernel release has two more files, for people who know they need them:
+<Steps>
 
-- `boot_new.img` is a complete boot partition image, kernel, ramdisk and device tree, for writing directly with `dd`.
-- `dtb.img` is a dump of the stock `dtb` partition, in case you need to put it back.
+1. Download a `SukiSU-*.zip` release from [kernel downloads](../../../projects/android/a12s/kernels/) and verify its SHA-256 checksum.
+2. Copy the zip to internal storage or a microSD card and reboot to TWRP.
+3. Open **Backup**, check **Boot**, and swipe so you have a one-tap rollback.
+4. Open **Install**, pick the `SukiSU-*.zip`, and swipe to flash. AnyKernel3 updates `boot` and writes the verified stock `dtb` image.
+5. Tap **Reboot System**, then install the SukiSU Ultra manager app to grant root access.
 
-<Aside type="danger">
-  Writing partitions with `dd` skips every safety check. Double check the target partition before you press enter.
+</Steps>
+
+<Aside type="danger" title="Raw dd images skip safety checks">
+  SukiSU releases also attach `boot_new.img` and `dtb.img` for manual recovery. If you write them with `dd`, double-check the `of=` partition path before running the command.
 </Aside>
 
-## Going back
+## Rolling back to stock ROM kernel
 
-- Restore the **Boot** backup in TWRP, if you made one.
-- Or, from download mode, flash the boot image that matches your ROM. For LineageOS that is the `boot.img` from the
-  same ROM release:
+- **From Download Mode:** Flash the original `boot.img` from your ROM release:
 
   ```sh
   heimdall flash --BOOT boot.img
   ```
 
-Installing a ROM update also replaces the kernel. See [Updating](../updating/).
+- **From TWRP:** Restore the **Boot** backup you created before flashing.
+
+Every ROM update overwrites `boot`, so re-flash your custom kernel after updating the ROM. See [Updating](../updating/).

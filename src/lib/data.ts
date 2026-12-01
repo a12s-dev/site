@@ -124,9 +124,20 @@ export async function getEnrichedProjects(): Promise<EnrichedProject[]> {
   return [...customResults.map((entry) => entry.item), ...dynamicResults];
 }
 
-/** The file most people want: the flashable zip (including external-<zip>), or a binary image, skipping checksum text files. */
+/** All unique GitHub release repos configured for a device category. */
+export function categoryRepos(source: { repo?: string; repos?: string[] }): string[] {
+  const list = [...(source.repo ? [source.repo] : []), ...(source.repos ?? [])];
+  return [...new Set(list.filter(Boolean))];
+}
+
+/** The file most people want: the main flashable zip (including external .lnk/.zip mirrors), or a binary image, skipping tiny helper zips and checksum files. */
 export function primaryAsset(build: Build): Asset | undefined {
   return (
+    build.data.assets.find(
+      (asset) => asset.name.toLowerCase().endsWith('.zip') && (asset.external || asset.size >= 5_000_000),
+    ) ??
+    build.data.assets.find((asset) => asset.external && /\.(zip|tar|img|apk)$/i.test(asset.name)) ??
+    build.data.assets.find((asset) => asset.name.toLowerCase().endsWith('.img') && /boot/i.test(asset.name)) ??
     build.data.assets.find((asset) => asset.name.toLowerCase().endsWith('.zip')) ??
     build.data.assets.find((asset) => /\.(tar|img|apk)$/i.test(asset.name)) ??
     build.data.assets.find((asset) => !/^sha256/i.test(asset.name)) ??

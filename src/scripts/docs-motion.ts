@@ -224,9 +224,11 @@ function initTabs() {
       const tabRect = current.getBoundingClientRect();
       if (tabRect.width === 0) return;
 
-      const x = tabRect.left - listRect.left + tablist.scrollLeft;
+      const inset = Math.min(12, Math.floor(tabRect.width * 0.16));
+      const x = tabRect.left - listRect.left + tablist.scrollLeft + inset;
+      const w = Math.max(16, tabRect.width - inset * 2);
       if (!animate) indicator.style.transition = 'none';
-      indicator.style.width = `${tabRect.width}px`;
+      indicator.style.width = `${w}px`;
       indicator.style.transform = `translate3d(${x}px, 0, 0)`;
       if (!animate) {
         indicator.getBoundingClientRect();
@@ -373,6 +375,73 @@ function triggerCodeBlockCopied(frame: HTMLElement, button: HTMLElement) {
   copiedTimers.set(frame, timer);
 }
 
+const CODE_LANG_LABELS: Record<string, string> = {
+  sh: 'Shell',
+  bash: 'Shell',
+  zsh: 'Shell',
+  shell: 'Shell',
+  console: 'Terminal',
+  powershell: 'PowerShell',
+  ps1: 'PowerShell',
+  bat: 'Batch',
+  cmd: 'Command Prompt',
+  text: 'Text',
+  txt: 'Text',
+  plaintext: 'Text',
+  diff: 'Diff',
+  json: 'JSON',
+  yaml: 'YAML',
+  yml: 'YAML',
+  toml: 'TOML',
+  xml: 'XML',
+  html: 'HTML',
+  css: 'CSS',
+  js: 'JavaScript',
+  mjs: 'JavaScript',
+  ts: 'TypeScript',
+  tsx: 'TSX',
+  jsx: 'JSX',
+  md: 'Markdown',
+  mdx: 'MDX',
+  py: 'Python',
+  python: 'Python',
+  c: 'C',
+  cpp: 'C++',
+  rs: 'Rust',
+  go: 'Go',
+  mk: 'Makefile',
+  makefile: 'Makefile',
+  ini: 'Config',
+  conf: 'Config',
+  prop: 'Properties',
+};
+
+function initCodeBlockLabels() {
+  document.querySelectorAll<HTMLElement>('.expressive-code .frame').forEach((frame) => {
+    let header = frame.querySelector<HTMLElement>(':scope > .header');
+    if (!header) {
+      header = document.createElement('figcaption');
+      header.className = 'header';
+      frame.prepend(header);
+    }
+    let title = header.querySelector<HTMLElement>('.title');
+    if (title && title.textContent?.trim()) return;
+
+    const pre = frame.querySelector<HTMLElement>('pre[data-language]');
+    const rawLang = (pre?.dataset.language || '').trim().toLowerCase();
+    const label =
+      CODE_LANG_LABELS[rawLang] ||
+      (rawLang ? rawLang.charAt(0).toUpperCase() + rawLang.slice(1) : frame.classList.contains('is-terminal') ? 'Shell' : 'Code');
+
+    if (!title) {
+      title = document.createElement('span');
+      title.className = 'title';
+      header.prepend(title);
+    }
+    title.textContent = label;
+  });
+}
+
 function initCodeBlockCopy() {
   document.addEventListener('click', (event) => {
     const target = event.target as Element | null;
@@ -386,11 +455,17 @@ function initCodeBlockCopy() {
 }
 
 export function initDocsMotion(): void {
+  initTabs();
+  initCodeBlockLabels();
+
   const win = window as Window & { __vfDocsMotionBound?: boolean };
   if (win.__vfDocsMotionBound) return;
   win.__vfDocsMotionBound = true;
 
   initDropdowns();
-  initTabs();
   initCodeBlockCopy();
+  document.addEventListener('astro:page-load', () => {
+    initTabs();
+    initCodeBlockLabels();
+  });
 }

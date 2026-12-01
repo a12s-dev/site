@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import BrandIcon from '../BrandIcon.astro';
+import DisforaComments from '../DisforaComments.astro';
 import Icon from '../Icon.astro';
 import { morphStyle } from '../../lib/shapes';
 import { githubEditUrl, site } from '../../lib/site';
@@ -51,6 +52,8 @@ const isBlog = entry.id.startsWith('blog/');
     </aside>
   )
 }
+
+<DisforaComments compact />
 
 <style>
   .edit-pr-card {

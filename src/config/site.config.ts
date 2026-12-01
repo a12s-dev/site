@@ -16,7 +16,7 @@ export const site = {
   name: 'Varifocal',
   tagline: 'Android ROMs, kernels, and open-source tools',
   description:
-    'Android ROMs, SukiSU kernels, engineering blog posts, projects, and documentation by Varifocal (a12s-dev / TheMiddleZone).',
+    'LineageOS 24.0, Evolution X 12.4, Muru and SukiSU kernels, install guides, and open-source tools by Varifocal (a12s-dev / TheMiddleZone).',
   author: 'varifocal',
   email: 'varifocall@gmail.com',
   repo: 'https://github.com/varifocal/varifocal',
@@ -27,6 +27,35 @@ export const site = {
   license: 'GNU AGPLv3',
   licenseUrl: 'https://github.com/varifocal/varifocal/blob/main/LICENSE',
   org: 'https://github.com/a12s-dev',
+} as const;
+
+/**
+ * Disfora embedded comments configuration (guest comments enabled in Disfora
+ * dashboard, floating auth button disabled, isolated per-page threads).
+ *
+ * Domain verification: paste the meta tag content generated in Disfora for
+ * varifocal.github.io into `verificationToken` (or drop Disfora's verification
+ * file inside `public/`).
+ */
+export const disfora = {
+  enabled: true,
+  scriptSrc: 'https://disfora.com/public/disfora.js',
+  verificationMetaName: 'disfora-site-verification',
+  verificationToken: 'c757bb82864053280ed9423d5ef0650f',
+} as const;
+
+/**
+ * Public read-only Cloudinary viewer config for the Blog Image Board.
+ *
+ * SECURITY: Never put a Cloudinary API Secret in client JS or git.
+ * Instead, set your public `cloudName` here and uncheck "Resource list" under
+ * Cloudinary Settings -> Security -> Restricted media types. The viewer pulls
+ * tagged images dynamically at runtime from:
+ *   https://res.cloudinary.com/<cloudName>/image/list/<tag>.json
+ */
+export const cloudinary = {
+  cloudName: 'h427vdbw',
+  boardTag: 'board',
 } as const;
 
 export const socials = [
@@ -90,7 +119,7 @@ export const quickDestinations: readonly QuickDestination[] = [
   },
   {
     label: 'Blog',
-    sub: 'Engineering notes, bring-up logs & posts',
+    sub: 'Bring-up notes, fixes & release write-ups',
     href: '/blog/',
     icon: 'description',
     shape: 'SoftBurst',
@@ -98,7 +127,7 @@ export const quickDestinations: readonly QuickDestination[] = [
   },
   {
     label: 'Projects',
-    sub: 'GitHub repos & contribution telemetry',
+    sub: 'GitHub repos & recent commits',
     href: '/projects/',
     icon: 'deployed_code',
     shape: 'Sunny',
@@ -132,8 +161,8 @@ export const starlightSections: readonly StarlightSectionMeta[] = [
   {
     prefix: '/blog/',
     label: 'Blog',
-    sub: 'Devlogs & notes',
-    kicker: 'Engineering Blog · Varifocal',
+    sub: 'Build notes',
+    kicker: 'Blog · Varifocal',
     icon: 'description',
     role: 'tertiary',
     shape: 'SoftBurst',

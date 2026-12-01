@@ -66,17 +66,22 @@ samp {
 @media (pointer: coarse) {
   .btn:not(.btn-xs),
   .segment,
+  .switch-pill,
+  .page-btn,
+  .page-nav,
   .meta a {
     min-block-size: 48px;
   }
 
   .btn-xs,
-  .btn-icon {
+  .btn-icon,
+  .icon-btn {
     position: relative;
   }
 
   .btn-xs::after,
-  .btn-icon::after {
+  .btn-icon::after,
+  .icon-btn::after {
     content: '';
     position: absolute;
     inset: 50%;
@@ -90,6 +95,9 @@ samp {
 @media (forced-colors: active) {
   .btn,
   .segment,
+  .switch-pill,
+  .page-btn,
+  .icon-btn,
   .xcard,
   .card,
   .device-card,
@@ -102,6 +110,8 @@ samp {
 
   .btn-filled,
   .segment:has(:checked),
+  .switch-pill.is-active,
+  .page-btn[aria-current='page'],
   .floating-toolbar .item.active {
     background-color: Highlight;
     color: HighlightText;
@@ -187,6 +197,12 @@ samp {
 
 :root[data-motion='lite'] .vf-ripple-layer {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-ripple-layer {
+    display: none;
+  }
 }
 
 /* Buttons ------------------------------------------------------------------

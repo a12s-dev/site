@@ -1,51 +1,49 @@
 ---
 title: Updating
-description: Move to a newer LineageOS or kernel build on the Galaxy A12 (SM-A127F) without starting over.
+description: Dirty-flash newer LineageOS, Evolution X, or custom kernel builds on the Galaxy A12 (SM-A127F) without wiping data.
 ---
 
 {/* SPDX-License-Identifier: AGPL-3.0-or-later | Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE. */}
 
 import { Aside, Steps } from '@astrojs/starlight/components';
+import { Kbd } from '../../../../components/mdx';
 
-These builds are not published to LineageOS's update servers, so the **Updater** app in Settings will not find them.
-New releases show up on the [Changelog](../../../changelog/) and in the [Telegram channel](https://t.me/Varifocal).
+Unofficial builds are not served through the built-in **Updater** app in Settings. New releases appear on the [Changelog](../../../changelog/) and in the [Telegram channel](https://t.me/Varifocal).
 
-## Update LineageOS
+## Update LineageOS or Evolution X
 
-Moving between builds of the same LineageOS version normally keeps your apps and data.
+Moving to a newer build on the same ROM and Android version keeps your apps and user data.
 
 <Steps>
 
-1. Back up anything you cannot lose. Updates rarely go wrong, but it is cheap insurance.
-2. Download the new ROM zip from the [ROM downloads](../../../projects/android/a12s/roms/) and check its SHA-256.
-3. Reboot to recovery: turn the phone off, then hold **Volume up** and **Power** with the cable plugged in.
-4. Choose **Apply update**, then **Apply from ADB**, and run:
+1. Back up anything you cannot afford to lose. Dirty flashes rarely break data, but recovery takes longer without a backup.
+2. Download the new ROM zip from [ROM downloads](../../../projects/android/a12s/roms/) and verify its SHA-256 hash.
+3. Power the phone off, plug in USB, and hold <Kbd keys={['Vol Up', 'Power']} /> to enter recovery.
+4. Select **Apply update** -> **Apply from ADB**, then sideload the new zip:
 
    ```sh
-   adb sideload lineage-23.2-<date>-UNOFFICIAL-varifocal-a12s-<build>.zip
+   adb sideload lineage-24.0-20261130-UNOFFICIAL-a12s.zip
    ```
 
 5. Choose **Reboot system now**.
 
 </Steps>
 
-<Aside type="caution">
-  Read the release notes first. If a release says it needs a clean install, format data in recovery before sideloading,
-  exactly like the [first install](../install-lineageos/).
+<Aside type="caution" title="When a clean flash is required">
+  Check the release notes before updating. Switching between different ROMs (for example LineageOS to Evolution X) or moving from an unencrypted bring-up build to an encrypted build requires formatting data like a [fresh install](../install-lineageos/).
 </Aside>
 
-## Update the kernel
+## Update a custom kernel
 
-Flash the newer `SukiSU-*.zip` in TWRP, the same way as the [first time](../flash-kernel/). There is no need to remove
-the old one first.
+- **Muru v2.0:** Flash the newer `muru-*-boot.img` with `heimdall flash --BOOT <image>.img` in Download Mode.
+- **SukiSU Ultra:** Flash the newer `SukiSU-*.zip` in TWRP over the existing install.
 
-<Aside type="tip" title="ROM updates replace the kernel">
-  The ROM zip writes its own boot image. If you use a custom kernel, flash it again after every ROM update.
+<Aside type="tip" title="ROM updates overwrite custom kernels">
+  Sideloading a ROM writes its own `boot.img`. If you run Muru or SukiSU, flash the kernel again after each ROM update.
 </Aside>
 
-## Get notified
+## Stay notified
 
-- Open the [Changelog](../../../changelog/) now and then. Every build lands there.
-- Join [t.me/Varifocal](https://t.me/Varifocal).
-- On GitHub, watch the [device repo](https://github.com/a12s-dev/android_device_samsung_a12s) and pick **Custom**, then
-  **Releases**.
+- Check the [Changelog](../../../changelog/) for all device releases in one timeline.
+- Join [t.me/Varifocal](https://t.me/Varifocal) for build announcements.
+- Watch [a12s-dev/android_device_samsung_a12s](https://github.com/a12s-dev/android_device_samsung_a12s) or [a12s-dev/muru](https://github.com/a12s-dev/muru) on GitHub with **Custom** -> **Releases**.
