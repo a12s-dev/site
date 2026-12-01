@@ -119,6 +119,7 @@
     },
     "kernels": {
       "repo": "a12s-dev/android_kernel_samsung_exynos850",
+      "repo": "a12s-dev/muru",
       "summary": "Linux 4.19 with SukiSU Ultra & Permissive KSU",
       "files": [
         {
