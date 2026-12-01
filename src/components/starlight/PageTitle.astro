@@ -3,63 +3,41 @@
 // Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Icon from '../Icon.astro';
 import { getDevices } from '../../lib/data';
-import { morphStyle, type ShapeName } from '../../lib/shapes';
-import { stripBase } from '../../lib/url';
+import { formatDate } from '../../lib/format';
+import { morphStyle } from '../../lib/shapes';
+import { starlightSectionFor } from '../../lib/site';
+import { stripBase, url } from '../../lib/url';
 
 const { entry, id } = Astro.locals.starlightRoute;
 const path = stripBase(Astro.url.pathname);
 const devices = await getDevices();
-const device = devices.find((entry) => id.startsWith(`docs/${entry.id}/`));
+const device = devices.find((item) => id.startsWith(`docs/${item.id}/`));
+const section = starlightSectionFor(path);
 
-interface Theme {
-  kicker: string;
-  icon: string;
-  role: 'primary' | 'secondary' | 'tertiary';
-  shape: ShapeName;
-  to: ShapeName;
-}
-
-let theme: Theme = {
-  kicker: 'Install guides · Docs',
-  icon: 'menu_book',
-  role: 'primary',
-  shape: 'Cookie9Sided',
-  to: 'Sunny',
+const isBlogPost = path.startsWith('/blog/') && id !== 'blog';
+const data = entry.data as typeof entry.data & {
+  date?: Date;
+  author?: string;
+  tags?: string[];
 };
+const wordCount = entry.body ? entry.body.trim().split(/\s+/).length : 0;
+const readMins = wordCount > 0 ? Math.max(1, Math.round(wordCount / 210)) : null;
 
-if (path.startsWith('/faq/')) {
-  theme = {
-    kicker: 'Common questions · FAQ',
-    icon: 'help',
-    role: 'secondary',
-    shape: 'Clover4Leaf',
-    to: 'Cookie12Sided',
-  };
-} else if (path.startsWith('/changelog/')) {
-  theme = {
-    kicker: 'Release timeline · Changelog',
-    icon: 'history',
-    role: 'secondary',
-    shape: 'Gem',
-    to: 'Sunny',
-  };
-} else if (path.startsWith('/support/')) {
-  theme = {
-    kicker: 'Get help · Bug reports',
-    icon: 'favorite',
-    role: 'tertiary',
-    shape: 'Sunny',
-    to: 'Cookie12Sided',
-  };
-} else if (device) {
-  theme = {
-    kicker: `${device.data.brand} ${device.data.name} (${device.data.codename}) · Guide`,
-    icon: 'smartphone',
-    role: 'primary',
-    shape: 'Cookie9Sided',
-    to: 'Sunny',
-  };
-}
+const theme = device
+  ? {
+      kicker: `${device.data.brand} ${device.data.name} (${device.data.codename}) · Guide`,
+      icon: 'smartphone',
+      role: 'primary' as const,
+      shape: 'Cookie9Sided' as const,
+      to: 'Sunny' as const,
+    }
+  : {
+      kicker: section.kicker,
+      icon: section.icon,
+      role: section.role,
+      shape: section.shape,
+      to: section.to,
+    };
 ---
 
 <header class:list={['sl-page-hero', `role-${theme.role}`, 'morph-host', 'rise']}>
@@ -74,6 +52,39 @@ if (path.startsWith('/faq/')) {
     <p class="sl-hero-kicker">{theme.kicker}</p>
     <h1 id="_top">{entry.data.title}</h1>
     {entry.data.description && <p class="sl-hero-desc">{entry.data.description}</p>}
+    {
+      isBlogPost && (
+        <div class="sl-blog-meta">
+          {data.date && (
+            <span class="meta-item">
+              <Icon name="schedule" />
+              {formatDate(data.date)}
+            </span>
+          )}
+          {data.author && (
+            <span class="meta-item">
+              <Icon name="info" />
+              {data.author}
+            </span>
+          )}
+          {readMins && (
+            <span class="meta-item">
+              <Icon name="menu_book" />
+              {readMins} min read
+            </span>
+          )}
+          {data.tags && data.tags.length > 0 && (
+            <span class="meta-tags">
+              {data.tags.map((tag) => (
+                <a class="meta-tag" href={url(`/blog/?tag=${encodeURIComponent(tag)}`)}>
+                  #{tag}
+                </a>
+              ))}
+            </span>
+          )}
+        </div>
+      )
+    }
   </div>
 </header>
 
@@ -149,7 +160,7 @@ if (path.startsWith('/faq/')) {
     margin: 0;
     font: var(--type-display-s-em);
     font-size: clamp(1.85rem, 1.35rem + 2.1vw, 2.75rem);
-    line-height: 1.06;
+    line-height: 1.08;
     letter-spacing: var(--track-editorial);
     font-stretch: var(--wdth-editorial);
     font-variation-settings: var(--font-rond-display);
@@ -162,6 +173,44 @@ if (path.startsWith('/faq/')) {
     letter-spacing: var(--track-body-l);
     max-inline-size: var(--measure-lede);
     opacity: 0.92;
+  }
+
+  .sl-blog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-block-start: 10px;
+    font: var(--type-label-l);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.92;
+  }
+
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    --icon-size: 17px;
+  }
+
+  .meta-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .meta-tag {
+    padding: 3px 10px;
+    border-radius: var(--shape-full);
+    background-color: color-mix(in srgb, var(--on-container) 14%, transparent);
+    color: var(--on-container);
+    font: var(--type-label-m-em);
+    text-decoration: none;
+    transition: background-color var(--spring-fast-effects);
+  }
+
+  .meta-tag:hover {
+    background-color: color-mix(in srgb, var(--on-container) 24%, transparent);
   }
 
   @media (max-width: 42rem) {

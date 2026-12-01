@@ -6,9 +6,12 @@ import { sections, type SectionId } from '../lib/site';
 import { url } from '../lib/url';
 
 /**
- * The M3 Expressive floating toolbar that stands in for a nav bar. The
- * current section gets a pill with its label, and that pill slides to the
- * next section during page transitions.
+ * Material 3 Expressive Flexible Navigation Bar:
+ * - Every destination shows both an icon and a visible text label (never unlabeled).
+ * - Compact windows stack icon above label with a pill indicator behind the icon.
+ * - Medium+ windows use horizontal icon + label items with a full pill indicator.
+ * - Active destination uses filled icon + secondaryContainer / onSecondaryContainer
+ *   and exposes aria-current="page".
  */
 interface Props {
   current: SectionId;
@@ -17,7 +20,7 @@ interface Props {
 const { current } = Astro.props;
 ---
 
-<nav class="floating-toolbar" aria-label="Sections">
+<nav class="floating-toolbar" aria-label="Primary navigation">
   <ul>
     {
       sections.map((section) => {
@@ -27,15 +30,13 @@ const { current } = Astro.props;
             <a
               class:list={['item', 'state', { active }]}
               href={url(section.href)}
-              aria-current={active ? 'true' : undefined}
-              aria-label={active ? undefined : section.label}
-              data-tooltip={section.label}
+              aria-current={active ? 'page' : undefined}
             >
-              {active && <span class="indicator" aria-hidden="true" />}
-              <span class="content">
+              <span class="icon-pill">
+                {active && <span class="indicator" aria-hidden="true" />}
                 <Icon name={section.icon} />
-                {active && <span class="label">{section.label}</span>}
               </span>
+              <span class="label">{section.label}</span>
             </a>
           </li>
         );
@@ -48,159 +49,144 @@ const { current } = Astro.props;
   .floating-toolbar {
     view-transition-name: floating-toolbar;
     position: fixed;
-    inset-block-end: max(16px, env(safe-area-inset-bottom));
+    inset-block-end: max(12px, env(safe-area-inset-bottom));
     inset-inline: 0;
     z-index: 20;
     inline-size: max-content;
     max-inline-size: calc(100vw - 16px);
     margin-inline: auto;
-    padding: 8px;
-    border-radius: var(--shape-full);
+    padding: 6px;
+    border-radius: var(--md-sys-shape-corner-full);
     background-color: var(--md-sys-color-surface-container);
+    border: 1px solid var(--md-sys-color-outline-variant);
     box-shadow: var(--elevation-3);
   }
 
   ul {
     display: flex;
+    align-items: center;
     gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  li {
+    min-inline-size: 0;
+  }
+
   .item {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
     min-inline-size: 48px;
-    block-size: 48px;
-    padding-inline: 12px;
-    border-radius: var(--shape-full);
+    min-block-size: 48px;
+    padding: 8px 16px;
+    border-radius: var(--md-sys-shape-corner-full);
     color: var(--md-sys-color-on-surface-variant);
     font: var(--type-label-l);
+    letter-spacing: var(--track-label-l);
     white-space: nowrap;
     transition:
-      padding-inline var(--spring-fast-spatial),
-      border-radius var(--spring-fast-spatial),
-      color var(--spring-default-effects);
-  }
-
-  @media (hover: hover) {
-    .item:hover {
-      padding-inline: 18px;
-    }
-
-    .active:hover {
-      padding-inline: 22px 26px;
-    }
-  }
-
-  .item:active {
-    padding-inline: 20px;
-    border-radius: var(--shape-m);
-  }
-
-  .active:active {
-    padding-inline: 24px 28px;
-  }
-
-  .content {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .active {
-    --fill: 1;
-    padding-inline: 16px 20px;
-    font: var(--type-label-l-em);
-    font-stretch: 105%;
-    font-variation-settings: 'ROND' 80;
-    color: var(--md-sys-color-on-primary-container);
-  }
-
-  .active .content {
-    view-transition-name: toolbar-current;
-  }
-
-  .indicator {
-    view-transition-name: toolbar-indicator;
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    border-radius: inherit;
-    background-color: var(--md-sys-color-primary-container);
-  }
-
-  /* Plain tooltip for the icon-only items. */
-  .item:not(.active)::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    inset-block-end: calc(100% + 16px);
-    inset-inline-start: 50%;
-    translate: -50% 4px;
-    scale: 0.8;
-    padding: 4px 8px;
-    border-radius: var(--shape-xs);
-    background-color: var(--md-sys-color-inverse-surface);
-    color: var(--md-sys-color-inverse-on-surface);
-    font: var(--type-body-s);
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      opacity var(--spring-fast-effects),
-      translate var(--spring-fast-spatial),
+      background-color var(--spring-default-effects),
+      color var(--spring-default-effects),
       scale var(--spring-fast-spatial);
   }
 
-  .item:not(.active):is(:hover, :focus-visible)::after {
-    opacity: 1;
-    translate: -50% 0;
-    scale: 1;
-    transition-delay: 250ms;
+  .item:hover {
+    color: var(--md-sys-color-on-surface);
   }
 
-  @media (hover: none) {
-    .item::after {
-      display: none;
-    }
+  .item:active {
+    scale: 0.96;
   }
 
-  @media (max-width: 30rem) {
+  .icon-pill {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    --icon-size: 22px;
+  }
+
+  .label {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Medium+ horizontal active pill covers icon + label */
+  .item.active {
+    --fill: 1;
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font: var(--type-label-l-em);
+    font-variation-settings: var(--font-rond-ui);
+  }
+
+  .indicator {
+    display: none;
+  }
+
+  /* Compact windows: M3 Flexible Navigation Bar vertical icon-above-label stack */
+  @media (max-width: 44rem) {
     .floating-toolbar {
-      padding: 6px;
-      inset-block-end: max(12px, env(safe-area-inset-bottom));
+      inline-size: calc(100vw - 16px);
+      max-inline-size: 32rem;
+      padding: 6px 4px;
+      border-radius: var(--md-sys-shape-corner-extra-large);
     }
 
     ul {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 2px;
     }
 
     .item {
-      min-inline-size: 44px;
-      block-size: 44px;
-      padding-inline: 10px;
+      flex-direction: column;
+      gap: 3px;
+      min-inline-size: 0;
+      min-block-size: 54px;
+      padding: 4px 2px;
+      border-radius: var(--md-sys-shape-corner-large);
+      font: var(--type-label-m);
+      letter-spacing: var(--track-label-m);
     }
 
-    .active {
-      padding-inline: 14px 16px;
-    }
-
-    .content {
-      gap: 6px;
-    }
-  }
-
-  @media (max-width: 22rem) {
-    .item {
-      min-inline-size: 40px;
-      block-size: 42px;
-      padding-inline: 8px;
-    }
-
-    .active {
-      padding-inline: 10px 12px;
+    .item.active {
+      background-color: transparent;
+      color: var(--md-sys-color-on-surface);
       font: var(--type-label-m-em);
+    }
+
+    .icon-pill {
+      inline-size: 46px;
+      block-size: 28px;
+      border-radius: var(--md-sys-shape-corner-full);
+      --icon-size: 20px;
+    }
+
+    .item.active .icon-pill {
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    .indicator {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: var(--md-sys-shape-corner-full);
+      background-color: var(--md-sys-color-secondary-container);
+    }
+
+    .label {
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.6875rem;
+      line-height: 1.15;
     }
   }
 </style>

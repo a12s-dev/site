@@ -1,0 +1,517 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import BrandIcon from '../../components/BrandIcon.astro';
+import FilterSegments from '../../components/FilterSegments.astro';
+import Icon from '../../components/Icon.astro';
+import { formatDate, plural } from '../../lib/format';
+import { morphStyle, type ShapeName } from '../../lib/shapes';
+import { site } from '../../lib/site';
+import { url } from '../../lib/url';
+
+const rawPosts = await getCollection('docs', ({ id }) => id.startsWith('blog/'));
+
+const posts = rawPosts
+  .map((entry) => {
+    const data = entry.data as typeof entry.data & {
+      date?: Date;
+      author?: string;
+      tags?: string[];
+    };
+    const words = entry.body ? entry.body.trim().split(/\s+/).length : 0;
+    const readMins = Math.max(1, Math.round(words / 210));
+    const slug = entry.id.replace(/\.mdx?$/, '');
+    return {
+      id: entry.id,
+      href: `/${slug}/`,
+      title: entry.data.title,
+      description: entry.data.description ?? '',
+      date: data.date ?? new Date(0),
+      hasDate: Boolean(data.date),
+      author: data.author ?? site.name,
+      tags: data.tags ?? [],
+      readMins,
+    };
+  })
+  .sort((a, b) => b.date.getTime() - a.date.getTime() || a.title.localeCompare(b.title));
+
+const allTags = [...new Set(posts.flatMap((p) => p.tags))].sort();
+const filterOptions = [
+  { value: 'all', label: `All (${posts.length})` },
+  ...allTags.map((tag) => ({
+    value: tag.toLowerCase(),
+    label: `#${tag}`,
+  })),
+];
+
+const shapes: Array<[ShapeName, ShapeName]> = [
+  ['SoftBurst', 'Cookie12Sided'],
+  ['Cookie9Sided', 'Sunny'],
+  ['Clover4Leaf', 'Gem'],
+  ['Gem', 'Sunny'],
+];
+
+const newPostUrl = `${site.sourceUrl}/new/main/src/content/docs/blog`;
+---
+
+<Base
+  title="Blog"
+  description="Engineering notes, Android bring-up logs, kernel deep dives, and site architecture posts by Varifocal."
+  searchTitle="Varifocal Blog"
+  trail={[{ label: 'Blog', sub: 'Devlogs & notes', icon: 'description', chip: true, transitionName: 'section-blog' }]}
+>
+  <section class="page intro">
+    <p class="eyebrow">Blog · MDX</p>
+    <h1 class="display">Build notes &amp; updates.</h1>
+    <p class="lede">
+      Device bring-up notes, kernel fixes, and release write-ups. Every post is an MDX file you can edit on GitHub via
+      pull request.
+    </p>
+  </section>
+
+  <section class="page blog-content" data-filter-scope aria-label="Blog articles">
+    {
+      allTags.length > 0 && (
+        <div class="blog-toolbar">
+          <FilterSegments name="blog-tag" label="Filter posts by tag" options={filterOptions} />
+          <span class="post-count">{plural(posts.length, 'article')}</span>
+        </div>
+      )
+    }
+
+    {
+      posts.length > 0 ? (
+        <ul class="post-grid">
+          {posts.map((post, i) => {
+            const [fromShape, toShape] = shapes[i % shapes.length]!;
+            const featured = i === 0;
+            const filterTokens = post.tags.map((t) => t.toLowerCase()).join(' ');
+            return (
+              <li
+                class:list={['rise', { featured }]}
+                style={`--i: ${i}`}
+                data-blog-card
+                data-tags={filterTokens}
+              >
+                <a class:list={['post-card', 'state', 'morph-host', { 'is-featured': featured }]} href={url(post.href)}>
+                  <span
+                    class="post-decor morph"
+                    style={`${morphStyle(fromShape, toShape)}; --spin: 38s`}
+                    aria-hidden="true"
+                  />
+                  <div class="post-top">
+                    <span class="shape-icon" style={`${morphStyle(fromShape, toShape)}; --i: ${i}`} aria-hidden="true">
+                      <Icon name="description" fill />
+                    </span>
+                    <div class="post-meta">
+                      {post.hasDate && (
+                        <span>
+                          <Icon name="schedule" />
+                          {formatDate(post.date)}
+                        </span>
+                      )}
+                      <span>
+                        <Icon name="menu_book" />
+                        {post.readMins} min read
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="post-copy">
+                    {featured && <span class="featured-kicker">Latest post</span>}
+                    <h2>{post.title}</h2>
+                    {post.description && <p>{post.description}</p>}
+                  </div>
+
+                  <div class="post-foot">
+                    <div class="post-tags">
+                      {post.tags.map((tag) => (
+                        <span class="tag-pill">#{tag}</span>
+                      ))}
+                    </div>
+                    <span class="post-go" aria-hidden="true">
+                      <Icon name="arrow_forward" />
+                    </span>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div class="empty">
+          <p>No blog posts published yet. Check back soon.</p>
+        </div>
+      )
+    }
+
+    <aside class="contrib-card morph-host rise" style="--i: 4" aria-label="Contribute a post">
+      <div class="contrib-lead">
+        <span class="shape-icon" style={morphStyle('Clover4Leaf', 'Sunny')} aria-hidden="true">
+          <BrandIcon name="github" />
+        </span>
+        <div>
+          <p class="contrib-kicker">Open source · MDX</p>
+          <h2>Write or edit an article</h2>
+          <p class="contrib-desc">
+            Every blog post and documentation guide lives in <code>src/content/docs/</code> as an editable MDX file.
+            Propose a correction or submit a new write-up with a pull request.
+          </p>
+        </div>
+      </div>
+      <div class="contrib-actions">
+        <a class="btn btn-m btn-filled" href={newPostUrl} rel="noopener noreferrer">
+          <BrandIcon name="github" />
+          New post on GitHub
+        </a>
+        <a class="btn btn-m btn-outlined" href={url('/docs/')}>
+          <Icon name="menu_book" />
+          Browse docs
+        </a>
+      </div>
+    </aside>
+  </section>
+</Base>
+
+<script>
+  // Tag filter support for multi-tag blog cards + ?tag= URL deep-linking.
+  function initBlogFilter() {
+    const scope = document.querySelector<HTMLElement>('[data-filter-scope]');
+    if (!scope || scope.dataset.blogFilterBound === '1') return;
+    scope.dataset.blogFilterBound = '1';
+
+    const inputs = scope.querySelectorAll<HTMLInputElement>('input[name="blog-tag"]');
+    const cards = scope.querySelectorAll<HTMLElement>('[data-blog-card]');
+
+    const apply = (val: string) => {
+      cards.forEach((card) => {
+        const tags = (card.dataset.tags ?? '').split(/\s+/).filter(Boolean);
+        const show = val === 'all' || tags.includes(val);
+        card.toggleAttribute('data-filtered-out', !show);
+      });
+    };
+
+    inputs.forEach((input) => {
+      input.addEventListener('change', () => apply(input.value));
+    });
+
+    const initial = new URLSearchParams(location.search).get('tag')?.toLowerCase();
+    if (initial) {
+      const target = scope.querySelector<HTMLInputElement>(`input[name="blog-tag"][value="${CSS.escape(initial)}"]`);
+      if (target) {
+        target.checked = true;
+        apply(initial);
+      }
+    }
+  }
+
+  initBlogFilter();
+  document.addEventListener('astro:page-load', initBlogFilter);
+</script>
+
+<style>
+  .intro {
+    display: grid;
+    gap: 14px;
+    padding-block: clamp(1.75rem, 5vw, 3.5rem) clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .blog-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .blog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+  }
+
+  .post-count {
+    font: var(--type-label-l);
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .post-grid > li {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 54rem) {
+    .post-grid > li.featured {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .post-card {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 18px;
+    padding: clamp(20px, 3.5vw, 30px);
+    overflow: hidden;
+    border-radius: var(--shape-xxl);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 38%, transparent);
+    color: var(--md-sys-color-on-surface);
+    transition:
+      background-color var(--spring-default-effects),
+      border-color var(--spring-default-effects),
+      scale var(--spring-fast-spatial);
+  }
+
+  .post-card:hover {
+    background-color: var(--md-sys-color-surface-container);
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent);
+  }
+
+  .post-card:active {
+    scale: 0.99;
+  }
+
+  .post-card.is-featured {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+    border-color: transparent;
+  }
+
+  .post-card.is-featured:hover {
+    background-color: color-mix(in srgb, var(--md-sys-color-tertiary-container) 92%, var(--md-sys-color-tertiary));
+  }
+
+  .post-decor {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: -38%;
+    inset-inline-end: -10%;
+    inline-size: min(22rem, 56%);
+    aspect-ratio: 1;
+    background-color: var(--md-sys-color-primary);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  .is-featured .post-decor {
+    background-color: var(--md-sys-color-tertiary);
+    opacity: 0.2;
+  }
+
+  .post-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .post-card .shape-icon {
+    --shape-icon-size: 52px;
+    --shape-bg: var(--md-sys-color-primary-container);
+    --shape-fg: var(--md-sys-color-on-primary-container);
+  }
+
+  .is-featured .shape-icon {
+    --shape-icon-size: 58px;
+    --shape-bg: var(--md-sys-color-tertiary);
+    --shape-fg: var(--md-sys-color-on-tertiary);
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font: var(--type-label-m);
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .is-featured .post-meta {
+    color: inherit;
+    opacity: 0.88;
+  }
+
+  .post-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    --icon-size: 16px;
+  }
+
+  .post-copy {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+
+  .featured-kicker {
+    font: var(--type-label-l-em);
+    letter-spacing: var(--track-label-l);
+    opacity: 0.85;
+  }
+
+  .post-copy h2 {
+    margin: 0;
+    font: var(--type-headline-s-em);
+    letter-spacing: var(--track-headline);
+    font-variation-settings: var(--font-rond-headline);
+  }
+
+  .is-featured .post-copy h2 {
+    font: var(--type-headline-m-em);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.15rem);
+  }
+
+  .post-copy p {
+    margin: 0;
+    font: var(--type-body-l);
+    color: var(--md-sys-color-on-surface-variant);
+    max-inline-size: 66ch;
+  }
+
+  .is-featured .post-copy p {
+    color: inherit;
+    opacity: 0.92;
+  }
+
+  .post-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-pill {
+    padding: 4px 10px;
+    border-radius: var(--shape-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--type-label-m-em);
+  }
+
+  .is-featured .tag-pill {
+    background-color: color-mix(in srgb, var(--md-sys-color-on-tertiary-container) 14%, transparent);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .post-go {
+    display: grid;
+    place-items: center;
+    inline-size: 46px;
+    block-size: 46px;
+    border-radius: var(--shape-full);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    flex-shrink: 0;
+    transition:
+      background-color var(--spring-default-effects),
+      color var(--spring-default-effects),
+      translate var(--spring-fast-spatial);
+  }
+
+  .is-featured .post-go {
+    background-color: var(--md-sys-color-tertiary);
+    color: var(--md-sys-color-on-tertiary);
+  }
+
+  .post-card:hover .post-go {
+    translate: 4px 0;
+  }
+
+  .contrib-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px 24px;
+    padding: clamp(20px, 3vw, 28px);
+    border-radius: var(--shape-xl);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 40%, transparent);
+  }
+
+  .contrib-lead {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex: 1 1 min(100%, 24rem);
+    min-inline-size: 0;
+  }
+
+  .contrib-lead .shape-icon {
+    --shape-icon-size: 50px;
+    --shape-bg: var(--md-sys-color-secondary-container);
+    --shape-fg: var(--md-sys-color-on-secondary-container);
+  }
+
+  .contrib-kicker {
+    margin: 0;
+    font: var(--type-label-m-em);
+    color: var(--md-sys-color-primary);
+  }
+
+  .contrib-lead h2 {
+    margin: 2px 0 4px;
+    font: var(--type-title-l-em);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .contrib-desc {
+    margin: 0;
+    font: var(--type-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+    max-inline-size: 58ch;
+  }
+
+  .contrib-desc code {
+    padding: 0.1em 0.4em;
+    border-radius: var(--shape-xs);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .contrib-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 40rem) {
+    .post-card {
+      border-radius: var(--shape-xl);
+      padding: 18px;
+    }
+
+    .contrib-actions {
+      inline-size: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contrib-actions .btn {
+      inline-size: 100%;
+    }
+  }
+</style>

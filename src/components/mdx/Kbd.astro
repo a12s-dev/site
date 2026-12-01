@@ -1,0 +1,53 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+/**
+ * Tactile hardware or keyboard keycap combo for guides and blog posts.
+ * Example: <Kbd keys={['Vol Up', 'Power']} />
+ */
+interface Props {
+  keys: string[];
+}
+
+const { keys } = Astro.props;
+---
+
+<span class="mdx-kbd-group not-content">
+  {
+    keys.map((key, idx) => (
+      <>
+        {idx > 0 && <span class="kbd-plus" aria-hidden="true">+</span>}
+        <kbd class="mdx-kbd">{key}</kbd>
+      </>
+    ))
+  }
+</span>
+
+<style>
+  .mdx-kbd-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    vertical-align: baseline;
+  }
+
+  .mdx-kbd {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--md-sys-shape-corner-small);
+    background-color: var(--md-sys-color-surface-container-highest);
+    border: 1px solid var(--md-sys-color-outline);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-ref-typeface-mono);
+    font-size: 0.8125em;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .kbd-plus {
+    font: var(--type-label-s-em);
+    color: var(--md-sys-color-outline);
+  }
+</style>

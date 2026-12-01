@@ -6,12 +6,14 @@ import type { Loader } from 'astro/loaders';
 /**
  * Content loader that turns GitHub releases into build entries.
  *
- * Every device file in src/data/devices lists the repo that publishes each
- * kind of build. Releases are fetched at build time, so a new release shows up
- * after the next deploy. The Pages workflow also runs on a schedule and can be
- * triggered from the build repos with a repository_dispatch event.
- *
- * Set GITHUB_TOKEN to avoid the 60 requests an hour anonymous limit.
+ * Supports two kinds of release assets seamlessly:
+ *   1. Direct GitHub Release binaries (`lineage-*.zip`, `boot.img`, etc.).
+ *   2. External mirror pointers named `external-<filename>` (e.g.
+ *      `external-lineage-24.0-a12s.zip`) containing a single third-party URL
+ *      such as `https://pixeldrain.com/u/LjeRMF8p`. The loader reads the URL
+ *      from the pointer file, strips `external-` from the displayed filename,
+ *      detects the mirror host, and matches any SHA-256 entry from a sibling
+ *      `SHA256SUMS*` file in the same release.
  */
 
 interface Source {
@@ -40,6 +42,88 @@ interface GitHubRelease {
   assets: GitHubAsset[];
 }
 
+const KNOWN_MIRRORS: Record<string, string> = {
+  'pixeldrain.com': 'Pixeldrain',
+  'sourceforge.net': 'SourceForge',
+  'drive.google.com': 'Google Drive',
+  'mega.nz': 'MEGA',
+  'gofile.io': 'GoFile',
+  'mediafire.com': 'MediaFire',
+  'archive.org': 'Internet Archive',
+  'krakenfiles.com': 'Krakenfiles',
+  'androidfilehost.com': 'AndroidFileHost',
+  '1fichier.com': '1fichier',
+};
+
+function labelForMirror(targetUrl: string): string | null {
+  try {
+    const host = new URL(targetUrl).hostname.replace(/^www\./, '').toLowerCase();
+    for (const [domain, label] of Object.entries(KNOWN_MIRRORS)) {
+      if (host === domain || host.endsWith(`.${domain}`)) return label;
+    }
+    return host;
+  } catch {
+    return null;
+  }
+}
+
+function cleanExternalName(rawName: string): string {
+  let stripped = rawName.replace(/^external-/i, '').trim();
+  // Strip helper suffixes like `.zip.txt`, `.img.url`, `.tar.txt` if present.
+  stripped = stripped.replace(/(\.(?:zip|img|tar|xz|gz|apk|bin))\.(?:txt|url|link)$/i, '$1');
+  return stripped || rawName;
+}
+
+function authHeaders(): Record<string, string> {
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  const headers: Record<string, string> = {
+    'User-Agent': 'varifocal-site',
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+async function fetchSmallText(downloadUrl: string): Promise<string | null> {
+  try {
+    const res = await fetch(downloadUrl, {
+      headers: { ...authHeaders(), Accept: 'text/plain, */*' },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const text = await res.text();
+    return text.slice(0, 65536);
+  } catch {
+    return null;
+  }
+}
+
+/** Parse standard `sha256sum` lines (`<64-hex>  <filename>`) into a lookup map. */
+function parseSha256Sums(text: string): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.trim().match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
+    if (!m) continue;
+    const hash = m[1]!.toLowerCase();
+    const file = m[2]!.trim().replace(/^.*\//, '');
+    map.set(file.toLowerCase(), hash);
+  }
+  return map;
+}
+
+function extractFirstUrl(text: string): string | null {
+  const m = text.match(/https?:\/\/[^\s<>"'`]+/i);
+  if (!m) return null;
+  const candidate = m[0].replace(/[),.;]+$/, '');
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 async function readSources(dir: URL): Promise<Source[]> {
   const sources: Source[] = [];
   for (const file of await readdir(dir)) {
@@ -53,13 +137,11 @@ async function readSources(dir: URL): Promise<Source[]> {
 }
 
 async function fetchReleases(repo: string): Promise<GitHubRelease[]> {
-  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
   const headers: Record<string, string> = {
+    ...authHeaders(),
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
-    'User-Agent': 'varifocal-site',
   };
-  if (token) headers.Authorization = `Bearer ${token}`;
 
   const releases: GitHubRelease[] = [];
   for (let page = 1; ; page++) {
@@ -165,6 +247,55 @@ export function githubReleases(): Loader {
           const id = prefix + release.tag_name;
           const notes = cleanNotes(release.body ?? '');
           const name = (release.name?.trim() || release.tag_name).replace(/\s*[\u2014\u2013]\s*/g, ' - ');
+
+          // Parse sibling SHA256SUMS* file if any external-* pointers exist in this release.
+          const hasExternal = release.assets.some((a) => /^external-/i.test(a.name));
+          let sumsMap = new Map<string, string>();
+          if (hasExternal) {
+            const sumsAsset = release.assets.find((a) => /^sha256sums/i.test(a.name) && a.size <= 65536);
+            if (sumsAsset) {
+              const sumsText = await fetchSmallText(sumsAsset.browser_download_url);
+              if (sumsText) sumsMap = parseSha256Sums(sumsText);
+            }
+          }
+
+          const resolvedAssets = await Promise.all(
+            release.assets.map(async (asset) => {
+              const isExternalPointer = /^external-/i.test(asset.name);
+              if (!isExternalPointer) {
+                return {
+                  name: asset.name,
+                  rawName: asset.name,
+                  size: asset.size,
+                  url: asset.browser_download_url,
+                  pointerUrl: null,
+                  external: false,
+                  mirrorHost: null,
+                  contentType: asset.content_type,
+                  sha256: asset.digest?.startsWith('sha256:') ? asset.digest.slice(7) : null,
+                };
+              }
+
+              const cleanName = cleanExternalName(asset.name);
+              const pointerBody = asset.size <= 8192 ? await fetchSmallText(asset.browser_download_url) : null;
+              const targetUrl = (pointerBody && extractFirstUrl(pointerBody)) || asset.browser_download_url;
+              const mirrorHost = labelForMirror(targetUrl);
+              const matchedSha = sumsMap.get(cleanName.toLowerCase()) ?? null;
+
+              return {
+                name: cleanName,
+                rawName: asset.name,
+                size: 0,
+                url: targetUrl,
+                pointerUrl: asset.browser_download_url,
+                external: true,
+                mirrorHost,
+                contentType: asset.content_type,
+                sha256: matchedSha,
+              };
+            }),
+          );
+
           const raw = {
             device: source.device,
             category: source.category,
@@ -175,13 +306,7 @@ export function githubReleases(): Loader {
             prerelease: release.prerelease,
             publishedAt: release.published_at ?? release.created_at,
             url: release.html_url,
-            assets: release.assets.map((asset) => ({
-              name: asset.name,
-              size: asset.size,
-              url: asset.browser_download_url,
-              contentType: asset.content_type,
-              sha256: asset.digest?.startsWith('sha256:') ? asset.digest.slice(7) : null,
-            })),
+            assets: resolvedAssets,
           };
 
           kept.add(id);

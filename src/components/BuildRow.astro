@@ -37,7 +37,14 @@ const brand = detectReleaseBrand(`${title} ${subtitle ?? ''} ${tag}`, category);
     <p class="meta">
       <BuildBadges prerelease={prerelease} latest={latest} />
       <span>{formatDate(publishedAt)}</span>
-      {asset && <span>{formatBytes(asset.size)}</span>}
+      {
+        asset &&
+          (asset.external ? (
+            <span>External · {asset.mirrorHost ?? 'Mirror'}</span>
+          ) : (
+            asset.size > 0 && <span>{formatBytes(asset.size)}</span>
+          ))
+      }
     </p>
   </div>
   <div class="trail" aria-hidden="true">

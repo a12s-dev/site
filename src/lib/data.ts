@@ -124,9 +124,14 @@ export async function getEnrichedProjects(): Promise<EnrichedProject[]> {
   return [...customResults.map((entry) => entry.item), ...dynamicResults];
 }
 
-/** The file most people want: the flashable zip, or the first asset otherwise. */
+/** The file most people want: the flashable zip (including external-<zip>), or a binary image, skipping checksum text files. */
 export function primaryAsset(build: Build): Asset | undefined {
-  return build.data.assets.find((asset) => asset.name.endsWith('.zip')) ?? build.data.assets[0];
+  return (
+    build.data.assets.find((asset) => asset.name.toLowerCase().endsWith('.zip')) ??
+    build.data.assets.find((asset) => /\.(tar|img|apk)$/i.test(asset.name)) ??
+    build.data.assets.find((asset) => !/^sha256/i.test(asset.name)) ??
+    build.data.assets[0]
+  );
 }
 
 /** Newest build that is not marked as a pre-release on GitHub. */

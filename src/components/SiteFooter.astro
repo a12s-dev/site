@@ -8,13 +8,6 @@ import MotionToggle from './MotionToggle.astro';
 import Wordmark from './Wordmark.astro';
 import { footerPages, site, socials } from '../lib/site';
 import { url } from '../lib/url';
-
-const handles: Record<string, string> = {
-  GitHub: 'github.com/varifocal',
-  Telegram: 't.me/Varifocal',
-  Discord: 'discord.gg/rmVETGuNx6',
-  Email: site.email,
-};
 ---
 
 <footer class="site-footer">
@@ -52,7 +45,7 @@ const handles: Record<string, string> = {
                     {social.icon === 'mail' ? <Icon name="mail" /> : <BrandIcon name={social.icon} />}
                     <span>
                       {social.label}
-                      <small>{handles[social.label]}</small>
+                      <small>{social.handle}</small>
                     </span>
                   </a>
                 </li>
@@ -88,7 +81,7 @@ const handles: Record<string, string> = {
     contain: layout style;
     margin-block-start: clamp(1rem, 4vw, 3rem);
     padding-block: clamp(9rem, 14vw, 13rem) calc(var(--toolbar-height) + 4rem);
-    color: #c8c8c8;
+    color: var(--md-sys-color-on-surface-variant);
   }
 
   /* Smoothly shields Starlight's fixed sidebar/TOC behind the top fade with no hard line. */
@@ -131,7 +124,7 @@ const handles: Record<string, string> = {
   .about p {
     position: relative;
     font: var(--type-body-l);
-    color: #c8c8c8;
+    color: var(--md-sys-color-on-surface-variant);
   }
 
   .links {
@@ -141,8 +134,8 @@ const handles: Record<string, string> = {
 
   h2 {
     margin-block-end: 1rem;
-    font: var(--type-title-s);
-    color: #d4d4d4;
+    font: var(--type-title-s-em);
+    color: var(--md-sys-color-on-surface);
   }
 
   ul {
@@ -159,19 +152,19 @@ const handles: Record<string, string> = {
     gap: 12px;
     padding-block: 6px;
     font: var(--type-body-l);
-    color: #f0f0f0;
+    color: var(--md-sys-color-on-surface);
     transition:
       color var(--spring-default-effects),
       translate var(--spring-fast-spatial);
   }
 
   a:hover {
-    color: #ffffff;
+    color: var(--md-sys-color-primary);
     translate: 4px 0;
   }
 
   .site-footer :global(:focus-visible) {
-    outline-color: #d4d4d4;
+    outline-color: var(--md-sys-color-primary-fixed);
   }
 
   .social a {
@@ -185,7 +178,7 @@ const handles: Record<string, string> = {
 
   small {
     font: var(--type-label-s);
-    color: #a3a3a3;
+    color: var(--md-sys-color-on-surface-variant);
     overflow-wrap: anywhere;
   }
 
@@ -197,7 +190,7 @@ const handles: Record<string, string> = {
     gap: 1rem 2rem;
     margin-block-start: 3rem;
     padding-block-start: 2rem;
-    border-block-start: 1px solid rgb(255 255 255 / 0.14);
+    border-block-start: 1px solid var(--md-sys-color-outline-variant);
   }
 
   .legal {
@@ -207,31 +200,31 @@ const handles: Record<string, string> = {
 
   .bottom p {
     font: var(--type-body-s);
-    color: #a8a8a8;
+    color: var(--md-sys-color-on-surface-variant);
   }
 
   .license a {
     display: inline;
     padding: 0;
     font: inherit;
-    color: #d8d8d8;
+    color: var(--md-sys-color-on-surface);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 
   .license a:hover {
-    color: #ffffff;
+    color: var(--md-sys-color-primary);
     translate: none;
   }
 
   .site-footer :global(.motion-toggle) {
-    --btn-fg: #e2e2e2;
-    --btn-border: rgb(255 255 255 / 0.24);
+    --btn-fg: var(--md-sys-color-on-surface);
+    --btn-border: var(--md-sys-color-outline);
   }
 
   .site-footer :global(.motion-toggle:hover) {
-    --btn-fg: #ffffff;
-    --btn-border: rgb(255 255 255 / 0.42);
+    --btn-fg: var(--md-sys-color-primary);
+    --btn-border: var(--md-sys-color-primary);
   }
 
   @media (max-width: 40rem) {

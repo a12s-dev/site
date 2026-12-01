@@ -21,7 +21,6 @@ export function detectReleaseBrand(text: string, fallbackCategory?: string): Rel
   if (/\b(sukisu|kernelsu|ksu)\b/.test(s)) return 'kernelsu';
   if (/\b(gapps|deviceid|nikgapps|mindthegapps|opengapps)\b/.test(s)) return 'gapps';
   if (/\b(magisk|zygisk|lsposed)\b/.test(s)) return 'magisk';
-  if (fallbackCategory === 'roms') return 'lineageos';
   if (fallbackCategory === 'recoveries') return 'twrp';
   if (fallbackCategory === 'kernels') return 'kernelsu';
   return 'tool';

@@ -62,12 +62,27 @@ samp {
   outline-offset: 2px;
 }
 
-/* M3 touch target comfort on touchscreens (minimum 44-48dp hit targets) */
+/* M3 touch target comfort on touchscreens (minimum 48dp hit targets per §5.1) */
 @media (pointer: coarse) {
   .btn:not(.btn-xs),
   .segment,
   .meta a {
-    min-block-size: 44px;
+    min-block-size: 48px;
+  }
+
+  .btn-xs,
+  .btn-icon {
+    position: relative;
+  }
+
+  .btn-xs::after,
+  .btn-icon::after {
+    content: '';
+    position: absolute;
+    inset: 50%;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    translate: -50% -50%;
   }
 }
 
@@ -314,8 +329,8 @@ samp {
 }
 
 .btn-outlined {
-  --btn-border: var(--md-sys-color-outline-variant);
-  --btn-fg: var(--md-sys-color-on-surface-variant);
+  --btn-border: var(--md-sys-color-outline);
+  --btn-fg: var(--md-sys-color-on-surface);
 }
 
 .btn-standard {
@@ -390,12 +405,8 @@ samp {
 
 .morph {
   clip-path: var(--morph-from);
-  animation:
-    m3-spin var(--spin, 16s) linear infinite paused,
-    m3-breathe var(--breathe, 9s) ease-in-out infinite;
-  animation-delay:
-    calc(var(--i, 0) * -1.7s),
-    calc(var(--i, 0) * -2.3s);
+  animation: m3-spin var(--spin, 16s) linear infinite paused;
+  animation-delay: calc(var(--i, 0) * -1.7s);
   transition:
     clip-path var(--spring-slow-spatial),
     opacity var(--spring-default-effects);

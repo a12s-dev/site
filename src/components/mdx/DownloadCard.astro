@@ -1,0 +1,112 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
+import Icon from '../Icon.astro';
+import ReleaseLogo from '../ReleaseLogo.astro';
+import { detectReleaseBrand, type ReleaseBrand } from '../../lib/brands';
+import { url } from '../../lib/url';
+
+/**
+ * Inline Material 3 download card usable directly inside MDX docs and blog posts.
+ */
+interface Props {
+  name: string;
+  href: string;
+  meta?: string;
+  note?: string;
+  brand?: ReleaseBrand;
+}
+
+const { name, href, meta, note, brand } = Astro.props;
+const external = /^https?:\/\//i.test(href);
+const resolvedHref = external ? href : url(href);
+const resolvedBrand = brand ?? detectReleaseBrand(`${name} ${meta ?? ''} ${note ?? ''}`);
+---
+
+<a
+  class="mdx-dl-card state not-content"
+  href={resolvedHref}
+  rel={external ? 'noopener noreferrer' : undefined}
+>
+  <ReleaseLogo brand={resolvedBrand} size="card" />
+  <span class="mdx-dl-copy">
+    <span class="mdx-dl-name">{name}</span>
+    {meta && <span class="mdx-dl-meta">{meta}</span>}
+    {note && <span class="mdx-dl-note">{note}</span>}
+  </span>
+  <span class="mdx-dl-go" aria-hidden="true">
+    <Icon name={external ? 'open_in_new' : 'arrow_forward'} />
+  </span>
+</a>
+
+<style>
+  .mdx-dl-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    margin-block: 1rem;
+    padding: 14px 18px 14px 14px;
+    border-radius: var(--shape-xl);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+    color: var(--md-sys-color-on-surface);
+    text-decoration: none;
+    transition:
+      background-color var(--spring-default-effects),
+      border-color var(--spring-default-effects),
+      scale var(--spring-fast-spatial);
+  }
+
+  .mdx-dl-card:hover {
+    background-color: var(--md-sys-color-surface-container-high);
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
+  }
+
+  .mdx-dl-card:active {
+    scale: 0.985;
+  }
+
+  .mdx-dl-copy {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .mdx-dl-name {
+    font: var(--type-title-m-em);
+    color: var(--md-sys-color-on-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .mdx-dl-meta {
+    font: var(--type-label-m-em);
+    color: var(--md-sys-color-primary);
+  }
+
+  .mdx-dl-note {
+    font: var(--type-body-s);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .mdx-dl-go {
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--shape-full);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    --icon-size: 20px;
+    transition:
+      background-color var(--spring-default-effects),
+      color var(--spring-default-effects),
+      translate var(--spring-fast-spatial);
+  }
+
+  .mdx-dl-card:hover .mdx-dl-go {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    translate: 3px 0;
+  }
+</style>

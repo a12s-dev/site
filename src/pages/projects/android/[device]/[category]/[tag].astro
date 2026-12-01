@@ -184,13 +184,23 @@ const curatedIcon = (kind: string) =>
       {
         asset && (
           <div class="download">
-            <a class="btn btn-l dl" href={asset.url}>
-              <Icon name="download" />
-              Download
+            <a
+              class="btn btn-l dl"
+              href={asset.url}
+              rel={asset.external ? 'noopener noreferrer' : undefined}
+              data-external-download={asset.external ? '' : undefined}
+              data-external-pointer={asset.pointerUrl ?? undefined}
+            >
+              <Icon name={asset.external ? 'open_in_new' : 'download'} />
+              {asset.external ? `Download via ${asset.mirrorHost ?? 'Mirror'}` : 'Download'}
             </a>
             <p class="file">
               <span class="file-name">{asset.name}</span>
-              <span>{formatBytes(asset.size)}</span>
+              <span class="file-sub">
+                {asset.external
+                  ? `External mirror · ${asset.mirrorHost ?? 'Third-party host'}`
+                  : formatBytes(asset.size)}
+              </span>
             </p>
           </div>
         )
@@ -220,16 +230,26 @@ const curatedIcon = (kind: string) =>
             {
               isGithub
                 ? assets.map((file) => (
-                    <li>
+                    <li class:list={[{ 'is-external': file.external }]}>
                       <span class="file-icon" aria-hidden="true">
-                        <Icon name={fileIcon(file.name)} />
+                        <Icon name={file.external ? 'open_in_new' : fileIcon(file.name)} />
                       </span>
                       <div class="file-text">
-                        <a class="stretch" href={file.url}>
+                        <a
+                          class="stretch"
+                          href={file.url}
+                          rel={file.external ? 'noopener noreferrer' : undefined}
+                          data-external-download={file.external ? '' : undefined}
+                          data-external-pointer={file.pointerUrl ?? undefined}
+                        >
                           {file.name}
                         </a>
                         <span class="file-meta">
-                          {formatBytes(file.size)}
+                          {file.external ? (
+                            <span class="mirror-pill">External · {file.mirrorHost ?? 'Mirror'}</span>
+                          ) : (
+                            formatBytes(file.size)
+                          )}
                           {file.sha256 && (
                             <>
                               {' · '}
@@ -239,24 +259,42 @@ const curatedIcon = (kind: string) =>
                         </span>
                       </div>
                       {file.sha256 && <CopyButton text={file.sha256} label={`Copy SHA-256 of ${file.name}`} />}
-                      <Icon name="download" class="file-dl" />
+                      <Icon name={file.external ? 'arrow_outward' : 'download'} class="file-dl" />
                     </li>
                   ))
                 : curated && (
-                    <li>
-                      <span class="file-icon" aria-hidden="true">
-                        <Icon name={curatedIcon(curated.kind)} />
-                      </span>
-                      <div class="file-text">
-                        <a class="stretch" href={curatedHref} rel={curatedIsExternal ? 'noopener' : undefined}>
-                          {curated.name}
-                        </a>
-                        <span class="file-meta">
-                          {[curated.size, curated.kind.toUpperCase(), curatedHost].filter(Boolean).join(' · ')}
+                    <>
+                      <li>
+                        <span class="file-icon" aria-hidden="true">
+                          <Icon name={curatedIcon(curated.kind)} />
                         </span>
-                      </div>
-                      <Icon name={curated.kind === 'link' ? 'arrow_outward' : 'download'} class="file-dl" />
-                    </li>
+                        <div class="file-text">
+                          <a class="stretch" href={curatedHref} rel={curatedIsExternal ? 'noopener' : undefined}>
+                            {curated.name}
+                          </a>
+                          <span class="file-meta">
+                            {[curated.size, curated.kind.toUpperCase(), curatedHost].filter(Boolean).join(' · ')}
+                          </span>
+                        </div>
+                        <Icon name={curated.kind === 'link' ? 'arrow_outward' : 'download'} class="file-dl" />
+                      </li>
+                      {curated.mirrors?.map((mirror) => (
+                        <li class="is-external">
+                          <span class="file-icon" aria-hidden="true">
+                            <Icon name="open_in_new" />
+                          </span>
+                          <div class="file-text">
+                            <a class="stretch" href={mirror.href} rel="noopener noreferrer">
+                              {curated.name}
+                            </a>
+                            <span class="file-meta">
+                              <span class="mirror-pill">Mirror · {mirror.label}</span>
+                            </span>
+                          </div>
+                          <Icon name="arrow_outward" class="file-dl" />
+                        </li>
+                      ))}
+                    </>
                   )
             }
           </ul>
@@ -304,38 +342,49 @@ const curatedIcon = (kind: string) =>
         }
       </aside>
 
-      <section class="notes" aria-labelledby="notes">
-        <h2 id="notes">{isGithub ? 'Release notes' : 'Flashing notes'}</h2>
-        {
-          isGithub ? (
-            Content ? (
-              <div class="sl-markdown-content">
-                <Content />
-              </div>
-            ) : (
-              <p class="none">No notes were published with this release.</p>
-            )
-          ) : (
-            curated && (
-              <div class="sl-markdown-content">
-                <p>{curated.summary}</p>
-                <p>{curated.note}</p>
-              </div>
-            )
-          )
-        }
-        <div class="button-group">
+      <section class="notes-sheet morph-host" aria-labelledby="notes">
+        <header class="notes-head">
+          <div class="notes-title-wrap">
+            <span class="shape-icon notes-icon" style={morphStyle('Clover4Leaf', 'Sunny')} aria-hidden="true">
+              <Icon name="description" fill />
+            </span>
+            <div>
+              <p class="notes-kicker">{isGithub ? 'GitHub release' : 'Curated package'}</p>
+              <h2 id="notes">{isGithub ? 'Release notes' : 'Flashing notes'}</h2>
+            </div>
+          </div>
           {
             isGithub && build ? (
-              <a class="btn btn-text github" href={build.data.url}>
+              <a class="btn btn-s btn-tonal" href={build.data.url} rel="noopener noreferrer">
                 <Icon name="open_in_new" />
-                View this release on GitHub
+                View on GitHub
               </a>
             ) : (
-              <a class="btn btn-text github" href={url(`/projects/android/${device.id}/${category}/`)}>
+              <a class="btn btn-s btn-tonal" href={url(`/projects/android/${device.id}/${category}/`)}>
                 <Icon name="arrow_back" />
-                All {info.title.toLowerCase()} for {name}
+                All {info.title.toLowerCase()}
               </a>
+            )
+          }
+        </header>
+
+        <div class="notes-body">
+          {
+            isGithub ? (
+              Content ? (
+                <div class="sl-markdown-content">
+                  <Content />
+                </div>
+              ) : (
+                <p class="none">No notes were published with this release.</p>
+              )
+            ) : (
+              curated && (
+                <div class="sl-markdown-content">
+                  <p>{curated.summary}</p>
+                  <p>{curated.note}</p>
+                </div>
+              )
             )
           }
         </div>
@@ -535,7 +584,7 @@ const curatedIcon = (kind: string) =>
       inset-block-start: calc(var(--top-bar-height) + 16px);
     }
 
-    .notes {
+    .notes-sheet {
       grid-column: 1;
       grid-row: 1;
     }
@@ -590,6 +639,22 @@ const curatedIcon = (kind: string) =>
     background-color: var(--md-sys-color-surface-container-highest);
     color: var(--md-sys-color-on-surface-variant);
     flex-shrink: 0;
+  }
+
+  .files li.is-external .file-icon {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .mirror-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--shape-full);
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+    font: var(--type-label-s-em);
+    letter-spacing: var(--track-label-s);
   }
 
   .file-text {
@@ -692,25 +757,66 @@ const curatedIcon = (kind: string) =>
     color: var(--md-sys-color-on-surface);
   }
 
-  .notes {
+  .notes-sheet {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    align-content: start;
+    gap: 22px;
+    min-inline-size: 0;
+    padding: clamp(20px, 3.5vw, 34px);
+    border-radius: var(--shape-xl);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 38%, transparent);
+  }
+
+  .notes-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 18px;
+    padding-block-end: 18px;
+    border-block-end: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+  }
+
+  .notes-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
     min-inline-size: 0;
   }
 
-  .notes > h2 {
-    font: var(--type-headline-m-em);
+  .notes-icon {
+    --shape-icon-size: 46px;
+    --shape-bg: var(--md-sys-color-primary-container);
+    --shape-fg: var(--md-sys-color-on-primary-container);
+  }
+
+  .notes-sheet:hover .notes-icon {
+    --shape-bg: var(--md-sys-color-primary);
+    --shape-fg: var(--md-sys-color-on-primary);
+  }
+
+  .notes-kicker {
+    margin: 0;
+    font: var(--type-label-m-em);
+    letter-spacing: var(--track-label-m);
+    color: var(--md-sys-color-primary);
+  }
+
+  .notes-head h2 {
+    margin: 2px 0 0;
+    font: var(--type-headline-s-em);
     letter-spacing: var(--track-headline);
+    font-variation-settings: var(--font-rond-headline);
+  }
+
+  .notes-body {
+    min-inline-size: 0;
   }
 
   .none {
     color: var(--md-sys-color-on-surface-variant);
-  }
-
-  .github {
-    justify-self: start;
-    margin-inline-start: -12px;
   }
 
   @media (max-width: 40rem) {
@@ -719,8 +825,13 @@ const curatedIcon = (kind: string) =>
       border-radius: var(--shape-xl);
     }
 
-    .card {
+    .card,
+    .notes-sheet {
       padding: 18px;
+    }
+
+    .notes-head {
+      padding-block-end: 14px;
     }
 
     .download {
@@ -728,3 +839,29 @@ const curatedIcon = (kind: string) =>
     }
   }
 </style>
+
+<script>
+  // Runtime support for `external-<filename>` pointer links: if a build happened
+  // offline and left a GitHub pointer URL unresolved, resolve it on click.
+  document.querySelectorAll<HTMLAnchorElement>('[data-external-download]').forEach((link) => {
+    const pointer = link.dataset.externalPointer;
+    if (!pointer || link.href !== pointer) return;
+    link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      try {
+        const res = await fetch(pointer);
+        if (res.ok) {
+          const text = await res.text();
+          const match = text.match(/https?:\/\/[^\s<>"'`]+/i);
+          if (match) {
+            window.open(match[0], '_blank', 'noopener,noreferrer');
+            return;
+          }
+        }
+      } catch {
+        // Fall back to opening the pointer asset directly if CORS blocks direct fetch.
+      }
+      window.open(pointer, '_blank', 'noopener,noreferrer');
+    });
+  });
+</script>

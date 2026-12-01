@@ -8,6 +8,11 @@ import { docsSchema } from '@astrojs/starlight/schema';
 import { githubPortfolio } from './lib/github';
 import { githubReleases } from './lib/releases';
 
+const curatedMirror = z.object({
+  label: z.string(),
+  href: z.url(),
+});
+
 const curatedFile = z.object({
   name: z.string(),
   summary: z.string(),
@@ -17,6 +22,7 @@ const curatedFile = z.object({
   tag: z.string().optional(),
   folder: z.enum(['root', 'gapps', 'flashables', 'tools']).default('tools'),
   kind: z.enum(['zip', 'img', 'apk', 'tar', 'link']).default('zip'),
+  mirrors: z.array(curatedMirror).default([]),
 });
 
 const category = z.object({
@@ -85,8 +91,12 @@ const builds = defineCollection({
     assets: z.array(
       z.object({
         name: z.string(),
+        rawName: z.string().optional(),
         size: z.number(),
         url: z.url(),
+        pointerUrl: z.url().nullable().default(null),
+        external: z.boolean().default(false),
+        mirrorHost: z.string().nullable().default(null),
         contentType: z.string(),
         sha256: z.string().nullable(),
       }),
@@ -189,7 +199,16 @@ const portfolio = defineCollection({
 });
 
 export const collections = {
-  docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
+  docs: defineCollection({
+    loader: docsLoader(),
+    schema: docsSchema({
+      extend: z.object({
+        date: z.coerce.date().optional(),
+        author: z.string().optional(),
+        tags: z.array(z.string()).default([]),
+      }),
+    }),
+  }),
   devices,
   builds,
   portfolio,

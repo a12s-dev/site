@@ -4,29 +4,19 @@
 import TopBar, { type TrailItem } from '../TopBar.astro';
 import WavyProgress from '../WavyProgress.astro';
 import { getDevices } from '../../lib/data';
+import { starlightSectionFor } from '../../lib/site';
 import { stripBase, vtName } from '../../lib/url';
 
-// Build top-bar breadcrumb chips with shared view-transition names across Starlight pages.
+// Build top-bar breadcrumb chips dynamically from site.config.ts across Starlight pages.
 const { id } = Astro.locals.starlightRoute;
 const path = stripBase(Astro.url.pathname);
 const devices = await getDevices();
 const match = devices.find((device) => id.startsWith(`docs/${device.id}/`));
+const section = starlightSectionFor(path);
 
 const trail: TrailItem[] = [];
 
-if (path.startsWith('/faq/')) {
-  trail.push({ label: 'FAQ', sub: 'Common questions', icon: 'help', chip: true, transitionName: 'section-faq' });
-} else if (path.startsWith('/changelog/')) {
-  trail.push({
-    label: 'Changelog',
-    sub: 'All releases',
-    icon: 'history',
-    chip: true,
-    transitionName: 'section-changelog',
-  });
-} else if (path.startsWith('/support/')) {
-  trail.push({ label: 'Support', sub: 'Reach out', icon: 'favorite', chip: true, transitionName: 'section-support' });
-} else if (match) {
+if (match) {
   trail.push(
     { label: 'Docs', href: '/docs/', transitionName: 'section-docs' },
     {
@@ -38,11 +28,19 @@ if (path.startsWith('/faq/')) {
       transitionName: vtName('device', match.id),
     },
   );
-} else if (path.startsWith('/docs/')) {
-  trail.push({ label: 'Docs', sub: 'Install guides', icon: 'menu_book', chip: true, transitionName: 'section-docs' });
+} else {
+  trail.push({
+    label: section.label,
+    sub: section.sub,
+    href: section.href && path !== section.href ? section.href : undefined,
+    icon: section.icon,
+    chip: true,
+    transitionName: section.transitionName,
+  });
 }
-const isDocsPage = path.startsWith('/docs/');
+
+const showReadingBar = path.startsWith('/docs/') || path.startsWith('/blog/');
 ---
 
 <TopBar trail={trail} />
-{isDocsPage && <WavyProgress variant="linear" mode="scroll" compact label="Reading progress" class="docs-read-progress" />}
+{showReadingBar && <WavyProgress variant="linear" mode="scroll" compact label="Reading progress" class="docs-read-progress" />}

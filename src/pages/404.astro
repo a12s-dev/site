@@ -4,42 +4,10 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { morphStyle } from '../lib/shapes';
+import { quickDestinations } from '../lib/site';
 import { url } from '../lib/url';
 
-const destinations = [
-  {
-    title: 'Android ROMs',
-    sub: 'Galaxy A12 & Lenovo K8 Plus builds',
-    href: '/projects/android/',
-    icon: 'android',
-    shape: 'Cookie9Sided' as const,
-    role: 'primary',
-  },
-  {
-    title: 'Install guides',
-    sub: 'Unlock, TWRP, root & GSI walkthroughs',
-    href: '/docs/',
-    icon: 'menu_book',
-    shape: 'Clover4Leaf' as const,
-    role: 'secondary',
-  },
-  {
-    title: 'Projects',
-    sub: 'GitHub repos & contribution telemetry',
-    href: '/projects/',
-    icon: 'deployed_code',
-    shape: 'Sunny' as const,
-    role: 'tertiary',
-  },
-  {
-    title: 'FAQ & Support',
-    sub: 'Common flashing questions & fixes',
-    href: '/faq/',
-    icon: 'help',
-    shape: 'Gem' as const,
-    role: 'primary',
-  },
-];
+const destinations = quickDestinations;
 ---
 
 <Base
@@ -110,7 +78,7 @@ const destinations = [
                   <Icon name={dest.icon} fill />
                 </span>
                 <span class="dest-copy">
-                  <span class="dest-title">{dest.title}</span>
+                  <span class="dest-title">{dest.label}</span>
                   <span class="dest-sub">{dest.sub}</span>
                 </span>
                 <Icon name="arrow_forward" class="dest-arrow" />

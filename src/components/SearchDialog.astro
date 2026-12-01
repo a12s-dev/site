@@ -3,6 +3,7 @@
 // Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Icon from './Icon.astro';
 import LoadingIndicator from './LoadingIndicator.astro';
+import { quickDestinations } from '../lib/site';
 import { url } from '../lib/url';
 
 /**
@@ -10,18 +11,12 @@ import { url } from '../lib/url';
  * - Expands straight out of the top-bar search button via FLIP Container
  *   Transform and collapses smoothly back into it on close.
  * - Queries the build-time Pagefind index with clickable suggestion chips,
- *   instant quick-jump shortcuts, inline clear button, and full ArrowUp /
- *   ArrowDown / Enter / Escape keyboard navigation.
+ *   instant quick-jump shortcuts (driven by site.config.ts), inline clear
+ *   button, and full ArrowUp / ArrowDown / Enter / Escape keyboard navigation.
  */
 
-const suggestions = ['LineageOS', 'kernel', 'TWRP', 'Parfocal', 'marino', 'bootloader'] as const;
-
-const quickJumps = [
-  { label: 'Android ROMs', sub: 'a12s & marino', href: '/projects/android/', icon: 'android' },
-  { label: 'Install guides', sub: 'Unlock, root & flash', href: '/docs/', icon: 'menu_book' },
-  { label: 'Projects', sub: 'GitHub repos & stats', href: '/projects/', icon: 'deployed_code' },
-  { label: 'FAQ', sub: 'Common answers', href: '/faq/', icon: 'help' },
-] as const;
+const suggestions = ['LineageOS', 'kernel', 'TWRP', 'blog', 'marino', 'bootloader'] as const;
+const quickJumps = quickDestinations.slice(0, 4);
 ---
 
 <button
@@ -218,6 +213,7 @@ const quickJumps = [
     function kind(urlStr: string): { label: string; tone: string } {
       const path = urlStr.slice(base.length - 1);
       if (path.startsWith('/about/')) return { label: 'About', tone: 'tertiary' };
+      if (path.startsWith('/blog/')) return { label: 'Blog', tone: 'tertiary' };
       if (path.startsWith('/projects/android/')) return { label: 'Download', tone: 'primary' };
       if (path.startsWith('/projects/')) return { label: 'Project', tone: 'secondary' };
       if (path.startsWith('/docs/')) return { label: 'Guide', tone: 'primary' };

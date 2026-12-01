@@ -3,6 +3,7 @@
 // Copyright (C) 2026 Varifocal — Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { starlightSidebar } from './src/config/sidebar.mjs';
 
 // The Pages workflow passes these from actions/configure-pages, so a custom
 // domain later on only needs to be set in the repo settings.
@@ -28,9 +29,10 @@ export default defineConfig({
       favicon: '/favicon.svg',
       customCss: ['./src/styles/global.css', './src/styles/starlight.css'],
       editLink: {
-        baseUrl: 'https://github.com/themiddlezone/Help-me-out/edit/main/',
+        baseUrl: 'https://github.com/varifocal/varifocal/edit/main/',
       },
       components: {
+        EditLink: './src/components/starlight/EditLink.astro',
         Head: './src/components/starlight/Head.astro',
         Header: './src/components/starlight/Header.astro',
         PageFrame: './src/components/starlight/PageFrame.astro',
@@ -62,36 +64,7 @@ export default defineConfig({
           },
         },
       },
-      sidebar: [
-        { label: 'Start here', link: '/docs/' },
-        {
-          label: 'Galaxy A12 (a12s)',
-          items: [
-            { label: 'Before you flash', link: '/docs/a12s/before-you-flash/' },
-            { label: 'Unlock the bootloader', link: '/docs/a12s/unlock-bootloader/' },
-            { label: 'Install LineageOS', link: '/docs/a12s/install-lineageos/' },
-            { label: 'Flash the SukiSU kernel', link: '/docs/a12s/flash-kernel/' },
-            { label: 'Root & GSI (Magisk + TWRP)', link: '/docs/a12s/root-and-gsi/' },
-            { label: 'Updating', link: '/docs/a12s/updating/' },
-          ],
-        },
-        {
-          label: 'Lenovo K8 Plus (marino)',
-          items: [
-            { label: 'Root & TWRP', link: '/docs/marino/root-and-twrp/' },
-            { label: 'Install a GSI ROM', link: '/docs/marino/install-gsi/' },
-            { label: 'Troubleshooting & FAQ', link: '/docs/marino/troubleshooting/' },
-          ],
-        },
-        {
-          label: 'Help',
-          items: [
-            { label: 'FAQ', link: '/faq/' },
-            { label: 'Changelog', link: '/changelog/' },
-            { label: 'Support', link: '/support/' },
-          ],
-        },
-      ],
+      sidebar: starlightSidebar,
     }),
   ],
 });
