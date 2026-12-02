@@ -118,23 +118,8 @@
       ]
     },
     "kernels": {
-      "repos": [
-        "a12s-dev/muru",
-        "a12s-dev/android_kernel_samsung_exynos850"
-      ],
       "summary": "Muru (KernelSU-Next + SuSFS), SukiSU Ultra & Permissive KSU",
-      "files": [
-        {
-          "name": "Permissive KernelSU Kernel (kernel-perm-ksu.zip)",
-          "summary": "Permissive KernelSU kernel zip used in the SM-A127F Root & GSI guide",
-          "note": "Intended for GSI setups (like LineageOS 20 GSI). Copy to your SD card and flash in TWRP right after formatting Data to F2FS, then wipe Cache & Dalvik before booting.",
-          "href": "https://github.com/bthavanish/sm-a127f-Root-gsi-guide/raw/main/files/kernel/kernel-perm-ksu.zip",
-          "size": "19 MB",
-          "tag": "GSI · KernelSU",
-          "folder": "flashables",
-          "kind": "zip"
-        }
-      ]
+      "files": []
     }
   },
   "extras": [
