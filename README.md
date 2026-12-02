@@ -106,7 +106,7 @@ import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/com
 ```
 
 - **`<Callout tone="note | tip | caution | danger" title="Title">...</Callout>`**: Highlighted M3 container callout (also works with standard Starlight `:::note`, `:::tip`, `:::caution`, `:::danger` directives).
-- **`<DownloadCard name="..." href="..." meta="..." note="..." brand="lineageos | evox | muru | sukisu | twrp" />`**: Inline Material 3 download card linking to a build or guide.
+- **`<DownloadCard name="..." href="..." meta="..." note="..." brand="lineageos | evox | infinity | crdroid | penguin | muru | sukisu | twrp" />`**: Inline Material 3 download card linking to a build or guide.
 - **`<Kbd>Vol Up</Kbd>`**: Hardware key or keyboard shortcut badge.
 - **`<Pill>Android 17</Pill>`**: Compact inline label chip.
 - **`<SpecGrid items={[{ label: 'SoC', value: 'Exynos 850' }, ...]} />`**: Balanced 2-column hardware/build spec strip.
@@ -211,11 +211,14 @@ Name media files using:
 
 Examples:
 - `evox-17-1.png` -> **Evolution X · Android 17 #1**
+- `infinity-17-1.png` -> **Project Infinity X · Android 17 #1**
+- `crdroid-17-1.png` -> **crDroid · Android 17 #1**
+- `penguin-17-1.png` -> **Penguin OS · Android 17 #1**
 - `lineageos-17-4.png` -> **LineageOS · Android 17 #4**
 - `lineageos-17-7.mp4` -> **LineageOS · Android 17 #7** (video with play badge + modal video player)
 - `muru-17-1.png` -> **Muru · Android 17 #1**
 
-Supported ROM prefixes (mapped to brand emblems in `src/lib/cloudinary.ts` and `src/pages/blog/board.astro`): `lineageos`, `evox`, `muru`, `sukisu`, `kernelsu`, `twrp`, `magisk`, `crdroid`, `aosp`, `oneui`, `gsi`.
+Supported ROM prefixes (mapped to brand emblems in `src/lib/brands.ts`, `src/lib/cloudinary.ts`, and `src/pages/blog/board.astro`): `lineageos`, `evox`, `infinity`, `crdroid`, `penguin`, `muru`, `sukisu`, `kernelsu`, `twrp`, `magisk`, `aosp`, `oneui`, `gsi`.
 
 ### Uploading media
 - Upload images/videos tagged `board` (under folder/prefix `board/`) to Cloudinary (for example with the local uploader script outside this repo, `node ~/photos/upload.mjs --deploy`).
