@@ -1,0 +1,109 @@
+{
+  "name": "Galaxy M12",
+  "brand": "Samsung",
+  "model": "SM-M127F",
+  "codename": "m12s",
+  "soc": "Exynos 850",
+  "order": 2,
+  "tagline": "Exynos 850 model (m12 / m12s) with 90 Hz PLS IPS display.",
+  "guide": "/docs/a12s/before-you-flash/",
+  "source": "https://github.com/a12s-dev",
+  "specs": {
+    "fullName": "Samsung Galaxy M12",
+    "released": "February 2021",
+    "models": "SM-M127F, SM-M127F/DSN, SM-M127G, SM-M127G/DS",
+    "summary": "Exynos 850 sibling of the Galaxy A12 Nacho featuring a 6.5-inch 90 Hz PLS IPS Infinity-V display, 48 MP quad rear camera array, side-mounted fingerprint reader, and 5,000 / 6,000 mAh battery.",
+    "highlights": [
+      { "label": "Display", "value": "6.5\" PLS IPS · 90 Hz · 720 x 1600" },
+      { "label": "Chipset", "value": "Exynos 850 (8 nm)" },
+      { "label": "Cameras", "value": "48 + 5 + 2 + 2 MP · 8 MP front" },
+      { "label": "Battery", "value": "5,000 / 6,000 mAh · 15W USB-C" }
+    ],
+    "sections": [
+      {
+        "title": "Platform & Modding",
+        "icon": "memory",
+        "items": [
+          { "label": "Chipset", "value": "Samsung Exynos 850 (8 nm)" },
+          { "label": "CPU", "value": "Octa-core (8x 2.0 GHz Cortex-A55)" },
+          { "label": "GPU", "value": "ARM Mali-G52 MP1" },
+          { "label": "Stock OS", "value": "Android 11 (One UI 3.1 Core), upgradable to Android 13 (One UI 5.1)" },
+          { "label": "Kernel", "value": "Linux 4.19 (custom Exynos 850 tree with M12 90 Hz panels & SmartPA)" },
+          { "label": "Partitions", "value": "Project Treble, Dynamic Partitions (super), A-only" },
+          { "label": "Flashing", "value": "Unlockable bootloader via Download Mode, Odin / Heimdall" }
+        ]
+      },
+      {
+        "title": "Display",
+        "icon": "smartphone",
+        "items": [
+          { "label": "Panel", "value": "6.5-inch PLS IPS capacitive touchscreen, Infinity-V notch" },
+          { "label": "Resolution", "value": "720 x 1600 px, 20:9 aspect ratio (~270 ppi)" },
+          { "label": "Refresh Rate", "value": "90 Hz" },
+          { "label": "Screen Area", "value": "102.0 cm2 (~81.9% screen-to-body ratio)" }
+        ]
+      },
+      {
+        "title": "Memory & Storage",
+        "icon": "deployed_code",
+        "items": [
+          { "label": "Configurations", "value": "3 GB / 32 GB, 4 GB / 64 GB, 4 GB / 128 GB, 6 GB / 128 GB" },
+          { "label": "Storage Type", "value": "eMMC 5.1" },
+          { "label": "Card Slot", "value": "Dedicated microSDXC slot" }
+        ]
+      },
+      {
+        "title": "Cameras",
+        "icon": "info",
+        "items": [
+          { "label": "Main Wide", "value": "48 MP, f/2.0, 26 mm, autofocus" },
+          { "label": "Ultrawide", "value": "5 MP, f/2.2, 123 deg field of view" },
+          { "label": "Macro & Depth", "value": "2 MP f/2.4 macro + 2 MP f/2.4 depth" },
+          { "label": "Selfie", "value": "8 MP, f/2.0 (Infinity-V notch)" },
+          { "label": "Video & Flash", "value": "1080p @ 30 fps front and rear, LED flash, HDR, panorama" }
+        ]
+      },
+      {
+        "title": "Battery & Audio",
+        "icon": "bolt",
+        "items": [
+          { "label": "Battery", "value": "5,000 mAh (Global SM-M127F) / 6,000 mAh (India SM-M127G) Li-Po" },
+          { "label": "Charging", "value": "15W wired fast charging" },
+          { "label": "USB", "value": "USB Type-C 2.0 with USB On-The-Go" },
+          { "label": "Audio", "value": "Bottom loudspeaker (AW8896 SmartPA), 3.5 mm headphone jack" }
+        ]
+      },
+      {
+        "title": "Body & Connectivity",
+        "icon": "build",
+        "items": [
+          { "label": "Dimensions", "value": "164.0 x 75.9 x 9.7 mm, 214 g / 221 g" },
+          { "label": "Build", "value": "Glass front, grooved matte polycarbonate back and frame" },
+          { "label": "Colors", "value": "Attractive Black, Elegant Blue, Trendy Emerald Green" },
+          { "label": "SIM & Cellular", "value": "Dual Nano-SIM (dual stand-by), GSM / HSPA / 4G LTE Cat4" },
+          { "label": "Wireless", "value": "Wi-Fi 802.11 b/g/n, Bluetooth 5.0, GPS/GLONASS/GALILEO/BDS, FM Radio" },
+          { "label": "Sensors", "value": "Side-mounted fingerprint (power key), accelerometer, virtual proximity, grip sensor" }
+        ]
+      }
+    ]
+  },
+  "categories": {
+    "roms": {
+      "repo": "a12s-dev/android_device_samsung_m12s",
+      "summary": "Project Infinity X 4.2 & crDroid 13.1 (Android 17)",
+      "files": []
+    },
+    "recoveries": {
+      "summary": "Recovery images for Galaxy M12 (m12s) are attached to each ROM release",
+      "files": []
+    },
+    "kernels": {
+      "repos": [
+        "a12s-dev/android_kernel_samsung_exynos850"
+      ],
+      "summary": "Tuned Linux 4.19 Exynos 850 kernel with M12 90 Hz panels and SmartPA",
+      "files": []
+    }
+  },
+  "extras": []
+}
