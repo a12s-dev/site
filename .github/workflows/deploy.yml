@@ -8,9 +8,9 @@ on:
   # Sent by the ROM and kernel repos when they publish a release, see README.
   repository_dispatch:
     types: [build-published]
-  # Catches release edits and new builds even when nothing pings the site.
+  # Catches release edits and new builds even when nothing pings the site (every 5 hours).
   schedule:
-    - cron: '17 */2 * * *'
+    - cron: '17 */5 * * *'
 
 permissions:
   contents: read
