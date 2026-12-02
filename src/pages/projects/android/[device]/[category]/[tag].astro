@@ -9,6 +9,7 @@ import BuildBadges from '../../../../../components/BuildBadges.astro';
 import CopyButton from '../../../../../components/CopyButton.astro';
 import DisforaComments from '../../../../../components/DisforaComments.astro';
 import Icon from '../../../../../components/Icon.astro';
+import LoadingIndicator from '../../../../../components/LoadingIndicator.astro';
 import ReleaseLogo from '../../../../../components/ReleaseLogo.astro';
 import { detectReleaseBrand, releaseBrandMeta } from '../../../../../lib/brands';
 import { categories, categoryIds, type CategoryId } from '../../../../../lib/categories';
@@ -120,6 +121,21 @@ const releaseBrandLabel = releaseBrandMeta[releaseBrand].label;
 const fileIcon = (file: string) => (file.endsWith('.zip') ? 'folder_zip' : file.endsWith('.img') ? 'deployed_code' : 'description');
 const curatedIcon = (kind: string) =>
   kind === 'zip' || kind === 'tar' ? 'folder_zip' : kind === 'img' ? 'deployed_code' : kind === 'apk' ? 'android' : 'open_in_new';
+
+function pixeldrainEmbedUrl(rawUrl: string): string | null {
+  try {
+    const u = new URL(rawUrl);
+    if (!/(^|\.)pixeldrain\.com$/i.test(u.hostname)) return null;
+    const match = u.pathname.match(/^\/([ul])\/([A-Za-z0-9_-]+)/);
+    if (!match) return null;
+    return `https://pixeldrain.com/${match[1]}/${match[2]}?embed`;
+  } catch {
+    return null;
+  }
+}
+
+const primaryPdEmbed = asset ? pixeldrainEmbedUrl(asset.url) : null;
+const curatedPdEmbed = curated && curatedIsExternal ? pixeldrainEmbedUrl(curatedHref) : null;
 ---
 
 <Base
@@ -200,6 +216,9 @@ const curatedIcon = (kind: string) =>
               rel={asset.external ? 'noopener noreferrer' : undefined}
               data-external-download={asset.external ? '' : undefined}
               data-external-pointer={asset.pointerUrl ?? undefined}
+              data-pixeldrain-embed={primaryPdEmbed ?? undefined}
+              data-pixeldrain-name={primaryPdEmbed ? asset.name : undefined}
+              data-no-confirm={primaryPdEmbed ? '' : undefined}
             >
               <Icon name={asset.external ? 'open_in_new' : 'download'} />
               {asset.external ? `Download via ${asset.mirrorHost ?? 'Mirror'}` : 'Download'}
@@ -219,7 +238,14 @@ const curatedIcon = (kind: string) =>
       {
         curated && (
           <div class="download">
-            <a class="btn btn-l dl" href={curatedHref} rel={curatedIsExternal ? 'noopener' : undefined}>
+            <a
+              class="btn btn-l dl"
+              href={curatedHref}
+              rel={curatedIsExternal ? 'noopener' : undefined}
+              data-pixeldrain-embed={curatedPdEmbed ?? undefined}
+              data-pixeldrain-name={curatedPdEmbed ? curated.name : undefined}
+              data-no-confirm={curatedPdEmbed ? '' : undefined}
+            >
               <Icon name={curated.kind === 'link' ? 'open_in_new' : 'download'} />
               {curated.kind === 'link' ? 'Open download' : 'Download'}
             </a>
@@ -239,7 +265,9 @@ const curatedIcon = (kind: string) =>
           <ul>
             {
               isGithub
-                ? assets.map((file) => (
+                ? assets.map((file) => {
+                    const filePdEmbed = pixeldrainEmbedUrl(file.url);
+                    return (
                     <li class:list={[{ 'is-external': file.external }]}>
                       <span class="file-icon" aria-hidden="true">
                         <Icon name={file.external ? 'open_in_new' : fileIcon(file.name)} />
@@ -251,6 +279,9 @@ const curatedIcon = (kind: string) =>
                           rel={file.external ? 'noopener noreferrer' : undefined}
                           data-external-download={file.external ? '' : undefined}
                           data-external-pointer={file.pointerUrl ?? undefined}
+                          data-pixeldrain-embed={filePdEmbed ?? undefined}
+                          data-pixeldrain-name={filePdEmbed ? file.name : undefined}
+                          data-no-confirm={filePdEmbed ? '' : undefined}
                         >
                           {file.name}
                         </a>
@@ -271,7 +302,8 @@ const curatedIcon = (kind: string) =>
                       {file.sha256 && <CopyButton text={file.sha256} label={`Copy SHA-256 of ${file.name}`} />}
                       <Icon name={file.external ? 'arrow_outward' : 'download'} class="file-dl" />
                     </li>
-                  ))
+                    );
+                  })
                 : curated && (
                     <>
                       <li>
@@ -403,6 +435,52 @@ const curatedIcon = (kind: string) =>
 
     <DisforaComments />
   </article>
+
+  <dialog class="pd-dialog" data-pd-dialog aria-labelledby="pd-dialog-title">
+    <div class="pd-shell">
+      <header class="pd-head">
+        <div class="pd-titles">
+          <p class="pd-kicker">External mirror · Pixeldrain</p>
+          <h2 id="pd-dialog-title" class="pd-title" data-pd-title>Download</h2>
+        </div>
+        <div class="pd-actions">
+          <a
+            class="btn btn-outlined pd-open"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-no-confirm
+            data-pd-external
+          >
+            <Icon name="open_in_new" />
+            <span>Open tab</span>
+          </a>
+          <button
+            type="button"
+            class="btn btn-icon btn-standard pd-close"
+            data-pd-close
+            aria-label="Close Pixeldrain viewer"
+            title="Close"
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+      </header>
+
+      <div class="pd-stage">
+        <div class="pd-loader" data-pd-loader aria-live="polite">
+          <LoadingIndicator contained label="Loading Pixeldrain download" />
+          <span class="pd-loader-label">Loading Pixeldrain…</span>
+        </div>
+        <iframe
+          class="pd-frame"
+          title="Pixeldrain download preview"
+          allow="fullscreen"
+          data-pd-frame
+        ></iframe>
+      </div>
+    </div>
+  </dialog>
 </Base>
 
 <style>
@@ -831,6 +909,160 @@ const curatedIcon = (kind: string) =>
     color: var(--md-sys-color-on-surface-variant);
   }
 
+  /* Material 3 Expressive Pixeldrain Embed Modal */
+  .pd-dialog {
+    margin: auto;
+    padding: 0;
+    inline-size: min(94vw, 52rem);
+    max-inline-size: 100%;
+    max-block-size: 90dvh;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    box-shadow: var(--elevation-4);
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.93) translateY(16px);
+    transition:
+      opacity var(--spring-default-effects),
+      transform var(--spring-default-spatial),
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
+  }
+
+  .pd-dialog[open] {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  @starting-style {
+    .pd-dialog[open] {
+      opacity: 0;
+      transform: scale(0.93) translateY(16px);
+    }
+  }
+
+  .pd-dialog::backdrop {
+    background-color: color-mix(in srgb, var(--md-sys-color-scrim) 0%, transparent);
+    backdrop-filter: blur(0px);
+    transition:
+      background-color var(--spring-default-effects),
+      backdrop-filter var(--spring-default-effects),
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
+  }
+
+  .pd-dialog[open]::backdrop {
+    background-color: color-mix(in srgb, var(--md-sys-color-scrim) 78%, transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  @starting-style {
+    .pd-dialog[open]::backdrop {
+      background-color: color-mix(in srgb, var(--md-sys-color-scrim) 0%, transparent);
+      backdrop-filter: blur(0px);
+    }
+  }
+
+  .pd-shell {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    max-block-size: 90dvh;
+  }
+
+  .pd-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 14px 18px;
+    background-color: var(--md-sys-color-surface-container);
+    border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .pd-titles {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+    flex: 1 1 min(100%, 14rem);
+  }
+
+  .pd-kicker {
+    margin: 0;
+    font: var(--type-label-m-em);
+    letter-spacing: var(--track-label-m);
+    color: var(--md-sys-color-primary);
+  }
+
+  .pd-title {
+    margin: 0;
+    font: var(--type-title-m-em);
+    color: var(--md-sys-color-on-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .pd-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pd-open {
+    --btn-height: 44px;
+    --btn-pad: 14px;
+    font: var(--type-label-l-em);
+  }
+
+  .pd-close {
+    --btn-height: 48px;
+  }
+
+  .pd-stage {
+    position: relative;
+    display: grid;
+    place-items: stretch;
+    inline-size: 100%;
+    block-size: min(68dvh, 37.5rem);
+    background-color: var(--md-sys-color-surface-container-lowest);
+  }
+
+  .pd-loader {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 10px;
+    background-color: var(--md-sys-color-surface-container-lowest);
+    pointer-events: none;
+  }
+
+  .pd-loader[hidden] {
+    display: none;
+  }
+
+  .pd-loader-label {
+    font: var(--type-label-m-em);
+    letter-spacing: var(--track-label-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .pd-frame {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    opacity: 0;
+    transition: opacity var(--spring-default-effects);
+  }
+
+  .pd-frame[data-ready='1'] {
+    opacity: 1;
+  }
+
   @media (max-width: 40rem) {
     .hero {
       padding: 20px;
@@ -849,31 +1081,97 @@ const curatedIcon = (kind: string) =>
     .download {
       inline-size: 100%;
     }
+
+    .pd-stage {
+      block-size: min(70dvh, 32rem);
+    }
   }
 </style>
 
 <script>
-  // Runtime support for `.lnk` / `external-*` pointer links: if a build happened
-  // offline and left a GitHub pointer URL unresolved, resolve it on click.
-  document.querySelectorAll<HTMLAnchorElement>('[data-external-download]').forEach((link) => {
-    const pointer = link.dataset.externalPointer;
-    if (!pointer || link.href !== pointer) return;
-    link.addEventListener('click', async (event) => {
-      event.preventDefault();
-      try {
-        const res = await fetch(pointer);
-        if (res.ok) {
-          const text = await res.text();
-          const match = text.match(/https?:\/\/[^\s<>"'`]+/i);
-          if (match) {
-            window.open(match[0], '_blank', 'noopener,noreferrer');
-            return;
+  import { warmIndicators } from '../../../../../scripts/loading';
+
+  function initReleaseEmbeds() {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-pd-dialog]');
+    const titleEl = dialog?.querySelector<HTMLElement>('[data-pd-title]');
+    const extLink = dialog?.querySelector<HTMLAnchorElement>('[data-pd-external]');
+    const closeBtn = dialog?.querySelector<HTMLButtonElement>('[data-pd-close]');
+    const loader = dialog?.querySelector<HTMLElement>('[data-pd-loader]');
+    const frame = dialog?.querySelector<HTMLIFrameElement>('[data-pd-frame]');
+
+    if (dialog && titleEl && extLink && closeBtn && loader && frame && dialog.dataset.bound !== '1') {
+      dialog.dataset.bound = '1';
+
+      const closeModal = () => {
+        dialog.close();
+        frame.removeAttribute('data-ready');
+        frame.src = 'about:blank';
+        loader.hidden = false;
+      };
+
+      const openPixeldrain = (embedUrl: string, fileName: string, directUrl: string) => {
+        titleEl.textContent = fileName || 'Pixeldrain download';
+        extLink.href = directUrl || embedUrl.replace(/\?embed$/, '');
+        loader.hidden = false;
+        warmIndicators();
+        frame.removeAttribute('data-ready');
+        frame.onload = () => {
+          loader.hidden = true;
+          frame.dataset.ready = '1';
+        };
+        frame.src = embedUrl;
+        if (!dialog.open) dialog.showModal();
+      };
+
+      document.querySelectorAll<HTMLAnchorElement>('[data-pixeldrain-embed]').forEach((link) => {
+        if (link.dataset.pdBound === '1') return;
+        link.dataset.pdBound = '1';
+        link.addEventListener('click', (event) => {
+          if (event.defaultPrevented || event.button !== 0) return;
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const embedUrl = link.dataset.pixeldrainEmbed;
+          if (!embedUrl) return;
+          event.preventDefault();
+          openPixeldrain(embedUrl, link.dataset.pixeldrainName || link.textContent?.trim() || 'Download', link.href);
+        });
+      });
+
+      closeBtn.addEventListener('click', closeModal);
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) closeModal();
+      });
+      dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeModal();
+      });
+    }
+
+    // Runtime support for `.lnk` / `external-*` pointer links: if a build happened
+    // offline and left a GitHub pointer URL unresolved, resolve it on click.
+    document.querySelectorAll<HTMLAnchorElement>('[data-external-download]').forEach((link) => {
+      const pointer = link.dataset.externalPointer;
+      if (!pointer || link.href !== pointer || link.dataset.extBound === '1') return;
+      link.dataset.extBound = '1';
+      link.addEventListener('click', async (event) => {
+        event.preventDefault();
+        try {
+          const res = await fetch(pointer);
+          if (res.ok) {
+            const text = await res.text();
+            const match = text.match(/https?:\/\/[^\s<>"'`]+/i);
+            if (match) {
+              window.open(match[0], '_blank', 'noopener,noreferrer');
+              return;
+            }
           }
+        } catch {
+          // Fall back to opening the pointer asset directly if CORS blocks direct fetch.
         }
-      } catch {
-        // Fall back to opening the pointer asset directly if CORS blocks direct fetch.
-      }
-      window.open(pointer, '_blank', 'noopener,noreferrer');
+        window.open(pointer, '_blank', 'noopener,noreferrer');
+      });
     });
-  });
+  }
+
+  initReleaseEmbeds();
+  document.addEventListener('astro:page-load', initReleaseEmbeds);
 </script>
