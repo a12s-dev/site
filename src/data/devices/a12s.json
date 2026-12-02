@@ -90,7 +90,7 @@
   "categories": {
     "roms": {
       "repo": "a12s-dev/android_device_samsung_a12s",
-      "summary": "LineageOS 24.0 & Evolution X 12.4 (Android 17), LineageOS 23.2 & GSI",
+      "summary": "LineageOS 24.0, Evolution X 12.4, Project Infinity X 4.2 & crDroid 13.1 (Android 17), LineageOS 23.2 & GSI",
       "files": [
         {
           "name": "LineageOS 20 GSI (lineageos-20.tar)",

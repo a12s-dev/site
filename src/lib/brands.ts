@@ -5,6 +5,8 @@
 export type ReleaseBrand =
   | 'lineageos'
   | 'evox'
+  | 'infinity'
+  | 'crdroid'
   | 'muru'
   | 'sukisu'
   | 'kernelsu'
@@ -16,6 +18,8 @@ export type ReleaseBrand =
 export const releaseBrandMeta: Record<ReleaseBrand, { label: string }> = {
   lineageos: { label: 'LineageOS' },
   evox: { label: 'Evolution X' },
+  infinity: { label: 'Project Infinity X' },
+  crdroid: { label: 'crDroid' },
   muru: { label: 'Muru' },
   sukisu: { label: 'SukiSU Ultra' },
   kernelsu: { label: 'KernelSU' },
@@ -29,6 +33,8 @@ export const releaseBrandMeta: Record<ReleaseBrand, { label: string }> = {
 export function detectReleaseBrand(text: string, fallbackCategory?: string): ReleaseBrand {
   const s = text.toLowerCase();
   if (/\b(evolution\s?x|evox)\b/.test(s)) return 'evox';
+  if (/\b(infinity[\s-]?x|project\s?infinity)\b/.test(s)) return 'infinity';
+  if (/\b(crdroid)\b/.test(s)) return 'crdroid';
   if (/\b(lineageos|lineage|los\s?\d+)\b/.test(s)) return 'lineageos';
   if (/\b(muru)\b/.test(s)) return 'muru';
   if (/\b(sukisu)\b/.test(s)) return 'sukisu';
