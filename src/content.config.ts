@@ -46,6 +46,20 @@ const specSection = z.object({
   items: z.array(specItem),
 });
 
+const deviceCreditContributor = z.object({
+  name: z.string(),
+  role: z.string().optional(),
+  url: z.url().optional(),
+  avatar: z.url().optional(),
+});
+
+const deviceCredits = z.object({
+  /** Explicit repo slugs (`owner/repo`) to resolve original upstream owners for. */
+  repos: z.array(z.string()).default([]),
+  /** Custom contributors added manually in the device config. */
+  contributors: z.array(deviceCreditContributor).default([]),
+});
+
 const deviceSpecs = z.object({
   fullName: z.string(),
   released: z.string(),
@@ -68,6 +82,7 @@ const devices = defineCollection({
     guide: z.string(),
     source: z.url(),
     specs: deviceSpecs.optional(),
+    credits: deviceCredits.optional(),
     categories: z.object({
       roms: category,
       recoveries: category,

@@ -1,0 +1,116 @@
+{
+  "name": "Galaxy A13",
+  "brand": "Samsung",
+  "model": "SM-A135F/M",
+  "codename": "a13",
+  "soc": "Exynos 850",
+  "order": 3,
+  "tagline": "Exynos 850 model (SM-A135F / SM-A135M, codename a13) with 6.6-inch PLS LCD display.",
+  "guide": "/docs/a12s/before-you-flash/",
+  "source": "https://github.com/a12s-dev/android_device_samsung_a13",
+  "specs": {
+    "fullName": "Samsung Galaxy A13",
+    "released": "March 2022",
+    "models": "SM-A135F, SM-A135F/DS, SM-A135M, SM-A135M/DS",
+    "summary": "Exynos 850 sibling of the Galaxy A12 Nacho featuring a 6.6-inch Full HD+ PLS LCD Infinity-V display, 50 MP quad rear camera array, side-mounted fingerprint reader, and 5,000 mAh battery.",
+    "highlights": [
+      { "label": "Display", "value": "6.6\" PLS LCD · 1080 x 2408 · Gorilla Glass 5" },
+      { "label": "Chipset", "value": "Exynos 850 (8 nm)" },
+      { "label": "Cameras", "value": "50 + 5 + 2 + 2 MP · 8 MP front" },
+      { "label": "Battery", "value": "5,000 mAh · 15W USB-C" }
+    ],
+    "sections": [
+      {
+        "title": "Platform & SoC",
+        "icon": "memory",
+        "items": [
+          { "label": "Chipset", "value": "Samsung Exynos 850 (S5E3830, 8 nm)" },
+          { "label": "CPU", "value": "Octa-core 4x2.0 GHz + 4x2.0 GHz Cortex-A55" },
+          { "label": "GPU", "value": "Mali-G52 MP1" },
+          { "label": "Shipped Android", "value": "Android 12 (One UI 4.1), upgradeable to Android 14" }
+        ]
+      },
+      {
+        "title": "Display",
+        "icon": "smartphone",
+        "items": [
+          { "label": "Panel", "value": "6.6-inch PLS LCD capacitive touchscreen, Infinity-V notch" },
+          { "label": "Resolution", "value": "1080 x 2408 px, 20:9 aspect ratio (~400 ppi)" },
+          { "label": "Protection", "value": "Corning Gorilla Glass 5" },
+          { "label": "Screen Area", "value": "104.9 cm2 (~83.2% screen-to-body ratio)" }
+        ]
+      },
+      {
+        "title": "Memory & Storage",
+        "icon": "deployed_code",
+        "items": [
+          { "label": "Configurations", "value": "3 GB / 32 GB, 4 GB / 64 GB, 4 GB / 128 GB, 6 GB / 128 GB" },
+          { "label": "Storage Type", "value": "eMMC 5.1" },
+          { "label": "Card Slot", "value": "Dedicated microSDXC slot" }
+        ]
+      },
+      {
+        "title": "Cameras",
+        "icon": "info",
+        "items": [
+          { "label": "Main Wide", "value": "50 MP, f/1.8, PDAF" },
+          { "label": "Ultrawide", "value": "5 MP, f/2.2, 123 deg field of view" },
+          { "label": "Macro & Depth", "value": "2 MP f/2.4 macro + 2 MP f/2.4 depth" },
+          { "label": "Selfie", "value": "8 MP, f/2.2 (Infinity-V notch)" },
+          { "label": "Video & Flash", "value": "1080p @ 30 fps front and rear, LED flash, HDR, panorama" }
+        ]
+      },
+      {
+        "title": "Battery & Audio",
+        "icon": "bolt",
+        "items": [
+          { "label": "Battery", "value": "5,000 mAh Li-Po (non-removable)" },
+          { "label": "Charging", "value": "15W wired fast charging" },
+          { "label": "USB", "value": "USB Type-C 2.0 with USB On-The-Go" },
+          { "label": "Audio", "value": "Bottom loudspeaker, 3.5 mm headphone jack" }
+        ]
+      },
+      {
+        "title": "Body & Connectivity",
+        "icon": "build",
+        "items": [
+          { "label": "Dimensions", "value": "165.1 x 76.4 x 8.8 mm, 195 g" },
+          { "label": "Build", "value": "Glass front (Gorilla Glass 5), glossy polycarbonate back and frame" },
+          { "label": "Colors", "value": "Black, White, Peach, Blue" },
+          { "label": "SIM & Cellular", "value": "Single SIM / Dual Nano-SIM (dual stand-by), GSM / HSPA / 4G LTE" },
+          { "label": "Wireless", "value": "Wi-Fi 802.11 a/b/g/n/ac (dual-band), Bluetooth 5.0, GPS/GLONASS/GALILEO/BDS, NFC (market dependent)" },
+          { "label": "Sensors", "value": "Side-mounted fingerprint (power key), accelerometer, virtual proximity, compass" }
+        ]
+      }
+    ]
+  },
+  "credits": {
+    "repos": [
+      "a12s-dev/android_device_samsung_a13",
+      "a12s-dev/android_device_samsung_s5e3830-common",
+      "a12s-dev/proprietary_vendor_samsung_a13",
+      "a12s-dev/android_kernel_samsung_a13"
+    ],
+    "contributors": []
+  },
+  "categories": {
+    "roms": {
+      "repo": "a12s-dev/android_device_samsung_a13",
+      "summary": "Custom ROMs for Galaxy A13 (SM-A135F / SM-A135M)",
+      "files": []
+    },
+    "recoveries": {
+      "summary": "Recovery images for Galaxy A13 (a13) are attached to each ROM release",
+      "files": []
+    },
+    "kernels": {
+      "repos": [
+        "a12s-dev/android_kernel_samsung_a13",
+        "a12s-dev/android_kernel_samsung_exynos850"
+      ],
+      "summary": "Linux 4.19 Exynos 850 kernels for Galaxy A13 (SM-A135F / SM-A135M)",
+      "files": []
+    }
+  },
+  "extras": []
+}

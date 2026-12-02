@@ -4,7 +4,7 @@
   "model": "XT1902-2",
   "codename": "marino",
   "soc": "MediaTek Helio P25",
-  "order": 3,
+  "order": 4,
   "tagline": "MediaTek Helio P25 (XT1902-2). LineageOS 15.1 (Treble GSI activator), TWRP 3.2.x, and Magisk root.",
   "guide": "/docs/marino/root-and-twrp/",
   "source": "https://github.com/bthavanish/lenovok8plus-root-guide",

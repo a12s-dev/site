@@ -14,11 +14,12 @@ interface Props {
 
 const { device } = Astro.props;
 const isMarino = device === 'marino';
+const isA13 = device === 'a13';
 const uid = `dev-${device}`;
 ---
 
 <svg
-  class:list={['art', { marino: isMarino }]}
+  class:list={['art', { marino: isMarino, a13: isA13 }]}
   viewBox="0 0 360 360"
   preserveAspectRatio="xMidYMid meet"
   aria-hidden="true"
@@ -41,7 +42,7 @@ const uid = `dev-${device}`;
   <rect class="bg" width="360" height="360"></rect>
   <g class="sun">
     <path
-      d={shapePath(isMarino ? 'Clover4Leaf' : 'Cookie12Sided')}
+      d={shapePath(isMarino ? 'Clover4Leaf' : isA13 ? 'SoftBurst' : 'Cookie12Sided')}
       transform={isMarino ? 'translate(-45 -45) scale(185)' : 'translate(-55 -60) scale(195)'}></path>
   </g>
   <g class="blob">
@@ -93,8 +94,47 @@ const uid = `dev-${device}`;
         {/* Subtle lower brand bar */}
         <rect x="162" y="246" width="36" height="5" rx="2.5" class="mark"></rect>
       </g>
+    ) : isA13 ? (
+      /* Samsung Galaxy A13 (SM-A135F/M / a13): smooth unibody back with
+         signature ringless flush 3+2 camera array (three stacked main lenses
+         on the left + small macro lens and LED flash offset to the right). */
+      <g class="phone">
+        {/* Side buttons: right volume rocker + power/fingerprint */}
+        <rect x="248" y="102" width="4" height="36" rx="2" class="frame"></rect>
+        <rect x="248" y="150" width="3.5" height="24" rx="1.75" class="frame"></rect>
+
+        {/* Outer frame + smooth single-tone rear shell */}
+        <rect x="112" y="38" width="136" height="284" rx="25" class="frame"></rect>
+        <g clip-path={`url(#${uid}-back)`}>
+          <rect x="116" y="42" width="128" height="276" class="back-main"></rect>
+        </g>
+
+        {/* Left vertical column of 3 flush main lenses */}
+        <circle cx="138" cy="64" r="10.5" class="lens-ring"></circle>
+        <circle cx="138" cy="64" r="6.4" class="lens"></circle>
+        <circle cx="135.5" cy="61.5" r="1.8" class="glint"></circle>
+
+        <circle cx="138" cy="92" r="10.5" class="lens-ring"></circle>
+        <circle cx="138" cy="92" r="6.4" class="lens"></circle>
+        <circle cx="135.5" cy="89.5" r="1.8" class="glint"></circle>
+
+        <circle cx="138" cy="120" r="10.5" class="lens-ring"></circle>
+        <circle cx="138" cy="120" r="6.4" class="lens"></circle>
+        <circle cx="135.5" cy="117.5" r="1.8" class="glint"></circle>
+
+        {/* Right column: small macro/depth lens + LED flash */}
+        <circle cx="164" cy="78" r="6.8" class="lens-ring"></circle>
+        <circle cx="164" cy="78" r="4" class="lens"></circle>
+        <circle cx="162.5" cy="76.5" r="1.2" class="glint"></circle>
+
+        <circle cx="164" cy="105" r="5.5" class="flash-ring"></circle>
+        <circle cx="164" cy="105" r="3.4" class="flash"></circle>
+
+        {/* Subtle lower brand bar */}
+        <rect x="160" y="280" width="40" height="5" rx="2.5" class="mark"></rect>
+      </g>
     ) : (
-      /* Samsung Galaxy A12 (SM-A127F / a12s): tall 20:9 rounded chassis,
+      /* Samsung Galaxy A12 / M12 (a12s / m12s): tall 20:9 rounded chassis,
          side power/fingerprint + volume rocker, signature two-tone ridged
          upper / smooth lower back, top-left 2x2 quad-camera square island
          with external LED flash centered directly below. */
@@ -160,6 +200,10 @@ const uid = `dev-${device}`;
     fill: var(--md-sys-color-secondary-container);
   }
 
+  .a13 .bg {
+    fill: var(--md-sys-color-tertiary-container);
+  }
+
   .sun {
     fill: var(--md-sys-color-tertiary);
     animation: device-sun-spin 14s linear infinite paused;
@@ -167,6 +211,10 @@ const uid = `dev-${device}`;
 
   .marino .sun {
     fill: var(--md-sys-color-primary);
+  }
+
+  .a13 .sun {
+    fill: var(--md-sys-color-secondary);
   }
 
   :global(.device-card:is(:hover, :focus-visible)) .sun {
@@ -181,6 +229,10 @@ const uid = `dev-${device}`;
 
   .marino .blob {
     fill: var(--md-sys-color-tertiary);
+  }
+
+  .a13 .blob {
+    fill: var(--md-sys-color-primary);
   }
 
   /* Phone chassis & camera details */

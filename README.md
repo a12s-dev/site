@@ -17,6 +17,7 @@ Static site for Varifocal Android ROMs, Linux kernels, install guides, engineeri
 | **Docs landing page** | `src/content/docs/docs/index.mdx` | Entry page for `/docs/` |
 | **FAQ / Support pages** | `src/content/docs/faq.mdx`, `src/content/docs/support.mdx` | Served at `/faq/` and `/support/` |
 | **Device & release repos** | `src/data/devices/<codename>.json` | Auto-generates `/projects/android/<codename>/...` |
+| **Device spec photo** | `public/devices/<codename>.png` | Transparent cutout rendered in `SpecStrip.astro` |
 | **Sidebar navigation** | `src/config/sidebar.mjs` | Controls left sidebar links in docs and blog |
 | **Site identity, nav, Disfora, Cloudinary** | `src/config/site.config.ts` | Single source of truth for global settings |
 | **ROM / kernel logos** | `src/lib/brands.ts` + `src/components/ReleaseLogo.astro` | Auto-matched from release title/tag |

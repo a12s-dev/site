@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Varifocal. Licensed under the GNU AGPL v3.0 or later. See LICENSE.
 import Icon from './Icon.astro';
+import { getDeviceCredits } from '../lib/credits';
 import type { Device } from '../lib/data';
 import { morphStyle, type ShapeName } from '../lib/shapes';
 import { url } from '../lib/url';
@@ -14,6 +15,8 @@ const { device } = Astro.props;
 const { name, codename, model, soc, guide, source, specs } = device.data;
 const panelId = `device-specs-${device.id}`;
 const photoSrc = url(`/devices/${device.id}.png`);
+const deviceCredits = await getDeviceCredits(device);
+const hasCredits = deviceCredits.repos.length > 0 || deviceCredits.contributors.length > 0;
 
 const sectionShapes: Array<[ShapeName, ShapeName]> = [
   ['Cookie9Sided', 'Sunny'],
@@ -158,6 +161,100 @@ const sectionShapes: Array<[ShapeName, ShapeName]> = [
               );
             })}
           </div>
+
+          {
+            hasCredits && (
+              <article class="spec-group credits-group morph-host" data-spec-stagger>
+                <header class="group-head">
+                  <span class="shape-icon group-icon" style={morphStyle('Clover4Leaf', 'Sunny')} aria-hidden="true">
+                    <Icon name="deployed_code" fill />
+                  </span>
+                  <div class="credits-head-copy">
+                    <h3>Credits &amp; Upstream</h3>
+                    <p>Original repository owners and contributors for {name}.</p>
+                  </div>
+                </header>
+
+                {deviceCredits.contributors.length > 0 && (
+                  <div class="credits-sub">
+                    <h4 class="credits-sub-title">Contributors</h4>
+                    <ul class="credits-list">
+                      {deviceCredits.contributors.map((person) => {
+                        const Tag = person.url ? 'a' : 'div';
+                        return (
+                          <li>
+                            <Tag
+                              class:list={['credit-card', { state: Boolean(person.url) }]}
+                              href={person.url}
+                              target={person.url ? '_blank' : undefined}
+                              rel={person.url ? 'noopener noreferrer' : undefined}
+                            >
+                              {person.avatar ? (
+                                <img class="credit-avatar" src={person.avatar} alt="" loading="lazy" decoding="async" />
+                              ) : (
+                                <span class="credit-avatar credit-avatar-fallback" aria-hidden="true">
+                                  <Icon name="favorite" fill />
+                                </span>
+                              )}
+                              <span class="credit-copy">
+                                <span class="credit-name">{person.name}</span>
+                                {person.role && <span class="credit-meta">{person.role}</span>}
+                              </span>
+                              {person.url && <Icon name="arrow_outward" class="credit-arrow" />}
+                            </Tag>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+
+                {deviceCredits.repos.length > 0 && (
+                  <div class="credits-sub">
+                    <h4 class="credits-sub-title">Repositories &amp; Original Owners</h4>
+                    <ul class="credits-list">
+                      {deviceCredits.repos.map((item) => (
+                        <li>
+                          <a
+                            class="credit-card state"
+                            href={item.originalOwnerUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {item.originalOwnerAvatar ? (
+                              <img
+                                class="credit-avatar"
+                                src={item.originalOwnerAvatar}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            ) : (
+                              <span class="credit-avatar credit-avatar-fallback" aria-hidden="true">
+                                <Icon name="deployed_code" fill />
+                              </span>
+                            )}
+                            <span class="credit-copy">
+                              <span class="credit-head-row">
+                                <span class="credit-name">@{item.originalOwner}</span>
+                                <span class:list={['credit-pill', { 'is-fork': item.isFork }]}>
+                                  {item.isFork ? 'Original upstream' : 'Maintained'}
+                                </span>
+                              </span>
+                              <span class="credit-meta">
+                                {item.isFork ? `${item.originalRepo} -> ${item.repo}` : item.repo}
+                              </span>
+                            </span>
+                            <Icon name="arrow_outward" class="credit-arrow" />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </article>
+            )
+          }
         </div>
       </div>
     )
@@ -756,6 +853,148 @@ const sectionShapes: Array<[ShapeName, ShapeName]> = [
     font: var(--type-body-m);
     color: var(--md-sys-color-on-surface);
     line-height: 1.45;
+  }
+
+  /* Credits & Upstream ----------------------------------------------------- */
+  .credits-group {
+    display: grid;
+    gap: 16px;
+  }
+
+  .credits-head-copy {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .credits-head-copy p {
+    margin: 0;
+    font: var(--type-body-m);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .credits-sub {
+    display: grid;
+    gap: 10px;
+  }
+
+  .credits-sub-title {
+    margin: 0;
+    font: var(--type-label-l-em);
+    letter-spacing: var(--track-label-l);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .credits-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .credits-list > li {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .credit-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 56px;
+    padding: 10px 14px;
+    border-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--md-sys-color-surface-container-high);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+    color: var(--md-sys-color-on-surface);
+    text-decoration: none;
+    transition:
+      background-color var(--spring-default-effects),
+      border-color var(--spring-default-effects),
+      scale var(--spring-fast-spatial);
+  }
+
+  a.credit-card:hover {
+    background-color: var(--md-sys-color-surface-container-highest);
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 42%, transparent);
+  }
+
+  a.credit-card:active {
+    scale: 0.985;
+  }
+
+  .credit-avatar {
+    inline-size: 38px;
+    block-size: 38px;
+    border-radius: var(--md-sys-shape-corner-full);
+    object-fit: cover;
+    background-color: var(--md-sys-color-surface-container-lowest);
+    flex-shrink: 0;
+  }
+
+  .credit-avatar-fallback {
+    display: grid;
+    place-items: center;
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    --icon-size: 20px;
+  }
+
+  .credit-copy {
+    display: grid;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .credit-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .credit-name {
+    font: var(--type-title-s-em);
+    color: var(--md-sys-color-on-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .credit-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--type-label-s-em);
+  }
+
+  .credit-pill.is-fork {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .credit-meta {
+    font: var(--type-label-m);
+    color: var(--md-sys-color-on-surface-variant);
+    overflow-wrap: anywhere;
+  }
+
+  .credit-arrow {
+    --icon-size: 18px;
+    color: var(--md-sys-color-on-surface-variant);
+    flex-shrink: 0;
+    transition:
+      color var(--spring-default-effects),
+      translate var(--spring-fast-spatial);
+  }
+
+  a.credit-card:hover .credit-arrow {
+    color: var(--md-sys-color-primary);
+    translate: 2px -2px;
   }
 
   @media (max-width: 860px) {
